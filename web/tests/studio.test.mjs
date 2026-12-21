@@ -117,6 +117,65 @@ const drawing = (paint) => {
     }
   return '128:128:' + data.toString('base64')
 }
+// An enclosed white motif must survive removal of an identical white border.
+const photo = createEngine(imageTools.imagen)
+const art = (background, diagonals = false) => {
+  const pixels = Buffer.alloc(64 * 64 * 4)
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < 64; x++) {
+      const distance = Math.max(Math.abs(x - 31.5), Math.abs(y - 31.5))
+      let ink =
+        distance >= 24 ? background : distance < 8 ? [255, 255, 255, 255] : [40, 90, 175, 255]
+      if (diagonals && distance < 24) ink = x > y ? [40, 90, 175, 255] : [160, 80, 30, 255]
+      pixels.set(ink, (y * 64 + x) * 4)
+    }
+  return '64:64:' + pixels.toString('base64')
+}
+const white = art([255, 255, 255, 255])
+const samplePhoto = async (arte, recorte, contorno) => {
+  const model = await photo.generateGeometry({ arte, recorte, contorno })
+  try {
+    const check = analyzeSTL(await photo.exportSTL(model).arrayBuffer())
+    const parts = read3MF(await photo.export3MF(model).arrayBuffer(), solid)
+    try {
+      assert.ok(parts.every((part) => part.status() === 'NoError' && part.volume() > 0))
+      close(parts.reduce((sum, part) => sum + part.volume(), 0) / 1000, check.volume)
+    } finally {
+      parts.forEach((part) => part.delete())
+    }
+    return { ...check, palette: model.userData.palette, removed: model.userData.removedPixels }
+  } finally {
+    releaseModel(model)
+  }
+}
+const original = await samplePhoto(white, 'conservar', 'original')
+const cut = await samplePhoto(white, 'suave', 'original')
+const clear = await samplePhoto(art([0, 0, 0, 0]), 'amplio', 'original')
+assert.equal(cut.removed, 64 ** 2 - 48 ** 2)
+assert.equal(clear.removed, 0)
+assert.deepEqual(cut.palette, clear.palette)
+assert.equal(cut.palette.length, 2)
+assert.ok(original.volume > cut.volume)
+close(cut.volume, clear.volume)
+assert.deepEqual(cut.size, original.size)
+const shadedPixels = Buffer.from(white.split(':')[2], 'base64')
+for (let x = 8; x < 56; x++) shadedPixels.set([225, 225, 225, 255], (7 * 64 + x) * 4)
+const shaded = '64:64:' + shadedPixels.toString('base64')
+const soft = await samplePhoto(shaded, 'suave', 'original')
+const broad = await samplePhoto(shaded, 'amplio', 'original')
+assert.equal(soft.removed, cut.removed - 48)
+assert.equal(broad.removed, cut.removed)
+close(broad.volume, cut.volume)
+const colored = art([255, 215, 100, 255], true)
+const sharp = await samplePhoto(colored, 'suave', 'original')
+const rounded = await samplePhoto(colored, 'suave', 'suavizar')
+assert.equal(rounded.removed, cut.removed)
+assert.equal(rounded.palette.length, 2)
+assert.ok(rounded.area < sharp.area)
+assert.ok(Math.abs(rounded.volume / sharp.volume - 1) < 0.01)
+await assert.rejects(photo.generateGeometry({ arte: '1:1:/wAA/w==', recorte: 'suave' }), /fondo/i)
+photo.dispose()
+
 const testEngine = createEngine(imageTools.vector)
 const cross = drawing((x, y) => x === 32 || y === 32)
 for (const resolucion of ['media', 'fino']) {

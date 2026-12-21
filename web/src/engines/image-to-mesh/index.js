@@ -30,6 +30,19 @@ async function trace(input, signal) {
 function artwork(svg) {
   const fields = [
     { type: 'artwork', key: 'arte', label: svg ? 'Dibujo SVG' : 'Imagen', value: '', svg },
+    ...(svg
+      ? []
+      : [
+          choice('recorte', 'Fondo de la imagen', {
+            conservar: 'Conservar el fondo',
+            suave: 'Quitar fondo uniforme',
+            amplio: 'Quitar fondo con tonos similares',
+          }),
+          choice('contorno', 'Bordes del relieve', {
+            original: 'Conservar los píxeles',
+            suavizar: 'Suavizar escalones',
+          }),
+        ]),
     range('tamano', 'Lado mayor del dibujo', svg ? 80 : 48, 30, 150),
     choice('resolucion', 'Detalle', {
       media: 'Medio · 64 px',
@@ -58,6 +71,8 @@ function artwork(svg) {
         colores,
         tamano,
         separacion,
+        recorte: p.recorte,
+        contorno: p.contorno,
         resolucion: { baja: 32, media: 64, alta: 96, fino: 192 }[p.resolucion],
       }
       const { cache, signal } = context
@@ -84,6 +99,7 @@ function artwork(svg) {
         throw Error('El contorno no se pudo cerrar. Reduce el detalle o simplifica el dibujo.')
       }
       model.userData.lost = data.result.lost
+      model.userData.removedPixels = data.result.removedPixels
       model.userData.detail = detail
       model.userData.palette = layers.map((l) => l.color)
       return model

@@ -41,7 +41,68 @@ const complexity = () =>
     'Demasiados detalles. Reduce la resolución o usa una imagen con áreas de color más grandes.',
   )
 
-function contours(paths, gap) {
+// The decoder returns a fresh buffer. Erase only opaque pixels connected to a
+// dominant border color. Comparing every pixel to that fixed reference prevents
+// a slow gradient from carrying the flood through an entire illustration.
+function clearBackground({ width, height, rgba }, threshold) {
+  const border = []
+  let perimeter = 0
+  function visitBorder(n) {
+    perimeter++
+    if (rgba[n * 4 + 3] >= 128) border.push(n)
+  }
+  for (let x = 0; x < width; x++) {
+    visitBorder(x)
+    if (height > 1) visitBorder(x + (height - 1) * width)
+  }
+  for (let y = 1; y < height - 1; y++) {
+    visitBorder(y * width)
+    if (width > 1) visitBorder(y * width + width - 1)
+  }
+  // Preserve images where most edges are already transparent.
+  if (border.length < perimeter * 0.6) return 0
+  const reference = [0, 1, 2].map(
+    (c) => border.map((n) => rgba[n * 4 + c]).sort((a, b) => a - b)[Math.floor(border.length / 2)],
+  )
+  const matches = (n) =>
+    reference.every((value, c) => Math.abs(rgba[n * 4 + c] - value) <= threshold)
+  const seeds = border.filter(matches)
+  if (seeds.length < perimeter * 0.6)
+    throw Error('El borde tiene varios colores. Prueba con tonos similares o conserva el fondo.')
+  const queue = new Uint32Array(width * height)
+  let count = 0
+  function add(n) {
+    if (rgba[n * 4 + 3] < 128 || !matches(n)) return
+    rgba[n * 4 + 3] = 0
+    queue[count++] = n
+  }
+  seeds.forEach(add)
+  for (let i = 0; i < count; i++) {
+    const n = queue[i]
+    if (n % width) add(n - 1)
+    if (n % width < width - 1) add(n + 1)
+    if (n >= width) add(n - width)
+    if (n + width < queue.length) add(n + width)
+  }
+  return count
+}
+
+// Before offsetting, adjacent regions share corners on the same raster grid.
+// Trim each right angle by an equal distance on its two edges to keep the
+// shared boundary aligned. Never reach half a pixel, even on thin stems.
+function bevel(ring, trim) {
+  const outline = []
+  for (let i = 0; i < ring.length; i++) {
+    const { X, Y } = ring[i]
+    for (const j of [i + ring.length - 1, i + 1]) {
+      const to = ring[j % ring.length]
+      outline.push({ X: X + Math.sign(to.X - X) * trim, Y: Y + Math.sign(to.Y - Y) * trim })
+    }
+  }
+  return outline
+}
+
+function contours(paths, gap, trim) {
   const clip = new Clipper.Clipper()
   clip.StrictlySimple = true
   clip.AddPaths(paths, Clipper.PolyType.ptSubject, true)
@@ -50,7 +111,8 @@ function contours(paths, gap) {
   const fill = Clipper.PolyFillType.pftNonZero
   clip.Execute(Clipper.ClipType.ctUnion, rings, fill, fill)
   const offset = new Clipper.ClipperOffset()
-  offset.AddPaths(rings, Clipper.JoinType.jtMiter, Clipper.EndType.etClosedPolygon)
+  const edges = trim ? rings.map((ring) => bevel(ring, trim)) : rings
+  offset.AddPaths(edges, Clipper.JoinType.jtMiter, Clipper.EndType.etClosedPolygon)
   offset.Execute(out, -Math.round(gap * 500))
   return out
 }
@@ -95,8 +157,19 @@ function reduce(source, width, height, colores) {
 }
 
 // Collapse consecutive cells before union. Integer micrometres match the relief builder.
-export function vectorize({ svg, arte, resolucion, colores, tamano, separacion }) {
+export function vectorize({
+  svg,
+  arte,
+  resolucion,
+  colores,
+  tamano,
+  separacion,
+  recorte,
+  contorno,
+}) {
   const source = arte ? readPixels(arte) : sample(svg)
+  const threshold = recorte === 'suave' ? 14 : recorte === 'amplio' ? 42 : 0
+  const removedPixels = !svg && threshold ? clearBackground(source, threshold) : 0
   const ratio = Math.min(1, Number(resolucion) / Math.max(source.width, source.height))
   const width = Math.max(1, Math.round(source.width * ratio)),
     height = Math.max(1, Math.round(source.height * ratio))
@@ -106,6 +179,8 @@ export function vectorize({ svg, arte, resolucion, colores, tamano, separacion }
   const step = Math.min(w / width, h / height)
   if (step - separacion < 0.15) throw Error('Aumenta el tamaño del dibujo o reduce la separación.')
   const { palette, indices, lost } = reduce(source, width, height, colores)
+  if (removedPixels && !palette.length)
+    throw Error('El recorte quitaría toda la imagen. Elige «Conservar el fondo».')
   const paths = palette.map(() => [])
   const X = (x) => Math.round((x / width - 0.5) * w * 1000)
   const Y = (y) => Math.round((0.5 - y / height) * h * 1000)
@@ -125,12 +200,17 @@ export function vectorize({ svg, arte, resolucion, colores, tamano, separacion }
       ])
     }
   }
+  const trim = !svg && contorno === 'suavizar' ? Math.min(850, Math.floor(step * 450)) : 0
   const layers = paths
-    .map((layer, i) => ({ paths: contours(layer, separacion), color: palette[i] }))
+    .map((layer, i) => ({ paths: contours(layer, separacion, trim), color: palette[i] }))
     .filter((l) => l.paths.length)
   if (!layers.length)
-    throw Error(palette.length ? 'No hay trazos visibles. Sube el detalle o engrosa el dibujo.' : 'No encontramos áreas opacas en el dibujo.')
+    throw Error(
+      palette.length
+        ? 'No hay trazos visibles. Sube el detalle o engrosa el dibujo.'
+        : 'No encontramos áreas opacas en el dibujo.',
+    )
   const rings = layers.flatMap((l) => l.paths)
   if (rings.length > 150 || rings.reduce((n, path) => n + path.length, 0) > 5000) throw complexity()
-  return { layers, lost, width: w, height: h, detail: step - separacion }
+  return { layers, lost, width: w, height: h, detail: step - separacion, removedPixels }
 }
