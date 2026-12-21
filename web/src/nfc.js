@@ -1,0 +1,291 @@
+import { $, $$, i, esc } from './common'
+import './nfc.css'
+const nfcIcon = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15q3-3 0-6m4 9q6-6 0-12m4 15q9-9 0-18m5 19q10-10 0-20"/></svg>`
+const mm = (n) => Number(n.toFixed(2)) + ' mm'
+export function pocketMessage(tag) {
+  if (!tag) return ''
+  if (!tag.valid) return tag.reason
+  const h = mm(tag.to - tag.from)
+  return (
+    'Hueco de Ø ' +
+    mm(2 * tag.r) +
+    ' × ' +
+    h +
+    '. ' +
+    (tag.internal
+      ? 'En tu laminador, pausa antes de cerrar el hueco a Z = ' +
+        mm(tag.to) +
+        '. Inserta el tag sin que sobresalga y reanuda la impresión.'
+      : 'Pega el tag en el reverso después de imprimir.')
+  )
+}
+function box(key, label, min, max, step = 0.1) {
+  return `<label>${label}<span><input type="number" data-nfc="${key}" step="${step}" min="${min}" max="${max}" aria-label="${label}" inputmode="decimal">mm</span></label>`
+}
+export function tagPanel(view, state, refresh) {
+  const panel = $('#tagPanel'),
+    stage = $('.stage'),
+    canvas = $('.canvas canvas')
+  const hint = $('.instructions')
+  const original = hint.innerHTML
+  const stamp = document.createElement('button')
+  stamp.className = 'tagStamp'
+  stamp.type = 'button'
+  stamp.setAttribute('aria-label', 'Mover tag NFC')
+  stamp.title = 'Arrastra para cambiar de posición'
+  stamp.innerHTML = `<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="49" class="nfcDisc"/><g stroke="currentColor" stroke-width="1.25">${[45, 42, 39, 36, 33, 30].map((r) => `<circle cx="50" cy="50" r="${r}"/>`).join('')}<path d="M50 80v-5m-5 7v-7"/><rect x="41" y="70" width="13" height="6" rx="1" fill="currentColor"/></g><path d="M38 36q12-11 24 0M42 40q8-8 16 0M46 44q4-4 8 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><text x="50" y="60" font-size="15" font-weight="750" fill="currentColor" text-anchor="middle">NFC</text></svg>`
+  stamp.hidden = true
+  stage.insertBefore(stamp, $('.vtop'))
+  const message = document.createElement('div')
+  message.className = 'nfcStatus'
+  message.setAttribute('role', 'status')
+  stage.append(message)
+  panel.innerHTML = `<div class="tagSwitch">
+  <label>${nfcIcon}<span>Incluir etiqueta NFC</span><input type="checkbox" role="switch" id="nfcOn" aria-controls="tagSettings"></label></div>
+ <p class="tagIntro">Al activar NFC se crea un hueco para la etiqueta. Si pides la impresión, la etiqueta física tiene un costo extra por pieza. Se programa por separado.</p>
+ <section id="tagSettings">
+ <div class="tagMode"><button data-fit="interno">Dentro de la pieza</button><button data-fit="adhesivo">Pegar atrás</button></div>
+ <h3>Etiqueta redonda</h3>
+ <div class="tagSizes">${[10,15,18,20,22,25,30].map(n=>`<button data-diameter="${n}">Ø ${n}</button>`).join('')}</div>
+ <p class="tagIntro">Medidas en mm. Confirma el diámetro y el grosor con el adhesivo antes de imprimir.</p>
+ <div class="tagFields">${box('nfcDiametro', 'Diámetro', 8, 40, 0.5)}${box('nfcFondo', 'Profundidad', 0.2, 4)}${box('nfcHolgura', 'Holgura por lado', 0, 1, 0.05)}</div>
+ <p id="pocketHelp" aria-live="polite"></p>
+ <div id="pauseNote"><label>Altura de capa <select id="tagLayer">${[0.08,0.12,0.16,0.20].map(n=>`<option value="${n}" ${n===0.2?'selected':''}>${n.toFixed(2)} mm</option>`).join('')}</select></label><p></p></div>
+ <div class="tagActions"><button type="button" id="moveTag" class="btn"></button><button id="showTag" class="linebtn"></button></div>
+ <details><summary>Posición y ajuste de la base</summary>
+ <label class="nfcCheck"><input type="checkbox" id="spread"> Ampliar la base si hace falta</label>
+ <div class="tagFields coords">${box('nfcX', 'X', -160, 160)}${box('nfcY', 'Y', -80, 80)}<button type="button" class="textbutton" id="tagCenter">Automática</button></div>
+ </details>
+ </section>`
+  let editing = !!state().nfc,
+    ghost = true,
+    tag = null,
+    drag = null,
+    origin = null
+  const toggle = $('#nfcOn')
+  const byKey = (k) => $('[data-nfc="' + k + '"]', panel)
+  function sync() {
+    const p = state()
+    toggle.checked = !!p.nfc
+    panel.classList.toggle('tagActive', !!p.nfc)
+    $('#tagSettings').hidden = !p.nfc
+    for (const b of $$('[data-diameter]', panel)) b.setAttribute('aria-pressed',String(+b.dataset.diameter===p.nfcDiametro))
+    $('#spread').checked = p.nfcBase
+    for (const e of $$('[data-fit]', panel)) e.setAttribute('aria-pressed', p.nfcTipo === e.dataset.fit)
+    for (const input of $$('[data-nfc]', panel)) {
+      if (document.activeElement === input) continue
+      const k = input.dataset.nfc
+      input.value = p[k] ?? (k === 'nfcX' ? tag?.x : tag?.y) ?? 0
+    }
+    $('#moveTag').innerHTML = editing ? i('Box', 16) + ' Ver frente' : i('Move', 16) + ' Colocar NFC'
+    $('#showTag').textContent = ghost ? 'Ver hueco' : 'Mostrar tag'
+    $('#showTag').hidden = !editing || p.nfcTipo === 'interno'
+    if (p.nfcTipo === 'interno') ghost = true
+    $('#pocketHelp').textContent = tag
+      ? pocketMessage(tag) + (tag.valid && tag.expanded ? ' La base se amplió para rodear el tag.' : '')
+      : ''
+    $('#pocketHelp').classList.toggle('bad', !!tag && !tag.valid)
+    $('#pauseNote').hidden = !tag?.valid || !tag.internal
+    if (tag?.valid && tag.internal) {
+      const height = Number($('#tagLayer').value)
+      const layers = (tag.to - 0.2) / height
+      const aligned = Math.abs(layers-Math.round(layers))<0.0001
+      $('#pauseNote p').textContent = (aligned
+        ? 'Con primera capa de 0.20 mm, revisa la pausa antes de la capa '+(Math.round(layers)+2)+'. '
+        : 'El cierre queda entre capas con la primera a 0.20 mm. Ajusta la profundidad en el laminador. ')+
+        'Comprueba la primera capa que cubre el hueco. La pausa se agrega manualmente.'
+    }
+    stage.classList.toggle('tagging', editing)
+    hint.innerHTML = editing
+      ? i('Hand', 16) + ' Arrastra el tag o toca el reverso para colocarlo.'
+      : original
+    message.classList.toggle('bad', !!tag && !tag.valid)
+    message.textContent =
+      p.nfc && tag && !tag.valid
+        ? tag.reason
+        : editing
+          ? p.nfcTipo === 'interno'
+            ? 'Vista interior · NFC'
+            : !ghost && tag
+              ? 'Hueco Ø ' + mm(2 * tag.r)
+              : 'Reverso'
+          : ''
+    redraw()
+  }
+  function aim(mode) {
+    editing = mode === 'back' && !!state().nfc
+    view.setPlan(editing)
+    view.reset(editing ? 'back' : mode === 'back' ? 'iso' : mode)
+    sync()
+  }
+  function activate(on) {
+    state().nfc = on
+    tag = null
+    ghost = true
+    aim(on ? 'back' : 'iso')
+    refresh(0)
+    if (on && innerWidth > 790) $('#fields').scrollTop = panel.closest('.keyStep').offsetTop
+  }
+  function redraw() {
+    stamp.hidden = !editing || !tag
+    const recess = !ghost && tag?.valid && !tag?.internal
+    stamp.classList.toggle('recess', !!recess)
+    stamp.setAttribute('aria-label', recess ? 'Mover hueco NFC' : 'Mover tag NFC')
+    if (stamp.hidden) return
+    const x = drag?.x ?? tag.x,
+      y = drag?.y ?? tag.y
+    const [cx, cy] = view.project([x, y, 0]),
+      [u, v] = view.project([x + (recess ? tag.r : state().nfcDiametro / 2), y, 0])
+    const d = 2 * Math.hypot(u - cx, v - cy)
+    Object.assign(stamp.style, { left: cx + 'px', top: cy + 'px', width: d + 'px', height: d + 'px' })
+    stamp.classList.toggle('conflict', !tag.valid && !drag)
+  }
+  function cursor(e) {
+    const b = canvas.getBoundingClientRect()
+    const [a, c] = view.project([0, 0, 0]),
+      [u] = view.project([1, 0, 0]),
+      [, v] = view.project([0, 1, 0])
+    if (!tag || Math.min(Math.abs(u - a), Math.abs(v - c)) < 0.01) return null
+    return [(e.clientX - b.left - a) / (u - a), (e.clientY - b.top - c) / (v - c)]
+  }
+  function move(x, y) {
+    const [x1, x2, y1, y2] = tag.limits
+    return { x: +Math.min(x2, Math.max(x1, x)).toFixed(2), y: +Math.min(y2, Math.max(y1, y)).toFixed(2) }
+  }
+  function place({ x, y }) {
+    const p = state()
+    p.nfcX = x
+    p.nfcY = y
+    tag = { ...tag, x, y }
+    ghost = true
+    sync()
+    refresh(0)
+  }
+  stamp.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return
+    const at = cursor(e)
+    if (!at) return
+    e.preventDefault()
+    drag = { id: e.pointerId, anchor: at, x: tag.x, y: tag.y }
+    stamp.setPointerCapture(e.pointerId)
+  }
+  stamp.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return
+    const pos = cursor(e)
+    if (!pos) return
+    Object.assign(drag, move(tag.x + pos[0] - drag.anchor[0], tag.y + pos[1] - drag.anchor[1]))
+    byKey('nfcX').value = drag.x
+    byKey('nfcY').value = drag.y
+    redraw()
+  }
+  stamp.onpointerup = (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    const point = drag
+    drag = null
+    place(point)
+  }
+  stamp.onpointercancel = () => {
+    drag = null
+    sync()
+  }
+  stamp.onkeydown = (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
+    if (!d || !tag) return
+    e.preventDefault()
+    const by = e.shiftKey ? 1 : 0.2
+    place(move(tag.x + d[0] * by, tag.y + d[1] * by))
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    origin = editing && e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null
+  })
+  canvas.addEventListener('pointercancel', () => (origin = null))
+  canvas.addEventListener('pointerup', (e) => {
+    if (!editing || !tag || !origin || Math.hypot(e.clientX - origin[0], e.clientY - origin[1]) > 5)
+      return
+    origin = null
+    const xy = cursor(e)
+    if (xy && view.pick(e)) place(move(...xy))
+  })
+  toggle.onchange = () => activate(toggle.checked)
+  function switchFace() {
+    ghost = true
+    aim(editing ? 'iso' : 'back')
+  }
+  $('#tagLayer').onchange = sync
+  for (const b of $$('[data-diameter]',panel)) b.onclick=()=>{
+    state().nfcDiametro=+b.dataset.diameter
+    ghost=true
+    aim('back')
+    refresh(0)
+  }
+  $('#moveTag').onclick = switchFace
+  $('#showTag').onclick = () => {
+    ghost = !ghost
+    sync()
+  }
+  $('#tagCenter').onclick = () => {
+    state().nfcX = null
+    state().nfcY = null
+    ghost = true
+    aim('back')
+    refresh(0)
+  }
+  for (const button of $$('[data-fit]', panel))
+    button.onclick = () => {
+      state().nfcTipo = button.dataset.fit
+      ghost = true
+      aim('back')
+      refresh(0)
+    }
+  $('#spread').onchange = (e) => {
+    state().nfcBase = e.target.checked
+    refresh(0)
+  }
+  for (const input of $$('[data-nfc]', panel)) {
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        input.blur()
+      }
+    }
+    input.onchange = () => {
+      if (!Number.isFinite(input.valueAsNumber)) {
+        input.blur()
+        sync()
+        return
+      }
+      const k = input.dataset.nfc
+      if (tag && (k === 'nfcX' || k === 'nfcY')) {
+        state().nfcX = tag.x
+        state().nfcY = tag.y
+      }
+      const v = +Math.min(+input.max, Math.max(+input.min, input.valueAsNumber)).toFixed(2)
+      state()[k] = v
+      input.value = v
+      if (!editing) aim('back')
+      refresh(0)
+    }
+  }
+  view.setOverlay(redraw)
+  if (editing) aim('back')
+  else sync()
+  return {
+    aim,
+    reveal: () => {
+      if (editing) aim('iso')
+    },
+    fit: () => aim(editing ? 'back' : 'iso'),
+    update(model) {
+      if (!tag && editing) view.reset('back')
+      tag = model.userData.nfc || null
+      sync()
+    },
+    reset() {
+      tag = null
+      $('#tagLayer').value='0.2'
+      $('details',panel).open=false
+      ghost = true
+      aim(state().nfc ? 'back' : 'iso')
+    },
+  }
+}

@@ -1,0 +1,700 @@
+.cartLink {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  position: relative;
+  border-radius: 50%;
+  color: var(--sub);
+}
+.cartLink b {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 11px;
+  padding: 1px 3px;
+  text-align: center;
+}
+.nav .toShop,
+.cartLink:hover {
+  color: var(--accent);
+}
+.nav .toShop,
+.nav .toFiles {
+  white-space: nowrap;
+}
+.nav .toShop {
+  font-weight: 780;
+}
+@media (min-width: 961px) {
+  .favLabel {
+    display: none;
+  }
+  .wrap.nav {
+    gap: 2vw;
+  }
+  #links {
+    gap: 1.4vw;
+  }
+  .rightnav {
+    gap: 8px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1150px) {
+  #links {
+    font-size: 13px;
+    gap: 12px;
+  }
+  #links > a.toFiles svg,
+  #links > a.toShop svg,
+  .nav .my span {
+    display: none;
+  }
+  .nav .my {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 490px) {
+  .nav .my span {
+    display: none;
+  }
+  .nav .my {
+    padding: 0 10px;
+  }
+  .nav .rightnav {
+    gap: 4px;
+  }
+}
+@media (max-width: 600px) {
+  .editor .topbuttons .linebtn,
+  .editor .topbuttons .btn {
+    padding: 0 6px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .editor .topbuttons {
+    gap: 5px;
+  }
+  .editor .topbuttons .linebtn#save {
+    flex: 0.8;
+  }
+  .editor .topbuttons #export {
+    flex: 1.07;
+  }
+  #modelPicker .end {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  #modelPicker .end button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .editor .topbuttons svg {
+    display: none;
+  }
+  .nav .rightnav {
+    gap: 1px;
+  }
+  .nav .cartLink {
+    width: 31px;
+  }
+}
+@media (max-width: 1150px) {
+  .fxactions #fxBuy span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .fx .fxbar .fxactions {
+    gap: 4px;
+  }
+  .fx .fxbar .fxactions button {
+    padding-inline: 7px;
+  }
+  .fx .fxbar h1 {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .fx .fxbar .fxactions button {
+    padding-inline: 5px;
+  }
+  .fx .fxactions .btn svg {
+    display: none;
+  }
+}
+.soWrap {
+  padding-bottom: 65px;
+}
+.soWrap h1 {
+  font-size: clamp(29px, 3.2vw, 42px);
+  letter-spacing: -1.1px;
+}
+.soWrap h2 {
+  font-size: clamp(21px, 2.2vw, 27px);
+  line-height: 1.17;
+  letter-spacing: -0.5px;
+}
+.soWrap h3 {
+  font-family: var(--head);
+  font-size: 19px;
+  letter-spacing: -0.25px;
+}
+.soWrap :is(h1, h2, h3, p),
+.soPrint p {
+  margin: 0;
+}
+.soWrap p,
+.soPrint p {
+  color: var(--sub);
+  line-height: 1.65;
+}
+.soWrap small,
+.soPrint small,
+.soFine {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.soWrap small + small {
+  margin-top: 2px;
+}
+.soTop,
+.soActions,
+#shopNav,
+.soHead,
+.soFile,
+.soRow,
+.soCount,
+.soCount > div,
+.soPill,
+.soDemo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.soTop,
+.soActions,
+#shopNav,
+.soFile,
+.soRow,
+.soCount {
+  flex-wrap: wrap;
+}
+.soTop {
+  justify-content: space-between;
+  margin: 28px 0 18px;
+}
+.soWrap > .soTop {
+  margin-top: 12px;
+}
+.soTop .linebtn,
+.soActions :is(.linebtn, .btn),
+.soRow button.linebtn {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 0 13px;
+  gap: 7px;
+}
+.soHero,
+.soCard,
+.soProduct {
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shade);
+}
+.soHero {
+  background: linear-gradient(110deg, var(--soft), var(--lav));
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  overflow: hidden;
+}
+.soHero > div:first-child {
+  padding: clamp(25px, 4vw, 54px);
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.soHero h2 {
+  font-size: clamp(30px, 3.2vw, 48px);
+  letter-spacing: -1.35px;
+}
+.soHero p {
+  max-width: 500px;
+  font-size: 16px;
+}
+.soHero .soActions {
+  margin-top: 6px;
+}
+.soHero .soActions :is(.btn, .linebtn) {
+  min-height: 45px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.soPill {
+  width: max-content;
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  font-weight: 750;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+.soArt .pic {
+  height: 100%;
+  background-size: cover;
+}
+.soDemo,
+.soPrint p.soDemo,
+.soWrap p.soDemo {
+  font-size: 13px;
+  color: var(--sub);
+  background: var(--soft);
+  padding: 12px 14px;
+  border-radius: 13px;
+  margin: 14px 0;
+  align-items: flex-start;
+  gap: 8px;
+}
+.soDemo svg {
+  color: var(--accent);
+  margin-top: 3px;
+  flex: none;
+}
+.soGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.soProduct {
+  display: block;
+  overflow: hidden;
+  transition: transform 0.16s ease;
+}
+.soProduct:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+.soProduct > .pic {
+  height: auto;
+  width: 100%;
+  aspect-ratio: 1.5;
+}
+.soProduct > div + div {
+  padding: 17px;
+}
+.soProduct p {
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.soProduct span {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.soCard {
+  padding: clamp(17px, 2.2vw, 28px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.soCard + .soCard,
+.soCard + .textbutton {
+  margin-top: 14px;
+}
+.soCard > h2,
+.soCard > h3 {
+  margin-bottom: 16px;
+}
+.soCard > p {
+  margin: 12px 0;
+}
+.soCard > h3 {
+  margin-top: 22px;
+}
+.soEmpty {
+  text-align: center;
+  padding: 48px 20px;
+}
+.soEmpty > svg {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.soEmpty .btn {
+  margin-top: 8px;
+}
+.soUploader {
+  display: grid;
+  grid-template-columns: minmax(230px, 34%) 1fr;
+  gap: 26px;
+  align-items: center;
+}
+.soUploader p {
+  margin: 10px 0 16px;
+}
+.soUploader .soFine {
+  margin-top: 12px;
+}
+.soDrop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 195px;
+  gap: 9px;
+  padding: 16px;
+  background: var(--soft);
+  border: 2px dashed color-mix(in srgb, var(--accent) 40%, var(--paper));
+  border-radius: 16px;
+  color: var(--accent);
+  text-align: center;
+  cursor: pointer;
+}
+.soDrop:hover,
+.soDrop:focus-within {
+  border-color: var(--accent);
+}
+.soDrop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.soMini {
+  width: 100px;
+  height: 78px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--soft);
+  color: var(--accent);
+  flex: none;
+}
+.soMini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.soHead,
+.soFile {
+  gap: 14px;
+}
+.soFile > div:nth-child(2),
+.soHead > div + div {
+  flex: 1;
+  min-width: 100px;
+  overflow-wrap: anywhere;
+}
+.soFile small,
+.soHead small {
+  margin-top: 5px;
+}
+.soTwo,
+.soRates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.soRates {
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  margin: 18px 0;
+}
+.soForm label {
+  display: block;
+  font-weight: 670;
+  font-size: 13px;
+  color: var(--sub);
+  min-width: 0;
+}
+.soForm input:not([type='radio'], [type='checkbox']),
+.soForm textarea,
+.soForm select {
+  display: block;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 15px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  width: 100%;
+  color: var(--ink);
+  margin: 6px 0 0;
+}
+.soForm textarea {
+  min-height: 68px;
+  resize: vertical;
+  font-weight: 500;
+}
+.soPrint .soTwo {
+  margin: 12px 0;
+}
+.soLinePrice {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 3px;
+}
+.soLinePrice strong,
+.soTotals strong {
+  font: 750 24px var(--head);
+  color: var(--accent);
+}
+.soPrint .end {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.soPrint .end button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 0 9px;
+  font-size: 13px;
+}
+.soPrint .soFine {
+  font-size: 12px;
+}
+.soPrint .soHead {
+  margin: 17px 0;
+}
+.soError:not(:empty) {
+  margin: 12px 0;
+  color: #bd4741;
+  font-size: 14px;
+  font-weight: 600;
+}
+.soCheckout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+.soCheckout aside {
+  margin-top: 0;
+}
+.soCheckout aside > .btn,
+.soCheckout aside > .linebtn,
+.soCheckout aside > .textbutton {
+  display: flex;
+  width: 100%;
+  margin-top: 13px;
+  justify-content: center;
+}
+.soCheckout .soCard > label,
+.soCheckout .soCard > small,
+#address > label {
+  margin-top: 15px;
+}
+.soForm label.soOption {
+  display: flex;
+  align-items: center;
+  padding: 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 48px;
+  font-size: 13px;
+}
+.soOption input {
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+.soOption:has(input:checked) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--soft);
+}
+.soOption svg {
+  flex: none;
+}
+.soTotals {
+  margin-top: 16px;
+}
+.soTotals p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.soTotals p:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 14px;
+  font-weight: 750;
+  font-size: 16px;
+}
+.soRow {
+  justify-content: space-between;
+}
+.soCount > div {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  gap: 4px;
+}
+.soCount button {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.soCount > div b {
+  min-width: 20px;
+  text-align: center;
+}
+.soCard .soRow {
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 0;
+}
+.soCard .soRow.soCard {
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+}
+.soCard .soRow .soMini {
+  width: 69px;
+  height: 55px;
+}
+.soCard .soRow .soHead {
+  font-size: 14px;
+}
+.soCard .soRow .soCount {
+  margin-left: auto;
+  font-size: 13px;
+}
+@media (max-width: 970px) {
+  .soGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .soCheckout {
+    grid-template-columns: 1fr;
+  }
+  .soHero {
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .soUploader {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 690px) {
+  .soGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .soHero {
+    grid-template-columns: 1fr;
+  }
+  .soArt {
+    display: none;
+  }
+  .soWrap h3 {
+    font-size: 17px;
+  }
+  .soHero .soActions :is(.btn, .linebtn),
+  .soActions :is(.btn, .linebtn),
+  #shopNav .linebtn {
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+    min-height: 38px;
+  }
+  .soHero > div:first-child {
+    padding: 21px;
+  }
+  .soProduct > div + div {
+    padding: 13px;
+  }
+  .soProduct p,
+  .soProduct span {
+    font-size: 12px;
+  }
+  .soProduct h3 {
+    line-height: 1.18;
+  }
+  .soMini {
+    width: 68px;
+    height: 60px;
+  }
+  .soFile .soActions,
+  #shopNav {
+    gap: 6px;
+  }
+  .soForm input,
+  .soForm textarea,
+  .soForm select {
+    font-size: 16px !important;
+  }
+  .soForm label.soOption {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .soOption svg {
+    display: none;
+  }
+  .soCheckout .soTwo {
+    gap: 8px;
+  }
+  .soCount {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .soHead {
+    font-size: 14px;
+  }
+  .soDrop {
+    min-height: 150px;
+  }
+  .soWrap .soCard {
+    border-radius: 16px;
+  }
+  .soWrap .soTop {
+    margin: 17px 0 14px;
+  }
+}
+@media (max-width: 410px) {
+  .soPrint .end {
+    flex-direction: column-reverse;
+  }
+  .soPrint .end button {
+    width: 100%;
+  }
+  .soCheckout .soTwo:has([name='buyer']) {
+    grid-template-columns: 1fr;
+  }
+  .soGrid h3 {
+    font-size: 16px;
+  }
+  .soFile .soActions {
+    flex-wrap: wrap;
+  }
+}
+.soArt{min-width:0;position:relative}
+.soArt>.pic{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.soHero>div:first-child{min-width:0}
+.soPrint .soForm select{padding-inline:6px;font-size:14px!important}
+@media(min-width:691px) and (max-width:830px){.soHero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.soHero .soActions :is(.btn,.linebtn){padding-inline:11px;font-size:13px}}
+@media(max-width:690px){.soHero .soArt{display:block;grid-row:1;height:clamp(140px,41vw,195px)}.soHero .soArt .pic{background-position:center 52%}.soHero h2{font-size:27px}.soHero>div:first-child{gap:8px}.soHero .soActions{gap:7px}.soHero p{font-size:14px}}

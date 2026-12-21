@@ -1,0 +1,153 @@
+:root { --fill:linear-gradient(115deg,#6537ec,#5330d1) }
+#bar .nav { height:74px; gap:clamp(20px,3.6vw,60px) }
+#bar .brand .logotipo { width:48px }
+#bar .brand span { font-size:22px }
+#bar #links { gap:clamp(14px,2.1vw,36px); font-size:14px; font-weight:650 }
+#links .toShop { color:var(--ink); font-weight:700 }
+#links .toShop.active,#links .toShop:hover { color:var(--accent) }
+#bar .rightnav { gap:6px }
+#bar .rightnav :is(.icon,.cartLink) {width:40px;height:40px;background:transparent;border:0;box-shadow:none}
+#bar .rightnav :is(.icon,.cartLink):hover {background:var(--soft)}
+.itMobileShop {display:none}
+@media(min-width:961px) {
+  #menuApps { left:clamp(-180px,calc(80vw - 1030px),-20px); max-width:68vw }
+  #menuPersonal { left:auto;right:0 }
+}
+.itFront {padding:26px 0 60px}
+.itCover {position:relative;display:grid;align-items:center;grid-template-columns:46% 54%;isolation:isolate;border-radius:24px;overflow:hidden;background:#eeeafa;color:#171431}
+.itCover {min-height:min(33.75vw,470px)}
+body:has(.itFront) #help {position:absolute;bottom:16px;right:4%}
+body:has(.itFront) #help .chat {position:fixed;right:4%;bottom:78px}
+.itCover img {height:100%;object-fit:cover;object-position:50% 50%;mask-image:linear-gradient(to right,transparent,#000 19%);position:absolute;right:0;top:0;width:55%;z-index:-1}
+.itCopy {padding:clamp(38px,4.5vw,72px) 0 clamp(38px,4.5vw,72px) clamp(30px,4.4vw,66px)}
+.itCopy h1 {font:700 clamp(43px,4.9vw,74px)/1.01 var(--head);letter-spacing:-.047em;color:inherit}
+.itCopy h1 span {color:#5930d9}
+.itCopy p {font-size:clamp(16px,1.3vw,19px);line-height:1.58;max-width:425px;color:#423d5b;margin:20px 0 28px;text-wrap:pretty}
+.itActions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.itActions :is(.btn,.linebtn) {font-size:15px;min-height:48px;padding-inline:22px;border-radius:12px}
+.itActions .linebtn {background:#ffffffcf;color:#28203f;border-color:#d6cfee}
+.itActions .linebtn:hover {background:white;border-color:#6537ec}
+.itSection {margin-top:clamp(30px,3vw,48px)}
+.itHead {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.itHead h2,.scTitle h2 {font-size:clamp(22px,2vw,30px);letter-spacing:-.035em}
+.itHead a {font-size:14px;font-weight:700;color:var(--accent)}
+.itHead a:hover,.itFoot a:hover,.itFoot button:hover {text-decoration:underline;color:var(--accent)}
+.itShelves,.itQuick,.itFront .gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.itFront .gallery {grid-template-columns:repeat(4,minmax(0,1fr))}
+.itFront .gallery .tool {display:block;border-radius:17px;box-shadow:none}
+.itShelves a,.itQuick a {display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.itShelves img {width:clamp(76px,7.2vw,102px);aspect-ratio:1;object-fit:cover;border-radius:12px;background:white}
+.itShelves strong,.itQuick strong {display:block;font:620 21px/1.2 var(--head);letter-spacing:-.025em;color:var(--ink)}
+.itShelves small,.itQuick span {display:block;font-size:14px;color:var(--muted);line-height:1.5}
+.itShelves small {margin-top:5px}
+.itShelves svg {margin-left:auto;color:var(--muted)}
+.itShelves a:hover, .itQuick a:hover {border-color:var(--accent);transform:translateY(-2px)}
+.itQuick {padding-top:24px;border-top:1px solid var(--line)}
+.itQuick a {align-items:start;background:none;border-color:transparent;padding:14px}
+.itQuick strong {font-size:18px;margin-bottom:6px}
+.itQuick svg {color:var(--accent)}
+.itFoot {display:grid;grid-template-columns:1.55fr 1fr 1fr 1.1fr;gap:32px;padding-block:38px 70px}
+.itFoot>div {display:flex;flex-direction:column;align-items:start;gap:12px;font-size:14px;color:var(--sub)}
+.itFoot strong {font:600 18px var(--head);color:var(--ink);margin-bottom:4px}
+.itFoot .brand {display:flex;align-items:center}
+.itFoot .brand .logotipo {width:42px}
+.itFoot .brand span {font-size:19px}
+.itFoot a[target] {color:var(--accent);font-weight:700}
+dialog:has(.itSearch) {width:min(580px,94vw);padding:22px}
+.itSearch label {display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;margin:18px 0 12px}
+.itSearch label:focus-within {border-color:var(--accent)}
+.itSearch input {font-size:16px;background:none;border:0;outline:none;width:100%;min-width:0;padding-block:14px}
+.itHits {max-height:52dvh;overflow:auto;overscroll-behavior:contain}
+.itHits h3 {font:700 14px Jakarta,sans-serif;color:var(--muted);margin:16px 8px 6px}
+.itHits a {display:flex;align-items:center;gap:14px;padding:10px;border-radius:10px;font-weight:650;font-size:15px}
+.itHits a:hover,.itHits a:focus-visible {background:var(--soft);outline-offset:-3px}
+.itHits a svg {color:var(--accent)}
+.itHits small {display:block;color:var(--muted);font-weight:500;margin-top:3px}
+.itHits img,.itThumb {width:50px;height:44px;object-fit:contain;display:block;border-radius:7px;overflow:hidden}
+.itThumb .pic {width:100%;height:100%}
+.soWrap:has(.scBar) .soTop h1 {font-size:clamp(28px,3vw,40px)}
+.scCard,.crItem {box-shadow:none;border-radius:17px}
+.scBar nav a {font-size:15px}
+.scBar label {flex:1;max-width:390px}
+.scBar label input {flex:1;min-width:0}
+.crBody .crBtns button:first-child,.scCard a {background:var(--paper);border:1px solid var(--line)}
+.crBody .crBtns button:first-child:hover {background:var(--soft)}
+@media(max-width:1150px) {
+  #bar .nav {gap:20px}
+  #bar #links {gap:15px}
+  .itShelves a {gap:11px;padding:10px}
+  .itShelves strong {font-size:19px}
+  .itShelves,.itFront .gallery,.itQuick {gap:12px}
+  .itCopy {padding:34px 0 34px 32px}
+  .itActions :is(.btn,.linebtn) {padding-inline:15px}
+}
+@media(max-width:960px) {
+  #bar .nav {height:64px;gap:6px}
+  .itMobileShop {display:block;color:var(--accent);font-weight:750;font-size:15px;padding:10px 6px}
+  #links .toShop {display:none}
+  #links .navgroup>button {min-height:48px;font-size:16px}
+  .itCover {grid-template-columns:49% 51%}
+  .itCover img {width:53%}
+  .itCopy {padding:26px 0 26px 24px}
+  .itCopy h1 {font-size:clamp(35px,5vw,45px)}
+  .itCopy p {margin:14px 0 20px}
+  .itActions {gap:8px}
+  .itActions :is(.btn,.linebtn) {min-height:44px;font-size:14px;padding-inline:12px}
+  .itShelves a {align-items:flex-start;flex-direction:column;position:relative;padding:12px;gap:10px}
+  .itShelves img {width:84px}
+  .itShelves svg {position:absolute;top:18px;right:12px}
+  .itShelves small {display:none}
+  .itFoot {grid-template-columns:1.3fr 1fr 1fr;gap:24px}
+  .itFoot>div:first-child {grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .itQuick a {flex-direction:column;gap:10px;padding:8px}
+  .scBar label {max-width:none}
+}
+@media(max-width:760px) {
+  .itFront {padding-top:16px}
+  .itFoot {padding-bottom:80px}
+  .itFront .gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .itCover img {object-fit:cover;mask-image:linear-gradient(to right,transparent,#000 12%)}
+  .itCover {grid-template-columns:50% 50%}
+  .itActions :is(.btn,.linebtn) {padding-inline:10px}
+  .itQuick {grid-template-columns:1fr;gap:6px}
+  .itQuick a {flex-direction:row;align-items:center;gap:14px}
+  .itQuick strong {margin-bottom:2px}
+}
+@media(max-width:650px) {
+  #bar .brand .logotipo {width:38px}
+  #bar .brand span {font-size:17px}
+  #bar .rightnav {gap:0}
+  #bar .rightnav :is(.icon,.cartLink) {width:36px}
+  .itCover {display:flex;flex-direction:column;border-radius:18px}
+  .itCover img {position:relative;width:100%;height:auto;mask-image:linear-gradient(to bottom,transparent,#000 14%);margin-top:-6px}
+  .itCopy {padding:24px 18px 12px;text-align:center}
+  .itCopy br {display:none}
+  .itCopy h1 {font-size:clamp(32px,8.6vw,42px);text-wrap:balance}
+
+  .itCopy p {margin:12px auto 16px;font-size:15px;line-height:1.52}
+  .itActions {justify-content:center}
+  .itActions :is(.btn,.linebtn) {padding-inline:14px}
+  .itSection {margin-top:25px}
+  .itHead {margin-bottom:14px}
+  .itShelves {gap:8px}
+  .itShelves a {padding:10px 4px 13px;align-items:center;border-radius:14px}
+  .itShelves strong {font-size:clamp(14px,3.6vw,18px);letter-spacing:-.02em}
+  .itShelves img {width:min(82px,21vw)}
+  .itShelves svg {display:none}
+  .itFoot {grid-template-columns:1fr 1fr}
+  .itFoot>div:first-child {flex-direction:column;align-items:flex-start}
+  .itFoot>div:last-child {grid-column:1/-1}
+  .scBar nav a {font-size:14px}
+}
+@media(max-width:410px) {
+  #bar .rightnav :is(.icon,.cartLink) {width:33px}
+  #bar .brand .logotipo {width:33px}
+  #bar .brand span {font-size:15px}
+  .itMobileShop {font-size:14px;padding:10px 3px}
+  .itActions :is(.btn,.linebtn) {padding-inline:10px}
+}
+@media(max-width:365px) {
+  #bar .brand span {display:none}
+  .itActions :is(.btn,.linebtn) {padding-inline:8px;font-size:13px}
+  .itShelves strong {font-size:13px}
+}

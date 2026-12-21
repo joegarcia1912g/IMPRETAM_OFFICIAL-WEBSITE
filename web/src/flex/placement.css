@@ -1,0 +1,404 @@
+#fxpins,
+#fxguide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fx .fxzero {
+  width: 100%;
+  margin-top: 9px;
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+#fxguide[hidden],
+#fxpins [hidden] {
+  display: none;
+}
+#fxpins button,
+#fxrotate {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  transition: none;
+}
+#fxpins button[aria-pressed='true'] {
+  z-index: 2;
+}
+#fxpins.bad button[aria-pressed='true'] {
+  background: #bd3c13;
+  box-shadow: 0 0 0 5px #bd3c1329;
+}
+#fxguide .fxcut {
+  position: absolute;
+  border: 1.5px dashed #1554cc;
+  box-shadow: 0 0 0 1px white;
+  transform-origin: center;
+}
+#fxguide.bad .fxcut {
+  border-color: #c2491a;
+}
+#fxrotate {
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  background: #ff9233;
+  color: #482400;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #5325004d;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+}
+#fxrotate svg {
+  stroke-width: 2.4;
+}
+#fxrotate:after,
+#fxpins button:after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+#fxguide span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #262e4b;
+  color: white;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 4;
+  font-variant-numeric: tabular-nums;
+}
+.fxdrag,
+.fxdrag * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.fxview.invalid .canvas {
+  opacity: 0.68;
+}
+#fxeditbar {
+  position: absolute;
+  left: 18px;
+  top: 72px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+#fxeditbar button,
+.fxpresets button,
+.fxsweep button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shade);
+  border: 1px solid var(--line);
+  font-weight: 650;
+  font-size: 12px;
+}
+#fxeditbar button {
+  color: var(--accent);
+  min-height: 35px;
+}
+#fxeditbar button[aria-pressed='true'],
+.fxpresets button[aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--accent);
+}
+#fxeditbar button:disabled {
+  opacity: 0.65;
+  color: var(--muted);
+}
+#redo svg {
+  transform: scaleX(-1);
+}
+#fxfeedback:not(:empty) {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: var(--paper);
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 650;
+  padding: 7px 12px;
+  text-align: center;
+  box-shadow: var(--shade);
+  border-radius: 10px;
+  max-width: calc(100% - 360px);
+}
+#fxfeedback.bad:not(:empty) {
+  color: #872500;
+  background: #ffeedb;
+}
+#fxwait:not(:empty) {
+  left: auto;
+  top: auto;
+  bottom: 75px;
+  right: 15px;
+  transform: none;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.fxaddbar {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 13px auto;
+}
+.fxaddbar .btn,
+.fxaddbar .linebtn {
+  flex: 1;
+  padding-inline: 7px;
+  font-size: 12px;
+  min-height: 36px;
+}
+.fxaddbar .linebtn {
+  color: var(--accent);
+  background: var(--soft);
+}
+.fxexact {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.18fr;
+  align-items: end;
+  gap: 7px;
+}
+.fxexact label {
+  display: grid;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  min-width: 0;
+  color: var(--sub);
+}
+.fxexact label span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 9px;
+  height: 40px;
+  padding: 0 8px;
+  background: var(--bg);
+  font-size: 11px;
+  min-width: 0;
+}
+.fxexact input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  font-size: 14px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+}
+.fxexact input::-webkit-inner-spin-button,
+.fxexact input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.fxsweep {
+  display: flex;
+  align-items: center;
+  margin: 15px 0;
+  gap: 12px;
+}
+.fxsweep .field {
+  flex: auto;
+  padding: 0;
+}
+.fxsweep .field input[type='range'] {
+  margin: 0;
+}
+.fxsweep label {
+  display: block;
+  height: 6px;
+  font-size: 0 !important;
+}
+.fxsweep output {
+  display: none;
+}
+.fxsweep button {
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  color: var(--accent);
+}
+.fxpresets {
+  display: flex;
+  gap: 4px;
+}
+.fxpresets button {
+  flex: auto;
+  padding: 6px 2px;
+}
+.fx #place {
+  margin-top: 17px;
+}
+.fx #place[aria-pressed='true'] {
+  text-decoration: underline;
+}
+.fx .fxrow {
+  margin: 14px 0 10px;
+}
+.fx .fxrow .fxcheck {
+  margin: 0;
+}
+.fx .fxhelp {
+  margin-block: 8px 0;
+}
+.fxlist.limbs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.fxlist.limbs button {
+  width: auto;
+}
+.fxlist.limbs button.off {
+  text-decoration: line-through;
+}
+#replaceFile {
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+  text-align: left;
+}
+.fxbodychoice {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 12px 0;
+  background: var(--soft);
+}
+.fxbodychoice .fxsub {
+  margin-bottom: 0;
+}
+.fxbodychoice select {
+  max-width: 100%;
+}
+.fxside {
+  min-width: 0;
+}
+@media (max-width: 1240px) {
+  #fxeditbar {
+    top: 108px;
+  }
+  #fxfeedback:not(:empty) {
+    bottom: 68px;
+    max-width: 80%;
+    width: max-content;
+  }
+}
+@media (max-width: 800px) {
+  #fxeditbar {
+    left: 10px;
+    top: 84px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #fxeditbar button {
+    font-size: 11px;
+    min-height: 31px;
+    min-width: 31px;
+    padding: 4px 7px;
+  }
+  #fxfeedback:not(:empty) {
+    bottom: 48px;
+    max-width: 94%;
+    font-size: 11px;
+    padding: 4px 8px;
+    opacity: 0.95;
+  }
+  .fxview:not(.full) #fxfeedback.bad:not(:empty) {
+    max-height: 55px;
+    overflow: hidden;
+  }
+  .fxview:not(.full) #fxwait:not(:empty) {
+    top: 56px;
+    right: 9px;
+    bottom: auto;
+    font-size: 10px;
+  }
+  .fxcam {
+    display: none;
+  }
+  .fxcontrols {
+    justify-content: flex-end;
+  }
+  .fxexact input {
+    font-size: 16px;
+  }
+  .fxbar .fxactions {
+    margin-left: auto;
+  }
+  .fx .fxhead {
+    margin-bottom: 8px;
+  }
+  .fx .fxhead h2 {
+    font-size: 17px;
+  }
+  .fx .fxaddbar {
+    margin-block: 8px;
+  }
+  .fx .fxrow {
+    margin: 10px 0;
+  }
+  .fxsweep {
+    margin: 10px 0;
+  }
+  .fxsteps {
+    padding-block: 5px;
+  }
+  .fxscroll {
+    padding-top: 12px;
+  }
+  .fxview:not(.full) {
+    height: clamp(292px, 39dvh, 390px);
+  }
+  #fxrotate {
+    width: 30px;
+    height: 30px;
+  }
+  #fxpins button {
+    font-size: 11px;
+  }
+  .fxnext {
+    padding-top: 7px;
+  }
+  #fxeditbar button#addHere {
+    font-size: 0;
+    gap: 0;
+  }
+  .fxview:has(#fxeditbar:not(:empty)) .fxcontrols {
+    left: auto;
+  }
+  .fxview:not(.full) #fxfeedback:not(:empty) {
+    left: 10px;
+    transform: none;
+    bottom: 9px;
+    max-width: calc(100% - 151px);
+    text-align: left;
+  }
+}
+@media (min-width: 801px) and (max-width: 950px) {
+  #fxeditbar {
+    top: 106px;
+  }
+}
+@media (max-height: 550px) and (max-width: 800px) {
+  .fxview:not(.full) {
+    height: 82dvh;
+  }
+}

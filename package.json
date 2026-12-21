@@ -1,0 +1,10 @@
+{
+  "name": "impretam-official-website",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm ci --prefix web",
+    "dev": "npm run dev --prefix web -- --host 0.0.0.0",
+    "test": "npm test --prefix web",
+    "build": "npm run build --prefix web && node -e \"require('node:fs').copyFileSync('web/dist/index.html','index.html')\""
+  }
+}
