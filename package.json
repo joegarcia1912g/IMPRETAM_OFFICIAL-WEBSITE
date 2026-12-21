@@ -4,7 +4,14 @@
   "scripts": {
     "postinstall": "npm ci --prefix web",
     "dev": "npm run dev --prefix web -- --host 0.0.0.0",
-    "test": "npm test --prefix web",
-    "build": "npm run build --prefix web && node -e \"require('node:fs').copyFileSync('web/dist/index.html','index.html')\""
-  }
+    "test": "npm run test:db && npm test --prefix web",
+    "build": "npm run build --prefix web && node scripts/pages.mjs",
+    "db:init": "node server/init.mjs",
+    "test:db": "node web/tests/check-shop.mjs && node web/tests/check-payment.mjs && node web/tests/check-persistence.mjs",
+    "start": "npm run build --prefix web -- --mode server && node server/start.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "type": "module"
 }

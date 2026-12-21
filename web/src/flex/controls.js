@@ -1,6 +1,6 @@
-import { esc, i, iconButton, fav } from '../common'
-import { manual, chooseBody } from './manual'
-import { palette } from './model'
+import { esc, i, iconButton, fav } from '../shared/common.js'
+import { manual, chooseBody } from './manual.js'
+import { palette } from './model.js'
 const assets = import.meta.glob('../assets/flex/*.webp', {
   eager: true,
   import: 'default',

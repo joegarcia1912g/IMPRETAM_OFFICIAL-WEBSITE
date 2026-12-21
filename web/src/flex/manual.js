@@ -1,6 +1,6 @@
-import { i } from '../common'
-import { range } from './controls'
-import { limbNames } from './placement'
+import { i } from '../shared/common.js'
+import { range } from './controls.js'
+import { limbNames } from './placement.js'
 const decimal = (v) => +v.toFixed(2)
 const entry = (name, title, val, unit, min, max, step = 0.1) =>
   `<label>${title}<span><input type="number" inputmode="decimal" data-exact="${name}" step="${step}" min="${decimal(min)}" max="${decimal(max)}" value="${decimal(val)}" aria-label="${title}">${unit}</span></label>`

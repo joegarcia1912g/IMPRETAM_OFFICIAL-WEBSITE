@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Taller de impresión 3D para México",
   "scripts": {
-    "test": "node check.mjs && node check-flex.mjs && node check-joints.mjs && node check-import.mjs && node check-buddy-position.mjs && node check-typography.mjs && node check-nfc.mjs && node check-export.mjs && node check-project.mjs && node check-rate.mjs && node check-placa.mjs && node check-nombre.mjs",
+    "test": "node tests/check.mjs && node tests/check-flex.mjs && node tests/check-joints.mjs && node tests/check-import.mjs && node tests/check-buddy-position.mjs && node tests/check-typography.mjs && node tests/check-nfc.mjs && node tests/check-export.mjs && node tests/check-project.mjs && node tests/check-rate.mjs && node tests/check-placa.mjs && node tests/check-nombre.mjs",
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview"

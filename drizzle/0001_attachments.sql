@@ -1,0 +1,4 @@
+CREATE TABLE attachments (
+  key TEXT PRIMARY KEY NOT NULL,
+  body BLOB NOT NULL
+);

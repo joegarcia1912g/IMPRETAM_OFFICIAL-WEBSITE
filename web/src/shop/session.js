@@ -1,0 +1,65 @@
+import { $, read, store } from '../shared/common.js'
+
+export let session
+let connecting
+export async function api(path, payload, binary = false, meta) {
+  if (location.protocol === 'file:')
+    throw Error('Abre la tienda en línea para gestionar archivos y pedidos.')
+  const file = payload instanceof Blob
+  const r = await fetch('/api/' + path, {
+    headers: {
+      'X-Impretam': '1',
+      ...(meta ? { 'X-Model': meta.toString() } : {}),
+      'Content-Type': file ? 'application/octet-stream' : 'application/json',
+    },
+    method: payload ? 'POST' : 'GET',
+    body: payload ? (file ? payload : JSON.stringify(payload)) : undefined,
+  })
+  if (binary && r.ok) return r.blob()
+  if (!r.headers.get('content-type')?.includes('application/json'))
+    throw Error('La tienda requiere la versión en línea de IMPRETAM.')
+  const data = await r.json()
+  if (!r.ok) throw Error(data.error || 'No pudimos completar la solicitud.')
+  return data
+}
+export function getSession(refresh = false) {
+  if (connecting) return connecting
+  if (refresh || !session)
+    connecting = api('shop')
+      .then((r) => {
+        session = r
+        updateCart()
+        return r
+      })
+      .finally(() => (connecting = null))
+  return connecting || Promise.resolve(session)
+}
+export function initShop() {
+  if (location.protocol !== 'file:') getSession().catch(() => {})
+  window.addEventListener('storage', updateCart)
+}
+const bucket = () => 'carrito.' + session.account
+export const items = () => (session ? read(bucket(), []) : [])
+const count = () => items().reduce((n, x) => n + x.qty, 0)
+export function save(rows) {
+  if (!store(bucket(), rows))
+    throw Error('Habilita el almacenamiento en tu navegador para usar el carrito.')
+  updateCart()
+}
+export function updateCart() {
+  const badge = $('.cartLink b')
+  if (!badge) return
+  badge.hidden = !count()
+  badge.textContent = count() > 99 ? '99+' : String(count())
+}
+export async function saveRates(values) {
+  session = await api('shop', values)
+}
+
+export async function fileOf(f) {
+  return new File(
+    [await api('files/' + f.id, null, true)],
+    f.name.replace(/\.(stl|3mf|obj)$/i, '') + '.stl',
+    { type: 'model/stl' },
+  )
+}

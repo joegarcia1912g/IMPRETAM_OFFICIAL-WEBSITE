@@ -1,5 +1,5 @@
-import { i, esc, toast } from '../common'
-import { anchors } from './extras'
+import { i, esc, toast } from '../shared/common.js'
+import { anchors } from './extras.js'
 
 const xy = (el, [x, y]) => {
   el.style.left = x + 'px'
