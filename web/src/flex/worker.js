@@ -1,5 +1,5 @@
 import Module from 'manifold-3d'
-import wasmURL from 'manifold-3d/manifold.wasm?url&inline'
+import wasmURL from 'manifold-3d/manifold.wasm?url'
 import { generate } from './engine.js'
 
 self.onmessage = async ({ data: { params, file } }) => {
@@ -13,6 +13,10 @@ self.onmessage = async ({ data: { params, file } }) => {
       result.meshes.flatMap((m) => [m.pos.buffer, m.ix.buffer]),
     )
   } catch (e) {
+    if (e?.buildItems) {
+      self.postMessage({ buildItems: e.buildItems, file }, [file])
+      return
+    }
     self.postMessage({
       error: e?.message || 'El modelo no se puede dividir. Prueba otra orientación o menos uniones.',
     })

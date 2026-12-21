@@ -1,5 +1,5 @@
 import { expect, field, headers, json, hidden, RequestError } from './responses.js'
-import { analyzeSTL } from '../web/src/shared/printRate.js'
+import { analyzeSTL } from '../web/src/shared/print-rate.js'
 
 export const showFile = (f) => ({
   ...JSON.parse(f.info),

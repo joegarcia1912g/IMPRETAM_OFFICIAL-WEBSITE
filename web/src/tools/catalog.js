@@ -1,13 +1,16 @@
+import { nfcTools } from '../shared/nfc-tools.js'
 import { i, fav } from '../shared/common.js'
 import '../assets/hero.webp'
 export const cats = [
   ['todo', 'Todas', 'LayoutGrid', '#6638e9'],
   ['llaveros', 'Llaveros', 'KeyRound', '#e34284'],
+  ['fidgets', 'Fidgets', 'RotateCcw', '#f26837'],
+  ['clickers', 'Clickers', 'MousePointer2', '#187c91'],
   ['nombres', 'Nombres y regalos', 'Gift', '#9651ef'],
-  ['hogar', 'Hogar', 'House', '#00a584'],
+  ['hogar', 'Decoración', 'House', '#00a584'],
   ['foto', 'Foto a 3D', 'Image', '#357ef7'],
   ['organiza', 'Organización', 'Boxes', '#ee8027'],
-  ['negocio', 'Negocios', 'BriefcaseBusiness', '#137aa9'],
+  ['negocio', 'Negocios y letreros', 'BriefcaseBusiness', '#137aa9'],
   ['juego', 'Juegos', 'Gamepad2', '#de4996'],
   ['edita', 'Editar 3D', 'Box', '#276ae0'],
   ['calculo', 'Calculadoras', 'Calculator', '#8754e4'],
@@ -176,23 +179,51 @@ const data = [
   [
     'flexi',
     'Creador de flexis',
-    'juego edita',
+    'juego fidgets edita',
     'Convierte un STL, 3MF u OBJ en una figura articulada.',
     20,
     'flexi maker stl obj 3mf cargar importar subir archivo bisagras articulated juguete articulado flexitoys articulaciones uniones ajolote dragon tiburon buddy vaso resorte giro twist spring',
   ],
 ]
-export const apps = data.map(([id, title, groups, desc, img, search]) => ({
+// An image key links each tool to a render of its default model.
+const additions = [
+  ['casita', 'Llavero de casa', 'llaveros nombres', 'Añade un nombre o número a la fachada.', 'llaves home house keychain casa'],
+  ['orbita', 'Aros giratorios', 'fidgets juego', 'Elige los aros, las ondas y la holgura de giro.', 'fidget spinner orbita anillos antiestrés'],
+  ['clicker', 'Llavero clicker', 'clickers llaveros', 'Diseña la base y la tecla para un interruptor MX.', 'switch keyboard keycap llavero'],
+  ['arcoiris', 'Arcos decorativos', 'hogar nombres', 'Combina colores en arcos que encajan entre sí.', 'rainbow home decor arcoíris adorno'],
+  ['medalla', 'Medalla personalizada', 'nombres', 'Pon el premio en relieve y añade una cinta.', 'nombre regalo premio medal gift name trofeo'],
+  ['flecha', 'Señal de dirección', 'negocio', 'Escribe el destino y elige hacia dónde apunta.', 'negocios letreros cartel arrow signs dirección'],
+  ['cables', 'Peine para cables', 'organiza', 'Ajusta las ranuras al diámetro de tus cables.', 'desk organizing cable holder escritorio'],
+  ['hotel', 'Llavero de hotel', 'llaveros nombres', 'Añade el nombre del hotel y la habitación.', 'retro keychain motel llaves'],
+  ['riel', 'Deslizador de bolsillo', 'fidgets juego', 'Configura el riel y su botón móvil.', 'fidget slider antiestrés corredera'],
+  ['teclado', 'Mini teclado clicker', 'clickers juego', 'Crea una fila de teclas para interruptores MX.', 'keyboard switch keycap teclado mecánico'],
+  ['joyero', 'Joyero floral', 'hogar organiza', 'Ajusta los pétalos y el cono para anillos.', 'decoración home decor bandeja jewelry rings'],
+  ['estrella', 'Estrella con nombre', 'nombres hogar', 'Crea un adorno para colgar con un nombre.', 'regalos gifts names navidad star'],
+  ['brocas', 'Soporte para brocas', 'organiza', 'Distribuye los huecos por filas y columnas.', 'organizador taller herramientas bits organizing'],
+  ['horario', 'Horario de atención', 'negocio', 'Escribe los días y las horas de tu negocio.', 'letrero cartel local business signs abierto'],
+  ['revisar-stl', 'Revisor de STL', 'edita', 'Comprueba la malla y el espacio de impresión.', 'stl verificar malla errores soportes imprimible check mesh'],
+]
+const previews = import.meta.glob('../assets/tools/*.webp', { eager: true, query: '?url', import: 'default' })
+const tools = additions.map(([id,title,groups,desc,search]) => [id,title,groups,desc,id,search])
+const featured = ['nombre', 'orbita', 'clicker', 'arcoiris', 'hotel', 'medalla', 'flexi', 'joyero', 'flecha', 'cables']
+const directory = [...tools, ...data]
+const ordered = [
+  ...featured.map(key => directory.find(([id]) => id === key)),
+  ...directory.filter(([id]) => !featured.includes(id)),
+]
+export const apps = ordered.map(([id, title, groups, desc, img, search]) => ({
   id,
   title,
   groups: groups.split(' '),
   desc,
   img,
-  search,
-  path: ['costos', 'ganancia', 'velocidad', 'filamento'].includes(id) ? '#' + id : '#crear/' + id,
+  search: nfcTools.includes(id) ? search + ' etiqueta tag nfc' : search,
+  path: ['revisar-stl', 'costos', 'ganancia', 'velocidad', 'filamento'].includes(id) ? '#' + id : '#crear/' + id,
 }))
 export const appBy = (id) => apps.find((a) => a.id === id)
 export function picture(n) {
+  if (typeof n === 'string')
+    return `<img class="pic toolRender" alt="" loading="lazy" decoding="async" width="540" height="360" src="${previews['../assets/tools/' + n + '.webp']}">`
   if (n === 20) return '<div class="pic flex-art"></div>'
   if (n === 19)
     return `<div class="pic pixel"><svg viewBox="0 0 16 13" fill="none" shape-rendering="crispEdges">${['0000000000000000', '0010000000000100', '0011000000001100', '1001222222221001', '1112232222222111', '0012222222222100', '1112242222422111', '1012522442252101', '0001222222221000', '0000111111110000', '0000212222120000', '0001100000011000'].map((s, y) => [...s].map((v, x) => (v !== '0' ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${['', '#f2347a', '#ff99c0', '#ffcce3', '#372247', '#ff5682'][v]}"/>` : '')).join('')).join('')}</svg></div>`
@@ -201,7 +232,7 @@ export function picture(n) {
   return `<div class="pic sprite ${n > 9 ? 'two' : 'one'}" style="--x:${(idx % 3) * 50}%;--y:${Math.floor(idx / 3) * 50}%"></div>`
 }
 export function card(a) {
-  return `<article class="tool"><a href="${a.path}"><div class="thumb">${picture(a.img)}</div><div class="tooltxt"><h3>${a.title}</h3><p>${a.desc}</p></div></a>${fav(a.id)}</article>`
+  return `<article class="tool"><a href="${a.path}"><div class="thumb">${picture(a.img)}</div><div class="tooltxt"><h3>${a.title}</h3><p>${a.desc}</p></div></a>${nfcTools.includes(a.id) ? `<a class="nfcShortcut" href="${a.path}/nfc" aria-label="Personalizar NFC en ${a.title}">NFC</a>` : ''}${fav(a.id)}</article>`
 }
 export const cards = (list) => '<div class="gallery">' + list.map(card).join('') + '</div>'
 export const chips = (active) =>

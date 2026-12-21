@@ -401,3 +401,21 @@
 .tagStamp.recess svg {
   visibility: hidden;
 }
+#tagSettings .positionTitle {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:16px 0 7px;
+}
+#tagSettings .positionTitle h3 {margin:0}
+#tagSettings .positionTitle button {font-size:13px;display:flex;align-items:center;gap:5px}
+#tagSettings .tagNudge {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tagNudge button {min-height:42px;border:1px solid var(--line);background:var(--bg);border-radius:10px;font-size:21px;line-height:1;touch-action:manipulation}
+.tagNudge button:is(:hover,:focus-visible,.active) {background:var(--soft);color:var(--accent);border-color:var(--accent)}
+#tagSettings .tagFields.coords {grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 14px}
+#tagSettings .tagSizes button {min-height:42px}
+.tagStamp:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.tagStamp svg {pointer-events:none}
+.tagStamp:active .nfcDisc {fill-opacity:.55}
+.tagStamp:active::after {content:"";position:absolute;width:8px;height:8px;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);border:2px solid currentColor;border-radius:50%}

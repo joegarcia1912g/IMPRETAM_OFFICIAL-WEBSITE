@@ -1,7 +1,9 @@
+import { pages } from './shop/pages.js'
+const loadWorkshop = () => import('./workshop.js')
 import './app/style.css'
+// This stylesheet also contains the responsive layout of the shared grid and header.
+import './editor/editor.css'
 import { nav, closeNav, logo } from './app/navigation.js'
-import { pickProject, openProject } from './editor/projectFile.js'
-import { shop, pages } from './shop/shop.js'
 import { initShop } from './shop/session.js'
 import {
   $,
@@ -15,17 +17,15 @@ import {
   cleanImg,
 } from './shared/common.js'
 import { apps, cats, chips, appBy, cards } from './tools/catalog.js'
-import { edit, projects, openImg } from './editor/editor.js'
-import { flex } from './flex/flex.js'
-import { modelPicker } from './editor/modelPicker.js'
 import { mountCosts } from './tools/costs.js'
 import { mountLearn } from './tools/learn.js'
 import { help, faq } from './app/help.js'
 const root = $('#app')
-import { storefront, findAnything } from './catalog/storefront.js'
-import { printPage, startPrint } from './tools/printPage.js'
+import './tools/directory.css'
+import reviewImage from './assets/tools/revisar-stl.webp'
+import { findAnything } from './catalog/storefront.js'
 function searchBox() {
-  return `<div class="finder"><form class="search" role="search">${i('Search', 23)}<input id="query" type="search" autocomplete="off" placeholder="Busca llaveros, macetas, letreros..." aria-label="Buscar herramientas"><button type="button" class="photo" aria-label="Convertir foto a 3D" title="Convertir foto a 3D">${i('Camera', 21)}</button></form></div>`
+  return `<div class="finder"><form class="search" role="search">${i('Search', 23)}<input id="query" type="search" autocomplete="off" placeholder="Busca llaveros, clickers, letreros…" aria-label="Buscar herramientas"><button type="button" class="photo" aria-label="Convertir foto a 3D" title="Convertir foto a 3D">${i('Camera', 21)}</button></form></div>`
 }
 function selectImage() {
   const d = modal(
@@ -34,6 +34,7 @@ function selectImage() {
   )
   const load = async (f) => {
     try {
+      const { openImg } = await loadWorkshop()
       openImg(await cleanImg(f))
       d.close()
     } catch (e) {
@@ -94,7 +95,26 @@ function paint() {
 }
 function catalog(cat, q) {
   category = cats.some((c) => c[0] === cat) ? cat : 'todo'
-  root.innerHTML = `<section class="wrap page list"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a><h1>Explora las herramientas</h1>${searchBox()}<div class="chips">${chips(category)}</div><div id="content"></div></section>`
+  root.innerHTML = `<section class="wrap page list directory">
+    <div class="directoryHead">
+      <div>
+        <h1>Herramientas <em>3D</em></h1>
+        <p>Personaliza y descarga gratis en STL o 3MF. También imprimimos en México.</p>
+        ${searchBox()}
+      </div>
+      <a class="reviewShortcut" href="#revisar-stl">
+        <div><strong>¿Ya tienes un STL?</strong><p>Comprueba la malla y el tamaño antes de imprimir.</p>
+        <span>Revisar STL ${i('ArrowRight',16)}</span></div>
+        <img src="${reviewImage}" alt="" width="540" height="360">
+      </a>
+    </div>
+    <div class="chips" role="group" aria-label="Categorías de herramientas">${chips(category)}</div>
+    <div id="content"></div>
+  </section>`
+  const chipsBar = $('.directory .chips')
+  const selected = $('[aria-pressed=true]', chipsBar)
+  if (selected && chipsBar.scrollWidth > chipsBar.clientWidth)
+    chipsBar.scrollLeft = selected.offsetLeft - chipsBar.offsetLeft - 8
   $('#query').value = q || ''
   activateSearch()
   paint()
@@ -108,9 +128,10 @@ const pagesBuild = import.meta.env.MODE === 'production'
 const workshop = 'https://impretam-taller-mx.impretam0.chatgpt.site/'
 const remote = new Set([
   'archivos', 'carrito', 'checkout', 'pedidos', 'pedido', 'taller',
-  'apps', 'buscar', 'crear', 'imprime', 'proyectos', 'favoritos',
 ])
-function render() {
+let routeVersion = 0
+async function render() {
+  const version = ++routeVersion
   const [page, k, uid] = location.hash.slice(1).split('/')
   if (pagesBuild && remote.has(page)) {
     location.replace(workshop + location.hash)
@@ -121,8 +142,22 @@ function render() {
   $('#dialog').close()
   document.body.classList.toggle('innerPage', !!page && page !== 'inicio')
   nav()
+  let tools
+  const reviewing = page === 'revisar-stl'
+  if (reviewing || ['crear', 'proyectos', 'imprime'].includes(page) || Object.hasOwn(pages, page)) {
+    root.textContent = 'Abriendo el taller…'
+    try {
+      tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
+    } catch {
+      if (version === routeVersion) root.textContent = 'No se pudo cargar el taller. Recarga la página.'
+      return
+    }
+    if (version !== routeVersion) return
+  }
+  const { edit, projects, printPage, flex, shop, pickProject, modelPicker } = tools || {}
   const target = appBy(k)
-  if (page === 'imprime') {
+  if (reviewing) cleanup = tools.mountStlCheck(root)
+  else if (page === 'imprime') {
     if (k === 'revisar') cleanup = edit(root, 'stl', undefined, true)
     else printPage(root)
   } else if (page === 'crear' && k === 'flexi') cleanup = flex(root, uid, logo)
@@ -143,9 +178,9 @@ function render() {
   else if (page === 'favoritos') favorites()
   else if (page === 'preguntas')
     root.innerHTML = `<div class="wrap page"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a>${faq()}</div>`
-  else storefront(root)
+  else catalog('todo')
   const label = $('h1', root)?.textContent || 'Taller de impresión 3D'
-  document.title = page && page !== 'inicio' ? label + ' · IMPRETAM_OFFICIAL WEBSITE' : 'IMPRETAM_OFFICIAL WEBSITE'
+  document.title = label + ' · IMPRETAM'
   window.scrollTo(0, 0)
   help()
 }
@@ -159,7 +194,11 @@ document.addEventListener('click', (e) => {
     render()
     return
   }
-  if (b?.matches('.chips [data-cat]')) jump('#apps/' + b.dataset.cat)
+  if (b?.matches('.chips [data-cat]')) {
+    const chosen = b.dataset.cat
+    if (category === chosen) return
+    jump('#apps/' + chosen)
+  }
   if (b?.dataset.fav) {
     const id = b.dataset.fav,
       sel = new Set(favs())
@@ -186,16 +225,14 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('dragover', (e) => e.preventDefault())
 document.addEventListener('drop', async (e) => {
   e.preventDefault()
-  if (pagesBuild && e.dataTransfer.files[0]) {
-    modal('Abre tu archivo en el taller', '<p>Selecciona tu archivo en el taller para preparar la impresión o editar tu proyecto.</p><a class="primary" href="#imprime">Imprime tu modelo</a> <a class="linebtn" href="#apps">Herramientas</a>')
-    return
-  }
   if (!e.target.closest('.workbench') && e.dataTransfer.files[0]) {
     try {
-      if (/\.impretam$/i.test(e.dataTransfer.files[0].name)) return openProject(e.dataTransfer.files[0])
-      if (/\.(stl|3mf|obj)$/i.test(e.dataTransfer.files[0].name))
-        return startPrint(e.dataTransfer.files[0])
-      openImg(await cleanImg(e.dataTransfer.files[0]))
+      const file = e.dataTransfer.files[0]
+      const { openProject, startPrint, openImg } = await loadWorkshop()
+      if (/\.impretam$/i.test(file.name)) return openProject(file)
+      if (/\.(stl|3mf|obj)$/i.test(file.name))
+        return startPrint(file)
+      openImg(await cleanImg(file))
     } catch (err) {
       toast(err.message)
     }

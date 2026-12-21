@@ -1,24 +1,16 @@
 import { $, $$, i, esc, toast, modal, download } from '../shared/common.js'
 import { starter, states } from '../shared/tariff.js'
-import { queueModel } from '../editor/modelImport.js'
-import { mountCatalog } from '../catalog/storeCatalog.js'
+import { queueModel } from '../editor/model-import.js'
+import { mountCatalog } from '../catalog/store-catalog.js'
 import { session, fileOf, api, getSession, items } from './session.js'
-import { money, metric, mini, go, path, blank, folio } from './shopUi.js'
-import { selectPrint } from './printOrder.js'
+import { money, metric, mini, go, path, blank, folio } from './shop-ui.js'
+import { selectPrint } from './print-order.js'
 import { checkout } from './checkout.js'
 import { detail } from './orders.js'
 import { adminForm } from './admin.js'
 import './shop.css'
 
-export const pages = {
-  tienda: 'Catálogo',
-  archivos: 'Mis archivos 3D',
-  carrito: 'Carrito',
-  checkout: 'Finalizar pedido',
-  pedidos: 'Mis pedidos',
-  pedido: 'Detalle del pedido',
-  taller: 'Panel del taller',
-}
+import { pages } from './pages.js'
 export function shop(root, page, key, tools) {
   let dead = false
   root.innerHTML = `<div class="wrap page soWrap"><a class="back" href="#inicio">${i('ArrowLeft', 16)} Inicio</a><div class="soTop"><h1>${pages[page]}</h1><nav id="shopNav"></nav></div><div id="soBody"><p>Abriendo el taller…</p></div></div>`

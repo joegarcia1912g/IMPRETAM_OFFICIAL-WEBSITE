@@ -1,7 +1,6 @@
 import { $, i, modal, norm, matchesSearch, jump } from '../shared/common.js'
-import { appBy, apps, cards, picture } from '../tools/catalog.js'
-import { productIndex } from './storeCatalog.js'
-import cover from '../assets/taller.webp'
+import { apps, picture } from '../tools/catalog.js'
+import { productIndex } from './store-catalog.js'
 import './storefront.css'
 
 import { sections } from './products.js'
@@ -54,39 +53,11 @@ export function findAnything() {
   input.focus()
 }
 
-export function storefront(root) {
-  const categoryImage = id => productIndex.find(p => p.category === id && p.featured)?.img
-    ?? productIndex.find(p => p.category === id)?.img
-    ?? cover
-  root.innerHTML = `<div class="wrap itFront">
-    <section class="itCover">
-      <div class="itCopy">
-        <h1>Tu taller de <br><span>impresión 3D</span></h1>
-        <p>Encuentra filamentos y repuestos, elige un diseño de IMPRETAM o imprime tu propio modelo.</p>
-        <div class="itActions"><a href="#tienda" class="btn">Ver catálogo</a>
-        <a class="linebtn" href="#imprime">${i('Printer',18)} Imprime tu modelo</a></div>
-      </div>
-      <img alt="Bobina de filamento, ajolote articulado y florero en espiral" fetchpriority="high" src="${cover}">
-    </section>
-    <section class="itSection"><div class="itHead"><h2>Compra por categoría</h2></div>
-      <div class="itShelves">${sections.map(([id,label,desc])=>`
-      <a href="#tienda/${id}"><img src="${categoryImage(id)}" alt=""><span><strong>${label}</strong><small>${desc}</small></span>${i('ChevronRight',20)}</a>`).join('')}</div>
-    </section>
-    <section class="itSection"><div class="itHead"><h2>Diseña en línea</h2><a href="#apps">Ver herramientas</a></div>
-      ${cards(['nombre','flexi','placa','florero'].map(appBy))}
-    </section>
-    <section class="itSection itQuick">
-      <a href="#costos">${i('Calculator',24)}<span><strong>Calcula el costo</strong>Estima material, tiempo y precio.</span></a>
-      <a href="#aprende">${i('GraduationCap',25)}<span><strong>Academia 3D</strong>Aprende a preparar tu primera impresión.</span></a>
-      <a href="#preguntas">${i('CircleHelp',23)}<span><strong>Preguntas frecuentes</strong>Consulta cómo comprar y pedir una impresión.</span></a>
-    </section></div>`
-}
-
 export function siteFooter(logo) {
   return `<div class="wrap itFoot"><div>${logo}<p>Taller de impresión 3D · México</p>
     <a href="https://wa.me/528334318725" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp del taller</a></div>
-    <div><strong>Catálogo</strong>${sections.map(([id,label])=>`<a href="#tienda/${id}">${label}</a>`).join('')}</div>
+    <div><strong>Tienda</strong>${sections.map(([id,label])=>`<a href="#tienda/${id}">${label}</a>`).join('')}</div>
     <div><strong>Mi espacio</strong><a href="#proyectos">Mis diseños</a><a href="#archivos">Mis archivos STL</a><a href="#pedidos">Mis pedidos</a><a href="#favoritos">Favoritos</a></div>
-    <div><strong>Recursos</strong><a href="#apps">Herramientas</a><a href="#aprende">Academia 3D</a><a href="#preguntas">Preguntas frecuentes</a><button id="notices">Créditos</button></div>
+    <div><strong>Recursos</strong><a href="#apps">Herramientas</a><a href="#revisar-stl">Revisar STL</a><a href="#aprende">Academia 3D</a><a href="#preguntas">Preguntas frecuentes</a><button id="notices">Créditos</button></div>
   </div>`
 }

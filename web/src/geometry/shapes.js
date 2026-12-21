@@ -40,7 +40,7 @@ const model = (fields, make) => ({
 })
 const group = (...meshes) => {
   const result = new THREE.Group()
-  result.add(...meshes)
+  if (meshes.length) result.add(...meshes)
   return result
 }
 
@@ -73,11 +73,11 @@ function meshBuilder() {
       else face(center, a, b)
     }
   }
-  function cap(outer, holes = []) {
+  function cap(outer, holes = [], down = false) {
     const path = (ids) => ids.map((i) => new THREE.Vector2(pos[3 * i], pos[3 * i + 1]))
     const all = outer.concat(...holes)
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(path(outer), holes.map(path))) {
-      face(all[a], all[b], all[c])
+      face(all[a], all[down ? c : b], all[down ? b : c])
     }
   }
   function finish(name, color, props = {}) {
@@ -601,3 +601,5 @@ export const shapes = {
     (p) => vessel(p, 'lampara'),
   ),
 }
+
+export { meshBuilder, range, model, group, color, rounded, choice }

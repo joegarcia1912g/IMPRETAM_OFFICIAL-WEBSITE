@@ -1,11 +1,11 @@
-import { orderPrint } from '../shop/printOrder.js'
+import { orderPrint } from '../shop/print-order.js'
 import { placementUI, handles, wrap, clamp } from './placement.js'
-import Motor from './worker.js?worker&inline'
+import Motor from './worker.js?worker'
 import { $, $$, i, esc, modal, toast, store, jump } from '../shared/common.js'
 import { saved } from '../editor/editor.js'
-import { takeProject, openProject, projectOptions } from '../editor/projectFile.js'
+import { takeProject, openProject, projectOptions } from '../editor/project-file.js'
 import { viewer } from '../editor/viewer.js'
-import { exportOptions } from '../export/exportOptions.js'
+import { exportOptions } from '../export/export-options.js'
 import { makeModel, paint, neutral, pose } from './model.js'
 import { settings, shell, first, second, third, labels, modes } from './controls.js'
 import './flex.css'
@@ -735,6 +735,7 @@ export function flex(root, uid, logo) {
         return panel()
       case 'fromZero':
         go(1)
+        // falls through to clear the current setup
       case 'wipe':
         remember()
         p.positions = []

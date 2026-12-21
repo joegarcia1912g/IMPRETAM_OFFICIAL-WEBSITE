@@ -7,11 +7,24 @@
     "test": "npm run test:db && npm test --prefix web",
     "build": "npm run build --prefix web && node scripts/pages.mjs",
     "db:init": "node server/init.mjs",
-    "test:db": "node web/tests/check-shop.mjs && node web/tests/check-payment.mjs && node web/tests/check-persistence.mjs",
-    "start": "npm run build --prefix web -- --mode server && node server/start.mjs"
+    "test:db": "node web/tests/shop.test.mjs && node web/tests/payment.test.mjs && node web/tests/persistence.test.mjs && node web/tests/office.test.mjs",
+    "start": "npm run build:origin && node server/start.mjs",
+    "build:origin": "npm run build --prefix web -- --mode origin",
+    "lint": "eslint server web/src web/tests scripts web/vite.config.mjs",
+    "format:check": "prettier --check server/office* server/start.mjs server/http.mjs server/api.js web/tests/office.test.mjs web/vite.config.mjs web/src/shop/session.js eslint.config.js",
+    "format": "prettier --write server/office* server/start.mjs server/http.mjs server/api.js web/tests/office.test.mjs web/vite.config.mjs web/src/shop/session.js eslint.config.js"
   },
   "engines": {
     "node": ">=22.13.0"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3"
+  }
 }

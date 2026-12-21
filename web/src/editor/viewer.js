@@ -1,3 +1,4 @@
+import { nfcTools } from '../shared/nfc-tools.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 export function dispose(group) {
@@ -104,7 +105,7 @@ export function viewer(holder, id) {
   camera.up.set(0, 0, 1)
   // The build plate belongs to the scene only. It is never part of an export.
   let bed
-  if (context && ['nombre','placa','mascota'].includes(id)) {
+  if (context && nfcTools.includes(id)) {
     bed = new T.Group()
     const mat = new T.MeshBasicMaterial({color:0x34414c,side:T.FrontSide})
     const surface = new T.Mesh(new T.PlaneGeometry(200,200),mat)
@@ -164,6 +165,15 @@ export function viewer(holder, id) {
       'bloques',
       'litofania',
       'letrero',
+      'flecha',
+      'horario',
+      'casita',
+      'hotel',
+      'medalla',
+      'estrella',
+      'arcoiris',
+      'orbita',
+      'riel',
     ].includes(id)
     camera.position
       .set(
@@ -179,7 +189,7 @@ export function viewer(holder, id) {
                   ? [0.42, -1, 0.48]
                   : flat
                     ? (bed ? [-0.27,-0.62,0.84] : [0, -0.32, 1])
-                    : id === 'organizador' || id === 'cortador'
+                    : ['organizador', 'cortador', 'clicker', 'teclado', 'cables', 'brocas', 'joyero'].includes(id)
                       ? [0.65, -1, 0.93]
                       : [0.46, -1, 0.42]),
       )
@@ -189,6 +199,13 @@ export function viewer(holder, id) {
     orbit.target.set(0, 0, 0)
     orbit.update()
     resize()
+  }
+  // Keep the same drawing coordinates while an NFC pocket changes the outer contour.
+  let fixedPlan = false, anchor = null, center = new T.Vector3()
+  function alignModel() {
+    if (!current) return
+    if (fixedPlan && !anchor) anchor = { center: center.clone(), size: size.clone() }
+    current.position.copy(anchor?.center ?? center).negate()
   }
   function resize() {
     const w = holder.clientWidth,
@@ -206,7 +223,9 @@ export function viewer(holder, id) {
             size.x * 0.53,
             (size.z * 0.86) / aspect,
           ) * 0.77
-        : Math.max(size.x / aspect, size.y / Math.min(1, aspect), size.z, size.x * 0.6) * 0.73
+        : anchor
+          ? Math.max(anchor.size.x / aspect, anchor.size.y, anchor.size.x * 0.55, 25) * 0.78
+          : Math.max(size.x / aspect, size.y / Math.min(1, aspect), size.z, size.x * 0.6) * 0.73
     camera.left = -half * aspect
     camera.right = half * aspect
     camera.top = half
@@ -219,7 +238,7 @@ export function viewer(holder, id) {
   const watch = new ResizeObserver(resize)
   watch.observe(holder)
   orbit.addEventListener('change', draw)
-  function show(model) {
+  function show(model, onSize) {
     if (current) {
       scene.remove(current)
       dispose(current)
@@ -228,12 +247,14 @@ export function viewer(holder, id) {
     size = box.getSize(new T.Vector3())
     if (bed) bed.position.z = -size.z / 2 - 0.06
     const group = new T.Group()
-    group.position.copy(box.getCenter(new T.Vector3())).negate()
+    box.getCenter(center)
     group.add(model)
     scene.add(group)
     if (!current) reset()
     current = group
+    alignModel()
     resize()
+    onSize?.([size.x, size.y, size.z])
     return [size.x, size.y, size.z].map((x) => +x.toFixed(1)).join(' × ') + ' mm'
   }
   let overlay
@@ -249,9 +270,15 @@ export function viewer(holder, id) {
       const v = current.localToWorld(new T.Vector3(...pt)).project(camera)
       return [((1 + v.x) * holder.clientWidth) / 2, ((1 - v.y) * holder.clientHeight) / 2]
     },
-    setPlan(active) {
+    setPlan(active, lockFrame = false) {
       orbit.enableRotate = !active
       orbit.enablePan = active
+      if (fixedPlan || lockFrame) {
+        fixedPlan = active && lockFrame
+        anchor = null
+        alignModel()
+        resize()
+      }
     },
     pick(e, body = false) {
       if (!current) return

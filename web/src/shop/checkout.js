@@ -1,7 +1,7 @@
 import { $, $$, i, read, store, esc } from '../shared/common.js'
 import { amount, cost } from '../shared/tariff.js'
 import { session, api, items, save } from './session.js'
-import { money, metric, payment, summary, mini, demo, notice, go, path, blank } from './shopUi.js'
+import { money, metric, payment, summary, mini, demo, notice, go, path, blank } from './shop-ui.js'
 import { pay } from './orders.js'
 
 export function checkout(body, page, r, view) {

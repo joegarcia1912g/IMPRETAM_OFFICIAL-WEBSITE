@@ -8,6 +8,7 @@ function expect(value, msg = 'Verifica los datos e intenta de nuevo.', code) {
   if (!value) throw new RequestError(msg, code)
 }
 function field(value, max = 90, required = true) {
+  // eslint-disable-next-line no-control-regex -- Reject or replace C0 controls.
   const s = typeof value === 'string' ? value.trim().replace(/[\u0000-\u001f]/g, ' ') : ''
   expect((s || !required) && s.length <= max, 'Revisa los datos del pedido.')
   return s

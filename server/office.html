@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es-MX">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IMPRETAM · Operaciones</title>
+  <style>
+    body {
+      font: 16px system-ui;
+      color: #183138;
+      background: #f2f5f5;
+      margin: 5vh auto;
+      max-width: 960px;
+      padding: 0 5%;
+    }
+    header,
+    nav,
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    header {
+      justify-content: space-between;
+    }
+    strong {
+      letter-spacing: 0.14em;
+    }
+    small {
+      color: #526464;
+    }
+    button,
+    input {
+      font: inherit;
+      border: 1px solid #becfce;
+      border-radius: 8px;
+      background: white;
+      padding: 10px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      cursor: pointer;
+      color: #12554e;
+    }
+    button[aria-pressed='true'],
+    button[type='submit'] {
+      background: #07574e;
+      color: white;
+    }
+    section {
+      background: white;
+      padding: 4%;
+      border-radius: 16px;
+      margin-top: 24px;
+    }
+    form {
+      align-items: end;
+    }
+    input {
+      display: block;
+      margin-top: 6px;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+      overflow-wrap: anywhere;
+    }
+    td,
+    th {
+      padding: 12px 4px;
+      border-bottom: 1px solid #dde7e6;
+    }
+    p {
+      color: #435e60;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+  </style>
+  <header><strong>IMPRETAM</strong><small id="account"></small></header>
+  <h1>Operaciones del taller</h1>
+  <nav></nav>
+  <section hidden>
+    <h2></h2>
+    <p id="hint"></p>
+    <form>
+      <label>Referencia<input name="reference" maxlength="80" required /></label>
+      <label><span id="unit"></span><input name="amount" type="number" min="0" required /></label>
+      <button type="submit">Guardar</button><button type="reset">Limpiar</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Referencia</th>
+          <th>Valor</th>
+          <th>Actualización</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button id="more" hidden>Ver más</button>
+  </section>
+  <p role="status">Verificando acceso…</p>
+  <script type="module" src="/panel/app.js"></script>
+</html>

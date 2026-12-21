@@ -1,7 +1,7 @@
 import { sample } from './samples.js'
 import { joints } from './joints.js'
 import { buddy, coil, twist } from './extras.js'
-import { loadBodies, boundsFor, dimensions } from './importModel.js'
+import { loadBodies, boundsFor, dimensions } from './import-model.js'
 
 function orient(b, p, { min, max } = b.boundingBox()) {
   const dims = max.map((a, j) => a - min[j])
@@ -21,7 +21,7 @@ function center(b, { min, max } = b.boundingBox()) {
   return b.translate(-(max[0] + min[0]) / 2, -(max[1] + min[1]) / 2, -min[2])
 }
 export function generate(M, p, file) {
-  const imported = file ? loadBodies(M, file, p.filename) : []
+  const imported = file ? loadBodies(M, file, p.filename, p.buildItem) : []
   const bodies = imported.length || 1,
     bodySizes = imported.map(dimensions)
   const all = bodies > 1 && (p.body === undefined || p.body === -1)

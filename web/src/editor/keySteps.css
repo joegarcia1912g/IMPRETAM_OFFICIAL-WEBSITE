@@ -59,7 +59,7 @@ body:has(.keyStudio) .brand {font-size:23px}
 .tagIntro,#pauseNote p,.keyStudio #pocketHelp {font-size:13px;line-height:1.5;color:var(--sub);margin:8px 0 14px}
 .keyStudio #pocketHelp.bad{color:#8c3115}
 #tagSettings h3{font-size:15px;margin:16px 0 8px}
-.tagSizes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tagSizes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .keyStudio .tagMode button,.keyStudio .tagActions button,.keyStudio .nfcCheck{font-size:13px}
 #tagSettings details{margin-top:14px;font-size:14px;font-weight:600}
 #tagSettings summary{cursor:pointer;color:var(--accent);margin-bottom:12px}

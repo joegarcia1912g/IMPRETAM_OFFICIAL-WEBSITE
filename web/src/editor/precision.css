@@ -1,0 +1,21 @@
+.editor .designTools {
+  display:flex;align-items:center;gap:3px;padding:4px;
+  background:var(--paper);border:1px solid var(--line);box-shadow:var(--shade);border-radius:14px;
+}
+.designTools button {display:grid;place-items:center;min-width:36px;height:34px;border-radius:10px;font-weight:700;font-size:13px;color:var(--ink)}
+.designTools button:disabled,.precision button:disabled {opacity:.32;cursor:default}
+.designTools button:enabled:hover,.precision button:enabled:hover {background:var(--soft);color:var(--accent)}
+.designTools #redoDesign svg {transform:scaleX(-1)}
+.designTools #units {min-width:48px;background:var(--soft);color:var(--accent)}
+.editor .precision {display:flex;gap:10px;align-items:center;margin-top:8px}
+.editor .precision button {flex:0 0 36px;height:36px;border-radius:11px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+.editor .precision input[type=range] {flex:1;min-width:0;margin:0}
+.editor .exactValue {display:inline-flex;align-items:center;gap:4px;float:right;color:var(--accent);font-size:12px;margin-top:-5px}
+.editor .exactValue input {width:66px;background:var(--soft);border:1px solid transparent;color:inherit;text-align:center;border-radius:8px;padding:5px 3px;font:inherit;appearance:textfield}
+.exactValue input::-webkit-inner-spin-button,.exactValue input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.editor .exactValue input:focus {border-color:var(--accent)}
+.editor .precision {clear:both}
+.editor .scalePresets {display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.editor .scalePresets button {flex:1;border-radius:9px;border:1px solid var(--line);padding:7px 4px;font-size:12px}
+.editor .scalePresets button[aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:currentColor}
+@media(max-width:540px){.editor .vbottom .measure {max-width:48%;font-size:11px;padding:6px 8px}.editor .designTools button{height:32px;min-width:32px}}

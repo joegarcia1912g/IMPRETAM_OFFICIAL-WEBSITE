@@ -35,8 +35,23 @@ export function getSession(refresh = false) {
   return connecting || Promise.resolve(session)
 }
 export function initShop() {
-  if (location.protocol !== 'file:') getSession().catch(() => {})
-  window.addEventListener('storage', updateCart)
+  const restoreCart = () => {
+    if (session) return updateCart()
+    try {
+      if (
+        Object.keys(localStorage).some(
+          (key) => key.startsWith('forma.carrito.') && localStorage.getItem(key) !== '[]',
+        )
+      )
+        getSession().catch(() => {})
+    } catch {
+      // Storage may be disabled. Opening checkout will request a session.
+    }
+  }
+  if (location.protocol !== 'file:') restoreCart()
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key.startsWith('forma.carrito.')) restoreCart()
+  })
 }
 const bucket = () => 'carrito.' + session.account
 export const items = () => (session ? read(bucket(), []) : [])
@@ -49,8 +64,9 @@ export function save(rows) {
 export function updateCart() {
   const badge = $('.cartLink b')
   if (!badge) return
-  badge.hidden = !count()
-  badge.textContent = count() > 99 ? '99+' : String(count())
+  const quantity = count()
+  badge.hidden = !quantity
+  badge.textContent = quantity > 99 ? '99+' : String(quantity)
 }
 export async function saveRates(values) {
   session = await api('shop', values)

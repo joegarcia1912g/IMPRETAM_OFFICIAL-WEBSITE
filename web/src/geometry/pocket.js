@@ -70,7 +70,10 @@ export function pocket(paths, params, merge, circle) {
     reason = 'Sube el grosor de la base a ' + (to + 0.8).toFixed(2) + ' mm o reduce la profundidad.'
   else if (!clears(x, y))
     reason = 'El tag invade el espacio de la argolla. Aléjalo o aumenta el tamaño del llavero.'
-  else if (!onBody(x, y)) reason = 'Coloca el centro del tag dentro del llavero.'
+  // A manual offset may extend beyond the silhouette if the enlarged pad
+  // still overlaps it substantially. Never bridge a gap or close an eyelet.
+  else if (!onBody(x, y) && !(p.nfcBase && external.some(path => distance(path, x, y) <= r * 0.6)))
+    reason = 'Acerca el centro del NFC a la pieza para que el soporte quede unido.'
   else if (!fits(x, y)) {
     if (!p.nfcBase) reason = 'Falta borde alrededor del tag. Muévelo o activa «Ampliar la base».'
     else {

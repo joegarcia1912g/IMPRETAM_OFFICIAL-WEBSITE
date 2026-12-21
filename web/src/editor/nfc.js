@@ -42,26 +42,28 @@ export function tagPanel(view, state, refresh) {
   stage.append(message)
   panel.innerHTML = `<div class="tagSwitch">
   <label>${nfcIcon}<span>Incluir etiqueta NFC</span><input type="checkbox" role="switch" id="nfcOn" aria-controls="tagSettings"></label></div>
- <p class="tagIntro">Al activar NFC se crea un hueco para la etiqueta. Si pides la impresión, la etiqueta física tiene un costo extra por pieza. Se programa por separado.</p>
+ <p class="tagIntro">El hueco se incluye en la descarga. La etiqueta física se cobra y se programa por separado.</p>
  <section id="tagSettings">
  <div class="tagMode"><button data-fit="interno">Dentro de la pieza</button><button data-fit="adhesivo">Pegar atrás</button></div>
- <h3>Etiqueta redonda</h3>
- <div class="tagSizes">${[10,15,18,20,22,25,30].map(n=>`<button data-diameter="${n}">Ø ${n}</button>`).join('')}</div>
- <p class="tagIntro">Medidas en mm. Confirma el diámetro y el grosor con el adhesivo antes de imprimir.</p>
- <div class="tagFields">${box('nfcDiametro', 'Diámetro', 8, 40, 0.5)}${box('nfcFondo', 'Profundidad', 0.2, 4)}${box('nfcHolgura', 'Holgura por lado', 0, 1, 0.05)}</div>
- <p id="pocketHelp" aria-live="polite"></p>
- <div id="pauseNote"><label>Altura de capa <select id="tagLayer">${[0.08,0.12,0.16,0.20].map(n=>`<option value="${n}" ${n===0.2?'selected':''}>${n.toFixed(2)} mm</option>`).join('')}</select></label><p></p></div>
- <div class="tagActions"><button type="button" id="moveTag" class="btn"></button><button id="showTag" class="linebtn"></button></div>
- <details><summary>Posición y ajuste de la base</summary>
+ <h3>Diámetro de la etiqueta</h3>
+ <div class="tagSizes">${[20,25,30].map(n=>`<button type="button" data-diameter="${n}">Ø ${n} mm</button>`).join('')}</div>
+ <div class="tagFields">${box('nfcDiametro', 'Otro diámetro', 8, 40, 0.1)}${box('nfcFondo', 'Profundidad', 0.2, 4)}${box('nfcHolgura', 'Holgura lateral', 0, 1, 0.05)}</div>
+ <div class="positionTitle"><h3>Posición del NFC</h3><button id="tagCenter" type="button" class="textbutton">${i('Scan',16)} Automática</button></div>
+ <p class="tagIntro">Toca el reverso o arrastra el círculo. Las flechas mueven 0.5 mm por toque.</p>
+ <div class="tagNudge" role="group" aria-label="Mover NFC medio milímetro">
+ ${[['left','Izquierda','←'],['up','Arriba','↑'],['down','Abajo','↓'],['right','Derecha','→']].map(([key,label,arrow])=>`<button type="button" data-nudge="${key}" title="${label}" aria-label="Mover NFC · ${label}">${arrow}</button>`).join('')}
+ </div>
+ <div class="tagFields coords">${box('nfcX', 'X · derecha', -160, 160, 0.01)}${box('nfcY', 'Y · abajo', -160, 160, 0.01)}</div>
  <label class="nfcCheck"><input type="checkbox" id="spread"> Ampliar la base si hace falta</label>
- <div class="tagFields coords">${box('nfcX', 'X', -160, 160)}${box('nfcY', 'Y', -80, 80)}<button type="button" class="textbutton" id="tagCenter">Automática</button></div>
- </details>
+ <p id="pocketHelp" aria-live="polite"></p>
+ <div class="tagActions"><button type="button" id="moveTag" class="btn"></button><button id="showTag" class="linebtn"></button></div>
+ <div id="pauseNote"><label>Altura de capa <select id="tagLayer">${[0.08,0.12,0.16,0.20].map(n=>`<option value="${n}" ${n===0.2?'selected':''}>${n.toFixed(2)} mm</option>`).join('')}</select></label><p></p></div>
  </section>`
   let editing = !!state().nfc,
     ghost = true,
     tag = null,
     drag = null,
-    origin = null
+    touch = null
   const toggle = $('#nfcOn')
   const byKey = (k) => $('[data-nfc="' + k + '"]', panel)
   function sync() {
@@ -114,7 +116,7 @@ export function tagPanel(view, state, refresh) {
   }
   function aim(mode) {
     editing = mode === 'back' && !!state().nfc
-    view.setPlan(editing)
+    view.setPlan(editing, true)
     view.reset(editing ? 'back' : mode === 'back' ? 'iso' : mode)
     sync()
   }
@@ -139,6 +141,10 @@ export function tagPanel(view, state, refresh) {
     const d = 2 * Math.hypot(u - cx, v - cy)
     Object.assign(stamp.style, { left: cx + 'px', top: cy + 'px', width: d + 'px', height: d + 'px' })
     stamp.classList.toggle('conflict', !tag.valid && !drag)
+    if (drag) {
+      message.classList.remove('bad')
+      message.textContent = 'X ' + mm(x) + ' · Y ' + mm(y)
+    }
   }
   function cursor(e) {
     const b = canvas.getBoundingClientRect()
@@ -150,7 +156,9 @@ export function tagPanel(view, state, refresh) {
   }
   function move(x, y) {
     const [x1, x2, y1, y2] = tag.limits
-    return { x: +Math.min(x2, Math.max(x1, x)).toFixed(2), y: +Math.min(y2, Math.max(y1, y)).toFixed(2) }
+    const clamp = (v, low, high) =>
+      +Math.max(-160, Math.min(160, Math.max(low - tag.r, Math.min(high + tag.r, v)))).toFixed(2)
+    return { x: clamp(x, x1, x2), y: clamp(y, y1, y2) }
   }
   function place({ x, y }) {
     const p = state()
@@ -166,14 +174,15 @@ export function tagPanel(view, state, refresh) {
     const at = cursor(e)
     if (!at) return
     e.preventDefault()
-    drag = { id: e.pointerId, anchor: at, x: tag.x, y: tag.y }
+    drag = { id: e.pointerId, anchor: at, startX: tag.x, startY: tag.y, x: tag.x, y: tag.y }
+    stamp.focus({ preventScroll: true })
     stamp.setPointerCapture(e.pointerId)
   }
   stamp.onpointermove = (e) => {
     if (!drag || drag.id !== e.pointerId) return
     const pos = cursor(e)
     if (!pos) return
-    Object.assign(drag, move(tag.x + pos[0] - drag.anchor[0], tag.y + pos[1] - drag.anchor[1]))
+    Object.assign(drag, move(drag.startX + pos[0] - drag.anchor[0], drag.startY + pos[1] - drag.anchor[1]))
     byKey('nfcX').value = drag.x
     byKey('nfcY').value = drag.y
     redraw()
@@ -182,29 +191,47 @@ export function tagPanel(view, state, refresh) {
     if (!drag || e.pointerId !== drag.id) return
     const point = drag
     drag = null
-    place(point)
+    const end = cursor(e)
+    if (!end) return sync()
+    const dx = end[0] - point.anchor[0], dy = end[1] - point.anchor[1]
+    // Tap inside the old disc to relocate its center, even when it covers most of the part.
+    if (Math.hypot(dx, dy) < 0.15) place(move(...end))
+    else place(move(point.startX + dx, point.startY + dy))
   }
   stamp.onpointercancel = () => {
     drag = null
     sync()
   }
+  stamp.onlostpointercapture = () => {
+    if (drag) { drag = null; sync() }
+  }
+  const directions = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }
+  function nudge(direction, by) {
+    if (!tag) return
+    if (!editing) aim('back')
+    const [dx,dy] = directions[direction]
+    place(move(tag.x + dx * by, tag.y + dy * by))
+  }
+  for (const button of $$('[data-nudge]', panel))
+    button.onclick = () => nudge(button.dataset.nudge, 0.5)
   stamp.onkeydown = (e) => {
-    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
-    if (!d || !tag) return
+    if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return
     e.preventDefault()
-    const by = e.shiftKey ? 1 : 0.2
-    place(move(tag.x + d[0] * by, tag.y + d[1] * by))
+    nudge(e.key.slice(5).toLowerCase(), e.shiftKey ? 1 : 0.1)
   }
   canvas.addEventListener('pointerdown', (e) => {
-    origin = editing && e.isPrimary && e.button === 0 ? [e.clientX, e.clientY] : null
+    touch = editing && tag && e.isPrimary && e.button === 0 && !e.ctrlKey && !e.shiftKey ? e.pointerId : null
   })
-  canvas.addEventListener('pointercancel', () => (origin = null))
+  canvas.addEventListener('pointercancel', () => (touch = null))
   canvas.addEventListener('pointerup', (e) => {
-    if (!editing || !tag || !origin || Math.hypot(e.clientX - origin[0], e.clientY - origin[1]) > 5)
-      return
-    origin = null
+    if (!editing || !tag || touch !== e.pointerId) return
+    touch = null
     const xy = cursor(e)
-    if (xy && view.pick(e)) place(move(...xy))
+    if (xy) {
+      const [left, right, top, bottom] = tag.limits
+      if (xy[0] < left - tag.r || xy[0] > right + tag.r || xy[1] < top - tag.r || xy[1] > bottom + tag.r) return
+      place(move(...xy))
+    }
   })
   toggle.onchange = () => activate(toggle.checked)
   function switchFace() {
@@ -215,7 +242,8 @@ export function tagPanel(view, state, refresh) {
   for (const b of $$('[data-diameter]',panel)) b.onclick=()=>{
     state().nfcDiametro=+b.dataset.diameter
     ghost=true
-    aim('back')
+    if (!editing) aim('back')
+    sync()
     refresh(0)
   }
   $('#moveTag').onclick = switchFace
@@ -234,7 +262,7 @@ export function tagPanel(view, state, refresh) {
     button.onclick = () => {
       state().nfcTipo = button.dataset.fit
       ghost = true
-      aim('back')
+      if (!editing) aim('back')
       refresh(0)
     }
   $('#spread').onchange = (e) => {
@@ -256,8 +284,13 @@ export function tagPanel(view, state, refresh) {
       }
       const k = input.dataset.nfc
       if (tag && (k === 'nfcX' || k === 'nfcY')) {
-        state().nfcX = tag.x
-        state().nfcY = tag.y
+        if (!editing) aim('back')
+        const x = k === 'nfcX' ? input.valueAsNumber : tag.x
+        const y = k === 'nfcY' ? input.valueAsNumber : tag.y
+        const point = move(x, y)
+        input.value = k === 'nfcX' ? point.x : point.y
+        place(point)
+        return
       }
       const v = +Math.min(+input.max, Math.max(+input.min, input.valueAsNumber)).toFixed(2)
       state()[k] = v
@@ -278,12 +311,12 @@ export function tagPanel(view, state, refresh) {
     update(model) {
       if (!tag && editing) view.reset('back')
       tag = model.userData.nfc || null
+      if (!tag && editing) return aim('iso')
       sync()
     },
     reset() {
       tag = null
       $('#tagLayer').value='0.2'
-      $('details',panel).open=false
       ghost = true
       aim(state().nfc ? 'back' : 'iso')
     },

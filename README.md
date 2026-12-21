@@ -1,6 +1,6 @@
 # IMPRETAM · Taller 3D
 
-[Ver la tienda](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/) · [Código de la interfaz](web/src) · [Servidor](server) · [Pruebas](web/tests)
+[Ver las herramientas](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/) · [Código de la interfaz](web/src) · [Servidor](server) · [Pruebas](web/tests)
 
 ## Empezar en Codespaces
 
@@ -19,9 +19,11 @@ En **Ports** abre el puerto **5173** como privado. Los cambios en la interfaz ap
 | --- | --- |
 | Cabecera, menú, tema y navegación | [app/navigation.js](web/src/app/navigation.js) |
 | Qué vista abre cada dirección | [main.js](web/src/main.js) |
-| Portada y buscador | [catalog/storefront.js](web/src/catalog/storefront.js) |
+| Portada de herramientas y categorías | [tools/catalog.js](web/src/tools/catalog.js) y [tools/directory.css](web/src/tools/directory.css) |
+| Revisor STL | [stl-check.js](web/src/tools/stl-check.js) y [stl-analysis.js](web/src/tools/stl-analysis.js) |
+| Buscador global y pie de página | [catalog/storefront.js](web/src/catalog/storefront.js) |
 | Filamentos, repuestos y categorías | [catalog/products.js](web/src/catalog/products.js) y [fotos](web/src/assets/store) |
-| Tarjetas, filtros y vista ampliada | [catalog/storeCatalog.js](web/src/catalog/storeCatalog.js) |
+| Tarjetas, filtros y vista ampliada | [catalog/store-catalog.js](web/src/catalog/store-catalog.js) |
 | Diseños propios y sus dos opciones de compra | [catalog/creations.js](web/src/catalog/creations.js) |
 | Sesión, cotización, carrito y pedidos | [shop/](web/src/shop) |
 | Visor, NFC y archivos de proyecto | [editor/](web/src/editor) |
@@ -32,6 +34,12 @@ En **Ports** abre el puerto **5173** como privado. Los cambios en la interfaz ap
 | Estructura de las tablas | [drizzle/](drizzle) |
 
 Cada pantalla mantiene su CSS junto al código. Los estilos base viven en [app/style.css](web/src/app/style.css). El HTML editable está en [web/index.html](web/index.html).
+
+## Diseño y revisión
+
+La ruta inicial muestra todas las herramientas. Las categorías se pueden enlazar con `#apps/llaveros`, `#apps/fidgets`, `#apps/clickers`, `#apps/hogar`, `#apps/organiza`, `#apps/negocio` y `#apps/nombres`. El catálogo comercial sigue en `#tienda`.
+
+El revisor `#revisar-stl` trabaja localmente con STL binario o ASCII en milímetros, hasta 32 MB y 600 000 triángulos. Ajusta el volumen útil de tu impresora. La revisión de voladizos usa la inclinación de las caras como orientación. Confirma paredes, holguras, puentes y soportes en el laminador. Los clickers necesitan interruptores MX de placa por separado. Antes de imprimir un lote, valida el encaje y las piezas móviles en la impresora de destino.
 
 ## Probar y publicar
 
@@ -49,7 +57,11 @@ Trabaja en una rama por cambio. Ejecuta las pruebas y revisa la vista previa. Pa
 ## Base de datos y límites de cada entorno
 
 - **Codespaces y Node** guardan modelos, adjuntos STL, pedidos y tarifas en `.data/impretam.sqlite`. El archivo queda fuera de Git. Cada Codespace tiene su propia copia. Al eliminar el entorno se pierden los datos locales. Usa `IMPRETAM_DB` para indicar otra ruta de almacenamiento privado.
-- **GitHub Pages** muestra el catálogo estático. La impresión, las herramientas de diseño y los pedidos continúan en Sites con su propia sesión. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
+- **GitHub Pages** abre las herramientas, los proyectos locales y el revisor STL en el navegador. Para cotizar una impresión hay que descargar el STL y abrirlo en el taller de Sites. Los pedidos usan su propia sesión. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
 - **Pruebas locales** usan una cookie de invitado de 30 días. Borrar la cookie desvincula esos pedidos del navegador. El modo local permite simular compras y carece de autenticación de administración y cobros reales. Mantén privado el servidor de pruebas.
 - **Esquema**. La [plantilla SQLite](drizzle/impretam-inicial.sqlite) contiene tarifas iniciales y cero pedidos, clientes o modelos. El arranque usa los archivos SQL por orden y registra cada migración aplicada. Para ampliar el esquema agrega el siguiente archivo numerado sin alterar migraciones aplicadas.
 - **Catálogo**. Los productos se mantienen en el módulo de catálogo. La base se usa para operaciones del taller. Las credenciales, archivos de clientes, bases de trabajo y STL de venta quedan fuera de Git.
+
+## Administración y calidad
+
+Consulta la [guía de operaciones](OPERACIONES.md) para configurar Cloudflare Access, permisos, caché y controles de calidad.

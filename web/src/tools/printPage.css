@@ -1,35 +1,3 @@
-.itMobilePrint {display:none}
-#bar .toPrint {white-space:nowrap}
-#bar .itMobileShop, #bar .itMobilePrint {color:var(--sub)}
-#bar .rightnav a[aria-current=page],#bar #links .toPrint.active {color:var(--accent)}
-@media(min-width:961px) and (max-width:1040px) {
-  #bar .rightnav :is(.icon,.cartLink) {width:33px}
-  #bar .nav #links {gap:10px}
-  #bar #links .navgroup>button {white-space:nowrap}
-}
-@media(min-width:961px) and (max-width:1220px) {
-  #bar .nav {gap:14px}
-  #bar #links {gap:13px}
-  #bar .brand span {font-size:18px}
-  #bar .brand .logotipo {width:38px}
-  #bar .rightnav {gap:0}
-  #bar #links .navgroup>button {gap:3px}
-  #bar #menuApps {left:-255px}
-}
-@media(min-width:1221px) {
-  #bar #menuApps {left:-210px}
-}
-@media(min-width:610px) and (max-width:960px) {
-  .itMobilePrint {display:block;font-size:14px;font-weight:700;padding:10px 5px}
-  #links .toPrint {display:none}
-}
-@media(max-width:960px) {
-  .itActions .linebtn svg {display:none}
-  .itCover .itActions :is(.btn,.linebtn) {padding-inline:10px}
-}
-@media(max-width:609px) {
-  #links .toPrint {display:flex;min-height:48px;font-size:16px}
-}
 .printPage {max-width:1080px;padding:clamp(24px,4vw,56px) 0 64px}
 .printPage h1 {font-size:clamp(32px,3.7vw,48px);letter-spacing:-.04em}
 .printPage h2 {font-size:clamp(21px,2.1vw,26px)}
