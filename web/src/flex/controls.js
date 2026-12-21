@@ -73,7 +73,7 @@ export function settings(mode, sample = modes[mode][3][0]) {
 }
 export const shell = (logo) => `<div class="fx">
 <header class="fxbar">${logo}<a class="fxback" href="#apps">${i('LayoutGrid', 16)} Herramientas</a><h1><span>Creador de </span>flexis</h1>${fav('flexi')}
-<div class="fxactions"><a href="#proyectos" aria-label="Mis diseños" title="Mis diseños">${i('FolderOpen')}</a><button class="linebtn" id="openModel" aria-label="Abrir archivo STL, 3MF u OBJ" title="Abrir archivo STL, 3MF u OBJ">${i('FileUp', 17)} Abrir</button><button class="linebtn" id="save" aria-label="Guardar">${i('Save', 17)}<span>Guardar</span></button><button class="linebtn" id="fxBuy" title="Pedir impresión" aria-label="Pedir impresión">${i('ShoppingCart', 17)}<span>Imprimir</span></button><button class="btn" id="export">${i('Download', 17)} Descargar gratis</button></div></header>
+<div class="fxactions"><a href="#proyectos" aria-label="Mis diseños" title="Mis diseños">${i('FolderOpen')}</a><button class="linebtn" id="openModel" aria-label="Abrir archivo STL, 3MF u OBJ" title="Abrir archivo STL, 3MF u OBJ">${i('FileUp', 17)} Abrir</button><button class="linebtn" id="save" aria-label="Guardar">${i('Save', 17)}<span>Guardar</span></button><button class="linebtn" id="fxBuy" title="Cotizar impresión" aria-label="Cotizar">${i('Printer', 17)}<span>Cotizar</span></button><button class="btn" id="export">${i('Download', 17)} Exportar</button></div></header>
 <div class="fxbody workbench"><section class="fxview">
 <div class="canvas"><canvas aria-label="Vista 3D del flexi"></canvas></div>
 <div id="fxpins"></div>

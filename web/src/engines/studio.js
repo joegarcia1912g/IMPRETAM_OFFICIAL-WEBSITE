@@ -84,9 +84,9 @@ export function createEngine(definition) {
 }
 
 export const profiles = {
+  free: 'Libre · cualquier impresora',
   ams: 'Bambu Lab A1 + AMS Lite',
   a1: 'Bambu Lab A1 · un filamento',
-  free: 'Sin límite de impresora',
 }
 export function assess(model, params, { printer = 'ams', nozzle = 0.4 } = {}) {
   if (!Object.hasOwn(profiles, printer) || ![0.2, 0.4].includes(nozzle))
@@ -101,9 +101,10 @@ export function assess(model, params, { printer = 'ams', nozzle = 0.4 } = {}) {
     colors.add(m.material.color.getHexString())
     triangles += (m.geometry.index || m.geometry.attributes.position).count / 3
   })
-  if (printer !== 'free' && Math.max(...size) > 256.001) errors.push('Excede los 256 mm de la A1.')
+  if (printer !== 'free' && Math.max(...size) > 256.001)
+    errors.push('El diseño supera los 256 mm del perfil seleccionado.')
   if (printer === 'ams' && colors.size > 4)
-    errors.push('AMS Lite admite hasta cuatro colores. Reduce la paleta o cambia de perfil.')
+    errors.push('Este perfil admite hasta cuatro colores. Reduce la paleta o cambia de perfil.')
   if (printer === 'a1' && colors.size > 1)
     warnings.push('Para un solo filamento, usa STL o unifica los colores.')
   if (model.userData.nfc?.valid === false) errors.push('Revisa la posición de la etiqueta NFC.')
@@ -122,7 +123,17 @@ export function assess(model, params, { printer = 'ams', nozzle = 0.4 } = {}) {
   return { colors: [...colors], size, triangles, warnings, errors }
 }
 
-export async function generateBatch(definition, base, variants, format, profile, signal) {
+// Optional review callbacks run before disposal. The UI keeps only small
+// thumbnails and the finished ZIP, never the Three.js models or their buffers.
+export async function generateBatch(
+  definition,
+  base,
+  variants,
+  format,
+  profile,
+  signal,
+  review = {},
+) {
   if (
     !Array.isArray(variants) ||
     !variants.length ||
@@ -131,36 +142,51 @@ export async function generateBatch(definition, base, variants, format, profile,
   )
     throw Error('Elige de 1 a 10 variantes en STL o 3MF.')
   const engine = createEngine(definition),
-    files = {}
+    files = {},
+    prepared = new Map()
   let bytes = 0,
-    triangles = 0
+    triangles = 0,
+    firstError
   const stop = () => engine.dispose()
   signal?.addEventListener('abort', stop)
   try {
     for (const [i, variant] of variants.entries()) {
       signal?.throwIfAborted()
-      let model
+      let model, check, image, issue
       try {
         const params = engine.initialize({ ...base, ...variant })
-        model = await engine.generateGeometry()
-        const check = assess(model, params, profile)
-        if (check.errors.length) throw Error(check.errors.join(' '))
+        const key = JSON.stringify(variant)
+        const cached = prepared.get(key)
+        if (!cached) model = await engine.generateGeometry()
+        signal?.throwIfAborted()
+        check = cached?.check ?? assess(model, params, profile)
         triangles += check.triangles
         if (triangles > 500000) throw Error('El lote supera 500 000 triángulos.')
-        const file = format === '3mf' ? engine.export3MF(model) : engine.exportSTL(model)
-        bytes += file.size
+        image = cached ? cached.image : review.thumbnail?.(model, check)
+        if (check.errors.length) throw Error(check.errors.join(' '))
+        const file =
+          cached?.data ?? (format === '3mf' ? engine.export3MF(model) : engine.exportSTL(model))
+        bytes += cached ? file.byteLength : file.size
         if (bytes > 32 * 1024 * 1024) throw Error('El lote supera 32 MiB.')
-        files['IMPRETAM-' + String(i + 1).padStart(2, '0') + '.' + format] = new Uint8Array(
-          await file.arrayBuffer(),
-        )
+        const data = cached?.data ?? new Uint8Array(await file.arrayBuffer())
+        if (!cached) prepared.set(key, { data, image, check })
+        files['IMPRETAM-' + String(i + 1).padStart(2, '0') + '.' + format] = data
       } catch (e) {
-        throw Error('Variante ' + (i + 1) + ' · ' + e.message, { cause: e })
+        signal?.throwIfAborted()
+        issue = e.message
+        const error = Error('Variante ' + (i + 1) + ' · ' + issue, { cause: e })
+        if (!review.onVariant) throw error
+        firstError ??= error
       } finally {
         releaseModel(model)
       }
+      signal?.throwIfAborted()
+      review.onVariant?.({ index: i, check, image, issue })
+      if (triangles > 500000 || bytes > 32 * 1024 * 1024) break
       await new Promise((resolve) => setTimeout(resolve, 0))
     }
     signal?.throwIfAborted()
+    if (firstError) throw firstError
     return new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' })
   } finally {
     signal?.removeEventListener('abort', stop)

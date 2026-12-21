@@ -32,6 +32,41 @@ dialog:has(.exportPanel) {
 .exportPanel .exportErr {
   color: #bc3939;
 }
+.exportActions {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+.exportActions button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+.exportActions b {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 2px;
+  color: var(--ink);
+}
+.exportActions svg {
+  color: var(--accent);
+}
+.exportActions button:hover,
+.exportActions button[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.exportActions button[aria-expanded='true'] > svg:last-child {
+  transform: rotate(180deg);
+}
 .exportSlicers {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -93,6 +128,11 @@ dialog:has(.exportPanel) {
   filter: brightness(1.06);
 }
 @media (max-width: 520px) {
+  .exportActions button {
+    padding: 12px 10px;
+    gap: 8px;
+    font-size: 12px;
+  }
   dialog:has(.exportPanel) {
     padding: 16px;
     max-height: 95dvh;

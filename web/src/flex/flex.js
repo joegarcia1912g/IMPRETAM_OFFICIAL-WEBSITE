@@ -917,10 +917,11 @@ export function flex(root, uid, logo) {
     exportOptions({
       title: 'Exportar flexi',
       info: `<p>${esc(title())} · ${el('#fxsize').textContent}</p>
-        <p class="small">Se descarga en reposo. Revisa ${p.mode === 'spring' ? 'las espiras y los puentes' : 'la holgura y la primera capa'} en tu laminador antes de imprimir. ${data.warnings.map(esc).join(' ')}</p>`,
+        <p class="small">El modelo se exporta en reposo. Si imprimes en casa, revisa ${p.mode === 'spring' ? 'las espiras y los puentes' : 'la holgura y la primera capa'}. ${data.warnings.map(esc).join(' ')}</p>`,
       prefix: `IMPRETAM-${modes[p.mode][0]}-${name}`,
       model: neutral(live),
       onProject: mountProjectOptions,
+      onQuote: () => el('#fxBuy').click(),
     })
   }
   panel()

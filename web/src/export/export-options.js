@@ -33,24 +33,53 @@ const formats = [
   ],
   ['stl', 'STL', 'Toda la geometría en un solo archivo, sin color.', 'Box'],
 ]
-export function exportOptions({ model, prefix, info, title, onProject }) {
+export function exportOptions({ model, prefix, info, title, onProject, onQuote }) {
+  const actions = onQuote
+    ? `<div class="exportActions">
+      <button type="button" data-quote aria-label="Cotizar impresión" aria-describedby="quoteHelp">
+        ${i('Printer', 23)}
+        <span><b>Cotizar impresión</b><span id="quoteHelp">¿Sin impresora? En IMPRETAM imprimimos tu diseño en México.</span></span>
+        ${i('ChevronRight', 19)}
+      </button>
+      <button type="button" data-files aria-label="Exportar archivos" aria-describedby="filesHelp" aria-expanded="false" aria-controls="exportFiles">
+        ${i('Download', 23)}
+        <span><b>Exportar archivos</b><span id="filesHelp">Descarga gratis en 3MF, STL o ZIP${onProject ? ', o guarda el proyecto editable' : ''}.</span></span>
+        ${i('ChevronDown', 19)}
+      </button>
+    </div>`
+    : ''
   const d = modal(
     title,
     `<div class="exportPanel">
     <div class="exportInfo">${info}</div>
-    <h3>Tu laminador</h3>
-    <div class="exportSlicers" role="group" aria-label="Tu laminador">
+    ${actions}
+    <div id="exportFiles" ${onQuote ? 'hidden' : ''}>
+    <h3>Laminador para 3MF</h3>
+    <div class="exportSlicers" role="group" aria-label="Laminador para 3MF">
       ${slicers.map(([id, label, icon]) => `<button type="button" data-slicer="${id}">${i(icon, 18)}${label}</button>`).join('')}
     </div>
     <p id="slicerHint" role="status"></p>
-    <h3>Descargar</h3>
+    <h3>Descargar gratis</h3>
     ${formats.map(([format, label, desc, icon]) => `<button type="button" class="format" data-format="${format}">${i(icon, 23)}<span><b>${label}</b>${desc}</span>${i('Download', 18)}</button>`).join('')}
     <p class="exportErr" role="alert" hidden></p>
     <div id="projectOptions"></div>
     <p class="exportCheck">Revisa tu impresora, filamentos, escala y capas en el laminador. No se incluyen perfiles de máquina ni pausas.</p>
+    </div>
   </div>`,
   )
   d.scrollTop = 0
+  if (onQuote) {
+    $('[data-quote]', d).onclick = () => {
+      d.close()
+      onQuote()
+    }
+    const files = $('#exportFiles', d)
+    const toggle = $('[data-files]', d)
+    toggle.onclick = () => {
+      files.hidden = !files.hidden
+      toggle.setAttribute('aria-expanded', String(!files.hidden))
+    }
+  }
   let active
   const choices = $$('[data-slicer]', d)
   const select = (key) => {
