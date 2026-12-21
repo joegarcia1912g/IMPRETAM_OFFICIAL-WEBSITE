@@ -1,0 +1,188 @@
+import { BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
+
+const range = (key, label, value, min, max, step = 1) => ({
+  key,
+  label,
+  type: 'range',
+  value,
+  min,
+  max,
+  step,
+  unit: 'mm',
+})
+const color = (key, label, value) => ({ key, label, type: 'color', value })
+
+function tool(fields, render) {
+  return {
+    fields,
+    build(input = {}) {
+      const params = {}
+      for (const f of fields) {
+        const value = input[f.key] ?? f.value
+        if (f.type === 'range') {
+          if (!Number.isFinite(value) || value < f.min || value > f.max)
+            throw Error('Revisa la medida de ' + f.label.toLowerCase() + '.')
+        } else if (!/^#[a-f0-9]{6}$/i.test(value)) throw Error('Elige un color válido.')
+        params[f.key] = value
+      }
+      return render(params)
+    },
+  }
+}
+
+function mesh(name, color, { pos, ix }, flatShading = false) {
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new BufferAttribute(pos, 3))
+  geometry.setIndex(new BufferAttribute(ix, 1))
+  geometry.computeVertexNormals()
+  const part = new Mesh(geometry, new MeshStandardMaterial({ color, flatShading, roughness: 0.68 }))
+  part.name = name
+  return part
+}
+
+// Simon Waldherr, openscad-examples/10_vase2.scad, MIT.
+// See third-party/licenses/openscad-examples.txt. Interpolate only the radius:
+// an open profile with monotone Z avoids loops across the floor and lip.
+function catmull(a, b, c, d, t) {
+  const u = 3 * b - 3 * c + d - a
+  const v = 2 * a - 5 * b + 4 * c - d
+  return b + (t * (c - a + t * (v + t * u))) / 2
+}
+
+function vase({ alto, diametro, boca, cuello, pared, color }) {
+  const segments = 96
+  const samples = 12
+  const radial = [
+    diametro * 0.36,
+    diametro * 0.48,
+    diametro / 2,
+    diametro * 0.41,
+    cuello / 2 + (diametro - cuello) * 0.11,
+    cuello / 2,
+    boca / 2,
+  ]
+  const n = samples * (radial.length - 1)
+  function radius(z) {
+    const u = (z / alto) * (radial.length - 1)
+    const j = Math.min(radial.length - 2, Math.floor(u))
+    const b = radial[j],
+      c = radial[j + 1]
+    const r = catmull(radial[j - 1] ?? b, b, c, radial[j + 2] ?? c, u - j)
+    // Keep diameters literal at local extrema even when the cubic overshoots.
+    return Math.max(Math.min(b, c), Math.min(Math.max(b, c), r))
+  }
+  const pos = [],
+    ix = []
+  let previous
+  function ring(r, z) {
+    const start = pos.length / 3
+    for (let i = 0; i < segments; i++) {
+      const a = (i * 2 * Math.PI) / segments
+      pos.push(r * Math.cos(a), r * Math.sin(a), z)
+      if (previous !== undefined) {
+        const j = (i + 1) % segments
+        ix.push(previous + i, previous + j, start + i, previous + j, start + j, start + i)
+      }
+    }
+    previous = start
+  }
+  function floor(z, down) {
+    const center = pos.length / 3
+    pos.push(0, 0, z)
+    for (let i = 0; i < segments; i++) {
+      const j = (i + 1) % segments
+      ix.push(center, previous + (down ? j : i), previous + (down ? i : j))
+    }
+  }
+  for (let i = 0; i <= n; i++) {
+    const z = (alto * i) / n
+    ring(radius(z), z)
+    if (i === 0) floor(0, true)
+  }
+  // A radial inset leaves a continuous shell. Skip samples below the floor.
+  for (let i = n; i > 0; i--) {
+    const z = (alto * i) / n
+    if (z <= pared + 0.001) break
+    ring(radius(z) - pared, z)
+  }
+  ring(radius(pared) - pared, pared)
+  floor(pared, false)
+  return new Group().add(
+    mesh('Ánfora', color, { pos: Float32Array.from(pos), ix: Uint32Array.from(ix) }),
+  )
+}
+
+// Node tests load the native ESM wrapper directly. Browsers use a
+// disposable worker so changing geometry never blocks the main UI thread.
+async function geometry(params) {
+  if (typeof window === 'undefined') {
+    const engine = 'manifold-3d'
+    const localBuilder = './cube.js'
+    const { default: Module } = await import(/* @vite-ignore */ engine)
+    const { buildCube } = await import(/* @vite-ignore */ localBuilder)
+    const M = await Module()
+    M.setup()
+    return buildCube(M, params)
+  }
+  const { default: CubeWorker } = await import('./cube-worker.js?worker')
+  const worker = new CubeWorker()
+  let timeout
+  try {
+    return await new Promise((resolve, reject) => {
+      timeout = setTimeout(
+        () => reject(Error('Se agotó el tiempo al calcular las bisagras.')),
+        30000,
+      )
+      worker.onerror = () => reject(Error('No pudimos cargar el motor del cubo. Intenta de nuevo.'))
+      worker.onmessage = ({ data }) => (data.error ? reject(Error(data.error)) : resolve(data))
+      worker.postMessage(params)
+    })
+  } finally {
+    clearTimeout(timeout)
+    worker.terminate()
+  }
+}
+
+// Recoloring an unchanged cube only requires two new materials. Retain one
+// calculation and isolate its buffers from edits to a preview or export.
+let lastCube
+async function infinity({ color, bisagras, ...params }) {
+  const key = JSON.stringify(params)
+  if (lastCube?.key !== key) {
+    const pending = geometry(params)
+    lastCube = { key, pending }
+    pending.catch(() => {
+      if (lastCube?.pending === pending) lastCube = undefined
+    })
+  }
+  const { blocks, links } = await lastCube.pending
+  const copy = ({ pos, ix }) => ({ pos: pos.slice(), ix: ix.slice() })
+  return new Group().add(
+    mesh('Bloques', color, copy(blocks), true),
+    mesh('Bisagras', bisagras, copy(links), true),
+  )
+}
+
+export const parametric = {
+  anfora: tool(
+    [
+      range('alto', 'Altura', 145, 90, 215),
+      range('diametro', 'Diámetro exterior', 88, 65, 120),
+      range('cuello', 'Diámetro de cuello', 34, 24, 50),
+      range('boca', 'Diámetro de boca', 48, 26, 65),
+      range('pared', 'Pared radial y fondo', 2, 1.2, 4, 0.2),
+      color('color', 'Color', '#db7961'),
+    ],
+    vase,
+  ),
+  infinito: tool(
+    [
+      range('lado', 'Lado del bloque', 20, 20, 32, 2),
+      range('separacion', 'Separación de bloques', 1, 0.8, 1.6, 0.2),
+      range('holgura', 'Holgura de bisagra', 0.4, 0.3, 0.55, 0.05),
+      color('color', 'Bloques', '#564ac7'),
+      color('bisagras', 'Bisagras', '#fe9a2d'),
+    ],
+    infinity,
+  ),
+}
