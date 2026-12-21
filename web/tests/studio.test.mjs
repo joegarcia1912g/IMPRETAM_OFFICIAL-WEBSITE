@@ -106,3 +106,36 @@ for (const format of ['stl', '3mf']) {
 }
 await assert.rejects(generateBatch(imageTools.vector, {}, Array(11).fill({}), 'stl'))
 await assert.rejects(generateBatch(imageTools.vector, {}, [{ tamano: 13 }], 'stl'), /Variante 1/)
+
+const drawing = (paint) => {
+  const data = Buffer.alloc(128 * 128 * 4)
+  for (let y = 0; y < 128; y++)
+    for (let x = 0; x < 128; x++) {
+      const i = 4 * (x + 128 * y)
+      data[i + (paint(x, y) ? 2 : 0)] = 255
+      data[i + 3] = 255
+    }
+  return '128:128:' + data.toString('base64')
+}
+const testEngine = createEngine(imageTools.vector)
+const cross = drawing((x, y) => x === 32 || y === 32)
+for (const resolucion of ['media', 'fino']) {
+  const model = await testEngine.generateGeometry({ arte: cross, resolucion })
+  assert.ok(assess(model, {}).colors.includes('0000ff'))
+  analyzeSTL(await testEngine.exportSTL(model).arrayBuffer())
+  releaseModel(model)
+}
+const stripes = await testEngine.generateGeometry({ arte: drawing((x) => x % 2) })
+assert.match(assess(stripes, {}).warnings.join(' '), /color/)
+releaseModel(stripes)
+const noise = drawing((x, y) => (x + y) % 2)
+await assert.rejects(
+  testEngine.generateGeometry({ arte: noise, resolucion: 'fino' }),
+  /Demasiados detalles/,
+)
+testEngine.dispose()
+const cancelled = new AbortController()
+cancelled.abort()
+await assert.rejects(generateBatch(imageTools.vector, {}, [{}], '3mf', {}, cancelled.signal), {
+  name: 'AbortError',
+})

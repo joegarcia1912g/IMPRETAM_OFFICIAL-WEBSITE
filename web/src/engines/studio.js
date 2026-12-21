@@ -109,6 +109,10 @@ export function assess(model, params, { printer = 'ams', nozzle = 0.4 } = {}) {
   if (model.userData.nfc?.valid === false) errors.push('Revisa la posición de la etiqueta NFC.')
   if (params.pared < nozzle * 2 || params.espesor < nozzle * 2)
     warnings.push('El grosor es menor a dos diámetros de boquilla.')
+  if (model.userData.lost)
+    warnings.push(
+      'Se perdió parte de un color al reducir el dibujo. Aumenta el detalle o engrosa los trazos.',
+    )
   if (model.userData.detail < nozzle)
     warnings.push(
       'Hay celdas de dibujo más finas que la boquilla. Amplía el dibujo o baja el detalle.',

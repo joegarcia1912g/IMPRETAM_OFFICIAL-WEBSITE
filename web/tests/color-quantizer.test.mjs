@@ -47,3 +47,13 @@ assert.throws(() => quantize(null), TypeError)
 assert.throws(() => quantize(Uint8ClampedArray.of(1, 2, 3)), TypeError)
 assert.throws(() => quantize(data, 1.5), TypeError)
 console.log('✓ Paletas de 1 a 4 colores, transparencias, medianas y asignación estable')
+
+// Edge antialiasing should not consume a color reserved for a major face.
+const sign = pixels(
+  ...Array(200).fill([71, 220, 193, 255]),
+  ...Array(200).fill([242, 114, 102, 255]),
+  ...Array(200).fill([255, 215, 114, 255]),
+  ...Array(5).fill([174, 183, 143, 255]),
+)
+const reduced = quantize(sign, 3)
+assert.equal(new Set([0, 200, 400].map((i) => reduced.indices[i])).size, 3)

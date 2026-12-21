@@ -35,13 +35,14 @@ function artwork(svg) {
       media: 'Medio · 64 px',
       baja: 'Bajo · 32 px',
       alta: 'Alto · 96 px',
+      fino: 'Fino · 192 px',
     }),
     range('colores', 'Colores del dibujo', 3, 1, 3, 1, ''),
     range('espesor', 'Grosor de la base', 2, 1.2, 5, 0.2),
     range('relieve', 'Altura del relieve', 0.8, 0.4, 3, 0.2),
     range('separacion', 'Separación entre colores', 0.1, 0.04, 0.3, 0.02),
     ...(svg ? [] : [range('orificio', 'Diámetro del orificio', 4, 3, 7, 0.5)]),
-    color('#ffefd6', 'fondo', 'Base'),
+    color(svg ? '#473780' : '#ffefd6', 'fondo', 'Base'),
     choice('paleta', 'Colores del relieve', { original: 'Del archivo', manual: 'Elegir colores' }),
     ...['#14616e', '#ed7742', '#ffc14e'].map((c, i) => color(c, 'tono' + i, 'Color ' + (i + 1))),
   ]
@@ -52,11 +53,12 @@ function artwork(svg) {
       const p = { ...defaults, ...input }
       const { arte, colores, tamano, separacion } = p
       const options = {
+        svg,
         arte,
         colores,
         tamano,
         separacion,
-        resolucion: { baja: 32, media: 64, alta: 96 }[p.resolucion],
+        resolucion: { baja: 32, media: 64, alta: 96, fino: 192 }[p.resolucion],
       }
       const { cache, signal } = context
       let data = cache?.tracing
@@ -81,6 +83,7 @@ function artwork(svg) {
       } catch {
         throw Error('El contorno no se pudo cerrar. Reduce el detalle o simplifica el dibujo.')
       }
+      model.userData.lost = data.result.lost
       model.userData.detail = detail
       model.userData.palette = layers.map((l) => l.color)
       return model

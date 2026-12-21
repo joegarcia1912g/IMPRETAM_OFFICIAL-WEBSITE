@@ -105,6 +105,7 @@ export function modelParts(model) {
   if (meshes[0].name === 'Base' && meshes[1]?.name === 'Texto') {
     const layers = relief(meshes)
     if (!layers) return [{ name: 'Grabado', meshes, model }]
+    if (model.userData?.palette) layers[1].name = 'Tono 1'
     meshes = layers
   } else if (
     meshes.length === 1 &&

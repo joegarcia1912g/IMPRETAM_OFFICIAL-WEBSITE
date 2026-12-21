@@ -5,21 +5,21 @@
 // allocating one array per pixel, and keep transparency outside the palette.
 
 function describe(rgba, offsets, start, end) {
-  const low = [255, 255, 255]
-  const high = [0, 0, 0]
+  const squares = [0, 0, 0]
   const sums = [0, 0, 0]
   for (let n = start; n < end; n++) {
     const offset = offsets[n]
     for (let channel = 0; channel < 3; channel++) {
       const value = rgba[offset + channel]
-      low[channel] = Math.min(low[channel], value)
-      high[channel] = Math.max(high[channel], value)
+      squares[channel] += value * value
       sums[channel] += value
     }
   }
   const count = end - start
-  const ranges = high.map((max, channel) => max - low[channel])
-  const span = Math.max(...ranges)
+  // A few antialiased pixels can widen the range more than two full
+  // faces of a logo. Prioritize the largest total squared color error.
+  const errors = squares.map((sum, i) => sum - sums[i] ** 2 / count)
+  const score = Math.max(...errors)
   const hex = sums
     .map((sum) =>
       Math.round(sum / count)
@@ -31,8 +31,8 @@ function describe(rgba, offsets, start, end) {
     start,
     end,
     count,
-    channel: ranges.indexOf(span),
-    score: span * Math.log2(count + 1),
+    channel: errors.indexOf(score),
+    score,
     hex: '#' + hex,
   }
 }
