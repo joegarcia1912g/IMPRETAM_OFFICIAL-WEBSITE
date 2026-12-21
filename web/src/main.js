@@ -13,7 +13,6 @@ import {
   toast,
   favs,
   jump,
-  modal,
   cleanImg,
 } from './shared/common.js'
 import { apps, cats, chips, appBy, cards } from './tools/catalog.js'
@@ -24,39 +23,12 @@ const root = $('#app')
 import './tools/directory.css'
 import reviewImage from './assets/tools/revisar-stl.webp'
 import { findAnything } from './catalog/storefront.js'
+let pendingModelURL = ''
 function searchBox() {
-  return `<div class="finder"><form class="search" role="search">${i('Search', 23)}<input id="query" type="search" autocomplete="off" placeholder="Busca llaveros, clickers, letreros…" aria-label="Buscar herramientas"><button type="button" class="photo" aria-label="Convertir foto a 3D" title="Convertir foto a 3D">${i('Camera', 21)}</button></form></div>`
-}
-function selectImage() {
-  const d = modal(
-    'De foto a 3D',
-    `<p>Crea una litofanía con tu foto. El relieve revela la imagen cuando recibe luz por detrás.</p><label class="uploader choose">${i('ImagePlus', 32)}<b>Elige una foto o arrástrala aquí</b>JPG, PNG o WebP · hasta 24 MB<input type="file" accept="image/jpeg,image/png,image/webp"></label><p>Tu imagen se procesa en este dispositivo.</p><a href="#crear/litofania" class="textbutton">Ver un ejemplo ${i('ArrowRight', 15)}</a>`,
-  )
-  const load = async (f) => {
-    try {
-      const { openImg } = await loadWorkshop()
-      openImg(await cleanImg(f))
-      d.close()
-    } catch (e) {
-      toast(e.message)
-      if (!$('#photoError')) {
-        const el = document.createElement('p')
-        el.id = 'photoError'
-        d.append(el)
-      }
-      $('#photoError').textContent = e.message
-    }
-  }
-  $('input', d).onchange = (e) => load(e.target.files[0])
-  d.ondragover = (e) => e.preventDefault()
-  d.ondrop = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-    load(e.dataTransfer.files[0])
-  }
-  d.onclose = () => {
-    d.ondrop = d.ondragover = d.onclose = null
-  }
+  return `<div class="finder"><form class="search" role="search">${i('Search', 23)}
+    <input id="query" type="search" autocomplete="off" placeholder="Busca herramientas o pega un enlace 3D" aria-label="Buscar herramientas o pegar un enlace 3D">
+    <button type="submit" id="openModelURL" class="btn" hidden>Abrir modelo ${i('ArrowRight',16)}</button>
+  </form></div>`
 }
 function filter(q, active = 'todo') {
   let words = norm(q.trim()).split(/\s+/)
@@ -68,10 +40,19 @@ function filter(q, active = 'todo') {
 }
 function activateSearch() {
   const input = $('#query')
-  $('.photo').onclick = selectImage
-  input.oninput = paint
+  const open = $('#openModelURL')
+  const isLink = () => /^https?:\/\//i.test(input.value.trim())
+  input.oninput = () => {
+    open.hidden = !isLink()
+    if (open.hidden) paint()
+  }
   $('.search').onsubmit = (e) => {
     e.preventDefault()
+    if (isLink()) {
+      pendingModelURL = input.value.trim()
+      jump('#imprime')
+      return
+    }
     const list = filter(input.value, category)
     if (list.length === 1) jump(list[0].path)
   }
@@ -133,6 +114,8 @@ let routeVersion = 0
 async function render() {
   const version = ++routeVersion
   const [page, k, uid] = location.hash.slice(1).split('/')
+  const link = pendingModelURL
+  pendingModelURL = ''
   if (pagesBuild && remote.has(page)) {
     location.replace(workshop + location.hash)
     return
@@ -159,7 +142,14 @@ async function render() {
   if (reviewing) cleanup = tools.mountStlCheck(root)
   else if (page === 'imprime') {
     if (k === 'revisar') cleanup = edit(root, 'stl', undefined, true)
-    else printPage(root)
+    else {
+      cleanup = printPage(root)
+      if (link) {
+        const input = $('#modelURL')
+        input.value = link
+        input.form.requestSubmit()
+      }
+    }
   } else if (page === 'crear' && k === 'flexi') cleanup = flex(root, uid, logo)
   else if (page === 'crear' && target?.path.startsWith('#crear/'))
     cleanup = edit(root, k, uid)

@@ -31,9 +31,9 @@
 .directoryHead .search {
   border-radius: 17px;
 }
-.directoryHead .photo {
-  border-radius: 12px;
-}
+.directoryHead .search { min-height: 54px }
+#openModelURL { min-height: 38px; padding: 8px 13px; border-radius: 12px; font-size: 14px }
+#openModelURL[hidden] { display: none }
 .reviewShortcut {
   display: flex;
   align-items: center;

@@ -489,19 +489,6 @@ main {
   color: var(--muted);
   opacity: 0.94;
 }
-.photo {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--soft);
-  color: var(--accent);
-}
-.photo:hover {
-  background: var(--fill);
-  color: white;
-}
 #results {
   position: absolute;
   top: calc(100% + 6px);

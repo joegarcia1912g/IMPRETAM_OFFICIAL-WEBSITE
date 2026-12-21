@@ -1,0 +1,124 @@
+import { unzipSync } from 'fflate'
+
+export function modelByteLimit(name) {
+  if (/\.stl$/i.test(name)) return 32000000
+  if (/\.(3mf|obj)$/i.test(name)) return 24000000
+  return 0
+}
+
+// Only explicit filenames trigger a request. A project page stays a link,
+// even when its query string or fragment happens to contain a filename.
+export function parseModelLink(input) {
+  const text = input.trim()
+  const invalid = Error('Pega un enlace HTTPS público, sin usuario ni contraseña.')
+  if (!/^https:\/\/[^/]/i.test(text) || /[\\\p{Cc}]/u.test(text)) throw invalid
+  let url, filename
+  try {
+    url = new URL(text)
+    filename = decodeURIComponent(url.pathname.split('/').pop())
+  } catch {
+    throw invalid
+  }
+  const host = url.hostname.replace(/\.$/, '')
+  if (
+    url.username || url.password || !host.includes('.') ||
+    /(^|\.)(localhost|local|internal|lan|home\.arpa)$/.test(host) ||
+    /^[\d.]+$/.test(host) || host.startsWith('[')
+  ) throw invalid
+  const format = filename.match(/\.(stl|3mf|obj)$/i)?.[1].toLowerCase()
+  return { href: url.href, host, format }
+}
+
+// Check the actual payload before navigating. The editor still performs the
+// complete geometry checks, including 3MF expansion limits and item selection.
+function hasModel(data, format) {
+  if (format === '3mf') {
+    if (data.length < 30 || new DataView(data.buffer).getUint32(0) !== 0x504b0304) return false
+    let model = false, count = 0
+    try {
+      unzipSync(data, {
+        filter(entry) {
+          if (++count > 1500) throw Error()
+          if (/\.model$/i.test(entry.name) && entry.originalSize > 0) model = true
+          return false // Inspect the directory without extracting any files.
+        },
+      })
+    } catch {
+      return false
+    }
+    return model
+  }
+  if (format === 'stl') {
+    if (data.length < 84) return false
+    const count = new DataView(data.buffer).getUint32(80, true)
+    if (count > 0 && 84 + count * 50 === data.length) return true
+    const text = new TextDecoder().decode(data)
+    return /^\s{0,4}solid\b/.test(text) && /\bfacet\s+normal\s/.test(text) &&
+      /\bvertex\s/.test(text) && /\bendfacet\b/.test(text) && /\bendsolid\b/.test(text)
+  }
+  const text = new TextDecoder().decode(data)
+  if (/^\s*</.test(text) || !/^[ \t]*f[ \t]+[+-]?\d/m.test(text)) return false
+  const vertex = /^[ \t]*v[ \t]+[+\-.\d]/gm
+  return vertex.test(text) && vertex.test(text) && vertex.test(text)
+}
+
+async function readFile(response, format, signal) {
+  const name = 'modelo.' + format
+  const limit = modelByteLimit(name)
+  const tooLarge = Error('El archivo supera el límite de ' + limit / 1e6 + ' MB para ' + format.toUpperCase() + '.')
+  const invalid = Error('El enlace no devolvió un archivo ' + format.toUpperCase() + ' válido.')
+  if (!response.body) throw invalid
+  const reader = response.body.getReader()
+  const cancel = () => reader.cancel().catch(() => {})
+  signal.addEventListener('abort', cancel, { once: true })
+  try {
+    signal.throwIfAborted()
+    if (!response.ok || response.redirected || /html|json/i.test(response.headers.get('content-type'))) throw invalid
+    if (Number(response.headers.get('content-length')) > limit) throw tooLarge
+    const chunks = []
+    let size = 0
+    while (true) {
+      const { done, value } = await reader.read()
+      signal.throwIfAborted()
+      if (done) break
+      if ((size += value.byteLength) > limit) throw tooLarge
+      chunks.push(value)
+    }
+    if (!size) throw invalid
+    // Keep the URL, original path and any signed query out of saved projects.
+    const file = new File(chunks, name, { type: 'model/' + format })
+    const data = new Uint8Array(await file.arrayBuffer())
+    signal.throwIfAborted()
+    if (!hasModel(data, format)) throw invalid
+    return file
+  } catch (error) {
+    cancel()
+    signal.throwIfAborted()
+    if (error === invalid || error === tooLarge) throw error
+    throw Error('No se pudo completar la descarga.', { cause: error })
+  } finally {
+    signal.removeEventListener('abort', cancel)
+    reader.releaseLock()
+  }
+}
+
+export async function downloadModel(input, signal) {
+  const { href, format } = parseModelLink(input)
+  if (!format) throw Error('Usa un enlace que termine en .stl, .3mf o .obj.')
+  signal.throwIfAborted()
+  let response
+  try {
+    response = await fetch(href, {
+      mode: 'cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      cache: 'no-store',
+      redirect: 'error',
+      signal,
+    })
+  } catch {
+    signal.throwIfAborted()
+    throw Error('El sitio no permitió la descarga directa o no se pudo conectar.')
+  }
+  return readFile(response, format, signal)
+}
