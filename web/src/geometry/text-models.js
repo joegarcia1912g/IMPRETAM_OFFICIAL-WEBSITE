@@ -213,6 +213,7 @@ function part(group, name, color, buffer) {
   mesh.name = name
   group.add(mesh)
 }
+export {solid,rectangle,circle,reversed}
 function solid(base, params, text, accents = []) {
   const group = new THREE.Group()
   const top = +params.espesor

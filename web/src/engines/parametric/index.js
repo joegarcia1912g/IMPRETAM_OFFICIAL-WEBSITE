@@ -15,7 +15,7 @@ const color = (key, label, value) => ({ key, label, type: 'color', value })
 function tool(fields, render) {
   return {
     fields,
-    build(input = {}) {
+    build(input = {}, context = {}) {
       const params = {}
       for (const f of fields) {
         const value = input[f.key] ?? f.value
@@ -25,7 +25,7 @@ function tool(fields, render) {
         } else if (!/^#[a-f0-9]{6}$/i.test(value)) throw Error('Elige un color válido.')
         params[f.key] = value
       }
-      return render(params)
+      return render(params, context)
     },
   }
 }
@@ -114,7 +114,7 @@ function vase({ alto, diametro, boca, cuello, pared, color }) {
 
 // Node tests load the native ESM wrapper directly. Browsers use a
 // disposable worker so changing geometry never blocks the main UI thread.
-async function geometry(params) {
+async function geometry(params, signal) {
   if (typeof window === 'undefined') {
     const engine = 'manifold-3d'
     const localBuilder = './cube.js'
@@ -125,10 +125,13 @@ async function geometry(params) {
     return buildCube(M, params)
   }
   const { default: CubeWorker } = await import('./cube-worker.js?worker')
+  signal?.throwIfAborted()
   const worker = new CubeWorker()
-  let timeout
+  let timeout, cancel
   try {
     return await new Promise((resolve, reject) => {
+      cancel = () => reject(signal.reason)
+      signal?.addEventListener('abort', cancel, { once: true })
       timeout = setTimeout(
         () => reject(Error('Se agotó el tiempo al calcular las bisagras.')),
         30000,
@@ -139,23 +142,21 @@ async function geometry(params) {
     })
   } finally {
     clearTimeout(timeout)
+    signal?.removeEventListener('abort', cancel)
     worker.terminate()
   }
 }
 
 // Recoloring an unchanged cube only requires two new materials. Retain one
 // calculation and isolate its buffers from edits to a preview or export.
-let lastCube
-async function infinity({ color, bisagras, ...params }) {
+async function infinity({ color, bisagras, ...params }, { cache = {}, signal }) {
   const key = JSON.stringify(params)
-  if (lastCube?.key !== key) {
-    const pending = geometry(params)
-    lastCube = { key, pending }
-    pending.catch(() => {
-      if (lastCube?.pending === pending) lastCube = undefined
-    })
+  if (cache.cube?.key !== key) {
+    const parts = await geometry(params, signal)
+    signal?.throwIfAborted()
+    cache.cube = { key, parts }
   }
-  const { blocks, links } = await lastCube.pending
+  const { blocks, links } = cache.cube.parts
   const copy = ({ pos, ix }) => ({ pos: pos.slice(), ix: ix.slice() })
   return new Group().add(
     mesh('Bloques', color, copy(blocks), true),
