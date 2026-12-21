@@ -100,3 +100,48 @@ dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
   .scGrid .crBtns {grid-template-columns:1fr}
   .scTitle {flex-wrap:wrap}
 }
+
+.scFilters {display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-top:18px}
+.scFilters label,.scOption {display:grid;gap:7px;font-size:13px;font-weight:650;min-width:0}
+.scFilters select,.scOption select {
+  border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:12px;font:inherit;font-weight:500;font-size:15px;
+  padding:0 30px 0 12px;height:44px;min-width:0;width:100%;text-overflow:ellipsis;
+}
+.scFilters label {flex:1 1 190px;max-width:305px}
+.scFilters .textbutton {min-height:44px;font-size:14px}
+.scDetails {min-width:0}
+.scDetails small {display:block;color:var(--muted);font-size:14px;margin:10px 0}
+.scDetails code {font-weight:600;color:var(--ink)}
+.scDetails .scWarning {font-size:14px;color:var(--sub);line-height:1.4}
+.scDetails .btn {margin-top:10px}
+.scDetails strong {overflow-wrap:anywhere}
+.scRef {display:block;font-size:12px;line-height:1.35;color:var(--accent);font-weight:650;margin:10px 10px 0}
+.scCard .scRef + strong {margin-top:5px}
+.scGrid .scCard .scChoose {
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:var(--soft);color:var(--accent);font-size:14px;font-weight:700;
+  margin:auto 8px 8px;width:auto;min-height:38px;border-radius:9px;gap:5px
+}
+.scGrid .scCard .scChoose:hover {color:white;background:var(--fill)}
+.scNoPhoto {display:grid;place-items:center;background:var(--soft);cursor:default}
+.scNoPhoto :is(img,span) {display:none}
+.scNoPhoto::before {content:"Imagen no disponible";text-align:center;font-size:13px;color:var(--sub)}
+.scResults {scroll-margin-top:12px}
+.scPages {margin:26px auto 0}
+.scPages button.icon,.scPages button.linebtn {min-height:42px}
+.scPages button:disabled {opacity:.45}
+.scTitle h2 {outline:none}
+.scTitle span {flex:none}
+@media(max-width:630px){
+  .scFilters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+  .scFilters label {font-size:12px;align-content:end}
+  .scFilters .textbutton {grid-column:1/-1;justify-self:end;min-height:34px}
+  .scFilters select,.scOption select {padding-inline:8px;font-size:16px}
+  .scPages {gap:8px;font-size:12px}
+  .scPages .linebtn {font-size:12px;padding:8px 9px;gap:2px}
+  .scRef {font-size:11px}
+  .scTitle h2 {font-size:20px}
+  .scDetails strong {font-size:22px}
+  .scDetails .btn {width:100%}
+}

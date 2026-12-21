@@ -203,8 +203,9 @@ export const apps = ordered.map(([id, title, groups, desc, search]) => ({
 export const appBy = (id) => apps.find((a) => a.id === id)
 // The same image is available in the directory, search and saved projects
 // without loading any of the editors or their stylesheets.
+export const toolPhoto = id => previews['../assets/tools/' + id + '.webp']
 export function picture(id) {
-  const src = previews['../assets/tools/' + id + '.webp']
+  const src = toolPhoto(id)
   return `<img class="pic toolRender" alt="" loading="lazy" decoding="async" width="450" height="300" src="${src}">`
 }
 export function card(a) {

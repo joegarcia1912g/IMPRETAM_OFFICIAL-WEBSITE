@@ -178,3 +178,17 @@ Modelos y recursos
   El paisaje de muestra se genera en ImpreTam. Las imágenes del usuario
   conservan sus propias condiciones. Véanse docs/engines/audit-images.md y
   docs/engines/audit-scad.md para el alcance y las excepciones.
+
+Catálogo de repuestos y búsqueda por foto
+-------------------------------------------
+Las 529 fichas de accesorios y refacciones Bambu Lab se elaboraron con
+referencias de México Makers. Las descripciones son propias. Véanse las
+530 fichas fuente y su correspondencia en docs/repuestos-mexico-makers.tsv.
+Las fotos adicionales se muestran por URL desde la CDN del proveedor.
+El crédito y el acceso público no acreditan permiso de uso comercial.
+
+La búsqueda local compara descriptores numéricos de fotos de referencia.
+scripts/visual-models.json conserva la autoría, la página de origen y la
+URL de la portada de cada proyecto externo de Instructables. Las imágenes
+y modelos enlazados conservan los derechos y condiciones de sus autores.
+El catálogo no incorpora los archivos 3D de esos proyectos.

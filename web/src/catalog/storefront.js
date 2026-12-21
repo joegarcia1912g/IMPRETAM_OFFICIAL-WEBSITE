@@ -1,6 +1,6 @@
-import { $, i, modal, norm, matchesSearch, jump } from '../shared/common.js'
+import { $, i, modal, norm, matchesSearch, jump, esc } from '../shared/common.js'
 import { apps, picture } from '../tools/catalog.js'
-import { productIndex } from './store-catalog.js'
+import { searchProducts } from './store-catalog.js'
 import './storefront.css'
 
 import { sections } from './products.js'
@@ -21,18 +21,29 @@ export function findAnything() {
     <div class="itHits" aria-live="polite"></div></form>`)
   const input = $('input',d), hits = $('.itHits',d)
   let productResults
-  function show() {
+  let revision = 0
+  async function show() {
+    const current = ++revision
+    productResults = ''
     const q = norm(input.value.trim()).replaceAll(',', '.')
     const terms = q.split(/\s+/)
     const match = value=>matchesSearch(value,terms)
     const group = (title,rows)=>rows.length ? '<h3>'+title+'</h3>'+rows.join('') : ''
     const shortcuts = routes.filter(([id,name,,words])=>match([id,name,words].join(' ')))
       .map(([id,name,icon])=>`<a href="#${id}">${i(icon,19)}${name}</a>`)
-    const goods = productIndex.filter(p=>match(p.words)).map(p=>
-      `<a href="#tienda/${p.category}/${encodeURIComponent(p.term)}"><img src="${p.img}" alt=""><span>${p.name}<small>${p.spec}</small></span></a>`)
+    let products = []
+    if (q) {
+      try { products = await searchProducts(q) } catch {
+        products = []
+      }
+      if (current !== revision || !d.open) return
+    }
+    const goods = products.slice(0,6).map(p=>
+      `<a href="#tienda/${p.category}/${encodeURIComponent(p.term)}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" alt=""><span>${esc(p.name)}<small>${esc(p.spec)}</small></span></a>`)
     const tools = apps.filter(a=>match([a.title,a.search,a.desc,...a.groups].join(' '))).map(a=>
       `<a href="${a.path}"><span class="itThumb">${picture(a.img)}</span>${a.title}</a>`)
     productResults = q && goods.length > 1 ? '#tienda/todo/' + encodeURIComponent(q) : ''
+    if (products.length > goods.length) goods.push(`<a href="${productResults}">Ver los ${products.length} productos ${i('ChevronRight',16)}</a>`)
     hits.scrollTop = 0
     hits.innerHTML = q ? group('Productos',goods)+group('Secciones',shortcuts)+group('Herramientas',tools)
       || '<p>Sin coincidencias. Prueba con «PLA», «alien» o «costos».</p>'

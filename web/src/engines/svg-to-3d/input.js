@@ -38,7 +38,7 @@ function fit(width, height, vector) {
 }
 
 const badRaster = 'Elige una imagen PNG o JPEG válida.'
-function checkSize(width, height) {
+export function checkSize(width, height) {
   if (!width || !height) throw Error(badRaster)
   if (width > 8192 || height > 8192 || width * height > 16000000)
     throw Error('Reduce la imagen a 16 megapíxeles y 8192 píxeles por eje como máximo.')
@@ -46,7 +46,7 @@ function checkSize(width, height) {
 
 // Inspect PNG IHDR or JPEG SOF before the browser allocates the decoded bitmap.
 // File extensions and the MIME supplied by the OS are not trusted.
-function rasterType(buffer) {
+export function rasterType(buffer) {
   const view = new DataView(buffer)
   if (buffer.byteLength < 24) throw Error(badRaster)
   if (view.getUint32(0) === 0x89504e47 && view.getUint32(4) === 0x0d0a1a0a) {
