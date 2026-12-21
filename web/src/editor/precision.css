@@ -7,15 +7,157 @@
 .designTools button:enabled:hover,.precision button:enabled:hover {background:var(--soft);color:var(--accent)}
 .designTools #redoDesign svg {transform:scaleX(-1)}
 .designTools #units {min-width:48px;background:var(--soft);color:var(--accent)}
-.editor .precision {display:flex;gap:10px;align-items:center;margin-top:8px}
-.editor .precision button {flex:0 0 36px;height:36px;border-radius:11px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
-.editor .precision input[type=range] {flex:1;min-width:0;margin:0}
-.editor .exactValue {display:inline-flex;align-items:center;gap:4px;float:right;color:var(--accent);font-size:12px;margin-top:-5px}
-.editor .exactValue input {width:66px;background:var(--soft);border:1px solid transparent;color:inherit;text-align:center;border-radius:8px;padding:5px 3px;font:inherit;appearance:textfield}
+.editor .parameterLabel {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:2px 10px;
+  margin-bottom:6px;
+}
+.editor .parameterLabel small {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:550;
+  font-variant-numeric:tabular-nums;
+}
+.editor .precision {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  align-items:center;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:13px;
+}
+.editor .precision button {
+  display:grid;
+  place-items:center;
+  min-height:44px;
+  border-radius:12px;
+  color:var(--accent);
+  touch-action:manipulation;
+}
+.editor .exactValue {
+  position:relative;
+  background:var(--paper);
+  border-inline:1px solid var(--line);
+}
+.editor .exactValue input {
+  width:100%;
+  height:44px;
+  padding:0 4px;
+  font:700 17px/1.25 var(--head);
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  text-align:center;
+  background:transparent;
+  border:none;
+  appearance:textfield;
+}
+.editor .exactValue input:not(:only-child) {padding-inline:27px}
+.editor .exactValue label {
+  position:absolute;
+  right:7px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:12px;
+  color:var(--muted);
+  cursor:text;
+}
 .exactValue input::-webkit-inner-spin-button,.exactValue input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
-.editor .exactValue input:focus {border-color:var(--accent)}
-.editor .precision {clear:both}
-.editor .scalePresets {display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-.editor .scalePresets button {flex:1;border-radius:9px;border:1px solid var(--line);padding:7px 4px;font-size:12px}
-.editor .scalePresets button[aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:currentColor}
+.editor .exactValue input:focus {outline:2px solid var(--accent);outline-offset:-2px}
+.editor .field.parameterSlider {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(132px,auto);
+  align-items:center;
+  column-gap:8px;
+  padding-top:10px;
+}
+.editor .field.parameterSlider[hidden] {display:none}
+.editor .parameterSlider .parameterLabel {
+  display:grid;
+  gap:0;
+  margin:0;
+  line-height:1.35;
+}
+.editor .parameterSlider .parameterLabel small {font-size:11px}
+.editor .parameterSlider .precision {
+  grid-template-columns:33px 72px 33px;
+  border-radius:10px;
+}
+.editor .parameterSlider .precision button {min-height:34px;border-radius:9px}
+.editor .parameterSlider .exactValue {display:flex;align-items:center}
+.editor .parameterSlider .exactValue input {
+  min-width:0;
+  padding:0 2px;
+  height:34px;
+  font-size:16px;
+}
+.editor .parameterSlider .exactValue label {
+  position:static;
+  transform:none;
+  padding-right:5px;
+  font-size:11px;
+}
+.editor .parameterSlider input[type=range] {
+  grid-column:1/-1;
+  height:30px;
+  margin:0;
+  border:0;
+  padding:0;
+  background:transparent;
+  --track:linear-gradient(to right,var(--accent) var(--pct),var(--line) var(--pct));
+}
+.parameterSlider input[type=range]::-webkit-slider-runnable-track {
+  height:6px;
+  border-radius:6px;
+  background:var(--track);
+}
+.editor .parameterSlider input[type=range]::-webkit-slider-thumb {
+  width:19px;
+  height:19px;
+  margin-top:-6.5px;
+  background:var(--paper);
+  border:4px solid var(--accent);
+  box-shadow:0 1px 4px #17183236;
+}
+.parameterSlider input[type=range]::-moz-range-track {
+  height:6px;
+  border-radius:6px;
+  background:var(--track);
+}
+.parameterSlider input[type=range]::-moz-range-thumb {
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:var(--paper);
+  border:4px solid var(--accent);
+  box-shadow:0 1px 4px #17183236;
+}
+.editor .parameterSlider input[type=range]:active {cursor:grabbing}
+.editor .parameterPresets {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-top:6px;
+}
+.editor .parameterPresets button {
+  flex:1 0 40px;
+  min-height:34px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  padding:4px;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  touch-action:manipulation;
+}
+.editor .parameterPresets button:hover {background:var(--soft)}
+.editor .parameterPresets button[aria-pressed=true] {
+  background:var(--soft);
+  color:var(--accent);
+  border-color:currentColor;
+  font-weight:800;
+}
+@media(pointer:coarse){.editor .parameterPresets button {min-height:42px}}
 @media(max-width:540px){.editor .vbottom .measure {max-width:48%;font-size:11px;padding:6px 8px}.editor .designTools button{height:32px;min-width:32px}}
