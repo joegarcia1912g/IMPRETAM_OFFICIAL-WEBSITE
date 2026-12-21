@@ -22,12 +22,9 @@ export default defineConfig(({ mode }) => {
         name: 'inline-standalone-worker',
         enforce: 'pre',
         transform(code, id) {
-          if (
-            id.endsWith('/flex/flex.js') ||
-            id.endsWith('/editor/model-import.js') ||
-            id.endsWith('/tools/stl-check.js')
-          )
-            return code.replace('worker.js?worker', 'worker.js?worker&inline')
+          // Covers both static and dynamic worker imports in the editor and CAD tools.
+          if (id.includes('/src/') && !id.includes('/node_modules/') && code.includes('.js?worker'))
+            return code.replaceAll(/\.js\?worker(?=['"])/g, '.js?worker&inline')
         },
       },
       standalone && viteSingleFile(),
@@ -41,7 +38,7 @@ export default defineConfig(({ mode }) => {
                 name: 'inline-wasm',
                 enforce: 'pre',
                 transform(code, id) {
-                  if (id.includes('/flex/worker.js'))
+                  if (id.includes('/flex/worker.js') || id.includes('/parametric/cube-worker.js'))
                     return code.replace('manifold.wasm?url', 'manifold.wasm?url&inline')
                 },
               },
@@ -67,6 +64,6 @@ export default defineConfig(({ mode }) => {
             },
           },
     },
-    server: { host: '127.0.0.1', fs: { allow: ['.'] } },
+    server: { host: '127.0.0.1', fs: { allow: ['.', '../third-party'] } },
   }
 })

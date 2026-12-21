@@ -1,0 +1,176 @@
+IMPRETAM · Avisos de terceros
+Revisión de la aplicación base del 21 de diciembre de 2026
+
+Este documento identifica software, tipografías y recursos de la aplicación.
+Cada licencia conserva su alcance y sus titulares. Los textos originales
+citados por ruta forman parte de los avisos. Este inventario no otorga una
+licencia sobre el código propio, las ilustraciones o los modelos de IMPRETAM.
+El manifiesto web/package.json declara UNLICENSED para el proyecto privado.
+
+1. Software de ejecución
+
+Servidor Node
+  jose 6.3.1 · MIT · Filip Skokan
+  Texto íntegro en third-party/licenses/jose-6.3.1-MIT.txt.
+  Se usa en server/office.mjs para verificar la identidad del personal.
+  Node.js y SQLite integrado proceden del entorno de ejecución. El repositorio
+  no empaqueta un instalador de Node ni una distribución separada de SQLite.
+
+Navegador
+  El texto de referencia para los componentes siguientes es
+  web/src/app/licenses.txt. Los créditos de la aplicación se ensamblan en
+  web/src/app/notices.js. El archivo third-party/browser-supplement.txt añade
+  menciones de autoría de JSBN y Manifold presentes en el código de origen.
+
+  MIT
+  • three 0.187.0, incluidos los módulos de órbita, geometría y STL.
+    Three.js contiene además Earcut 3.0.2, de Mapbox, bajo ISC.
+  • fflate 0.8.4, para ZIP y 3MF.
+  • opentype.js 1.3.4. Se conservan los avisos MIT de tiny-inflate 1.0.3
+    y string.prototype.codepointat 0.2.1 asociados a este paquete.
+  • qrcode-generator 2.0.4, de Kazuhiko Arase. El texto correspondiente
+    incluye el aviso de marca QR Code de DENSO WAVE INCORPORATED.
+
+  Apache-2.0
+  • manifold-3d 3.3.2, interfaz JavaScript y módulo manifold.wasm.
+    El paquete inspeccionado incluye LICENSE. No se encontró un archivo
+    NOTICE independiente en su distribución npm.
+
+  ISC, Boost y otros avisos
+  • lucide 1.92.0 se distribuye bajo ISC e identifica iconos derivados de
+    Feather bajo MIT. El aviso incluye la lista proporcionada por Lucide.
+  • clipper-lib 6.4.2, de Angus Johnson, con adaptación JavaScript de Timo.
+    Su metadato npm dice BSL. La cabecera de clipper.js especifica Boost
+    Software License 1.0 (BSL-1.0). Se conserva también el aviso propio de
+    JSBN de Tom Wu, con su descargo completo y su condición de redistribución.
+
+  En la revisión de los paquetes de ejecución emitidos por Vite no se
+  identificaron módulos npm adicionales bajo BSD. Las variantes BSD-2-Clause,
+  BSD-3-Clause y 0BSD del árbol de instalación se detallan en npm.tsv.
+
+2. Fuentes
+
+Las siete familias se distribuyen bajo SIL Open Font License 1.1. Se
+conservan los textos originales y las menciones de nombres reservados.
+Los dos archivos WOFF2 usados por la interfaz son las variantes latinas
+variables normales de @fontsource-variable/plus-jakarta-sans 5.3.1 y
+@fontsource-variable/outfit 5.3.1. Sus avisos están en web/src/app/licenses.txt.
+
+Fuentes locales de contorno en web/src/typography/. Las versiones indicadas
+son las de los metadatos internos de los archivos TTF.
+
+  BarlowCondensed-Bold.ttf   1.408   OFL-barlowcondensed.txt
+  LilitaOne-Regular.ttf      1.002   OFL-lilitaone.txt
+  Pacifico-Regular.ttf       3.001   OFL-pacifico.txt
+  Poppins-Bold.ttf           4.004   OFL-poppins.txt
+  Righteous-Regular.ttf      1.000   OFL-righteous.txt
+
+Los tres primeros avisos ya están en licenses.txt. Los dos últimos se
+incorporan por separado al cuadro de créditos. La licencia tipográfica cubre
+la fuente. Los derechos sobre los dibujos y modelos se revisan por separado.
+
+3. Dependencias de desarrollo e instalación
+
+third-party/npm.tsv enumera las 213 entradas distintas por proyecto y ruta
+de los dos package-lock.json de esta revisión. Incluye versión, dependencia
+directa o transitiva, alcance, condición opcional, licencias y origen npm.
+Las filas de «árbol web» incluyen dependencias instalables que no necesariamente
+se envían al cliente. Para distinguirlas se inspeccionaron los módulos y
+fuentes emitidos por Vite en production y origin, incluidos sus workers.
+
+• Raíz, 81 entradas. Una dependencia de ejecución y 80 de desarrollo,
+  incluidas @eslint/js 10.0.1, eslint 10.17.0, globals 16.5.0 y prettier 3.10.3.
+• Web, 132 entradas. Nueve dependencias de ejecución directas. Las dos
+  herramientas de desarrollo directas son vite 6.4.6 y vite-plugin-singlefile
+  2.3.4. Las versiones efectivamente resueltas constan en npm.tsv.
+
+GPL y AGPL
+  En los dos archivos de bloqueo examinados no se encontraron dependencias
+  declaradas bajo GPL o AGPL. Esta clasificación se limita a esos manifiestos
+  y no prejuzga paquetes, motores ni modelos que se añadan posteriormente.
+
+LGPL
+  Hay 14 entradas opcionales con LGPL-3.0-or-later, sola o en combinación
+  con otras licencias. Corresponden a variantes de sharp y libvips para
+  distintos sistemas. La cadena observada es manifold-3d → @gltf-transform/
+  functions → ndarray-pixels → sharp. La instalación local de Windows x64
+  contiene @img/sharp-win32-x64 0.35.6 (Apache-2.0 AND LGPL-3.0-or-later).
+  No se observó sharp ni libvips entre los módulos públicos emitidos.
+  Si se entregan node_modules, instaladores o contenedores que incluyan estas
+  bibliotecas, revisar la distribución binaria concreta, los avisos, las
+  fuentes correspondientes y las condiciones aplicables de sustitución.
+  Este conjunto de avisos no documenta una redistribución de dichos binarios.
+
+Reproducción
+  Con npm ci ya ejecutado desde la raíz, node third-party/inventory.mjs
+  actualiza el TSV. El parámetro --check coteja el archivo sin modificarlo.
+  La captura se hizo en Windows x64. Se cotejaron nombre, versión y licencia
+  declarada de 136 paquetes instalados con sus lockfiles. Los 77 paquetes
+  restantes eran opcionales no instalados. En otro sistema pueden variar
+  esas columnas. El inventario automatizado no sustituye la comparación de
+  los textos de licencia y los módulos emitidos después de cada cambio.
+
+4. Fotografías, identidad visual y gráficos
+
+Inventario de las 48 imágenes de web/src/assets en la aplicación base.
+La atribución y la evidencia de permiso se distinguen en cada grupo.
+
+• store/ contiene nueve fotos de repuestos y filamentos. El catálogo da
+  crédito a México Makers (https://www.mexicomakers.com.mx/). No se encontró
+  en el repositorio un permiso para redistribuir esas fotografías y usarlas
+  comercialmente. Archivar la autorización o sustituirlas por fotos propias.
+• creations/ contiene Luma.webp, Nave.webp y Pixel.webp. El catálogo las
+  presenta como creaciones de IMPRETAM. Conservar la evidencia independiente
+  de autoría o autorización tanto de las vistas como de los diseños.
+• flex/ contiene 16 vistas de ejemplo. tools/ contiene 15 miniaturas de
+  herramientas. No se identificó una licencia individual adjunta a ellas.
+• impretam.png es la marca mostrada en la cabecera. hero.webp, popular.webp,
+  second.webp y taller.webp son gráficos de la interfaz. No se localizaron
+  documentos de titularidad asociados en este alcance.
+
+Para cada grupo pendiente, documentar autor, origen, fecha, alcance de uso
+y evidencia de autorización antes de redistribuir el material. La presencia
+de una imagen en Git, un enlace al proveedor o una miniatura en el sitio no
+acredita por sí sola la titularidad.
+
+5. Modelos 3D y archivos de clientes
+
+El código paramétrico, la malla generada, sus texturas y las imágenes de un
+producto son objetos diferentes. Documentar por modelo o colección su origen,
+la licencia aplicable, el permiso para modificar, la entrega de STL/3MF y la
+venta de impresiones. No extender la licencia de una biblioteca geométrica
+a todos esos contenidos. La disponibilidad de una descarga gratuita en el
+editor no define el permiso de reventa de una obra ajena.
+
+No se identificaron archivos STL, OBJ o 3MF de terceros versionados en el
+conjunto base revisado. Los archivos privados de clientes y las bases de datos
+locales están fuera de la revisión. No incorporar un archivo de cliente al
+catálogo sin una autorización independiente.
+
+Referencias para revisar las condiciones de distribución
+  https://www.apache.org/licenses/LICENSE-2.0
+  https://openfontlicense.org/open-font-license-official-text/
+  https://spdx.org/licenses/LGPL-3.0-or-later.html
+
+Motores CAD de ImpreTam Studio incorporados el 21 de diciembre de 2026
+
+Software adaptado
+  ArkDouglas/img2keychain aa57444a836d0d861e6f2d1b70ea2130ff02d6d5
+  Cuantización de colores. MIT, third-party/licenses/img2keychain.txt.
+  SimonWaldherr/openscad-examples 04f95ad5c64d3fc32c18635fa6ff360a1438fc9b
+  Perfil de revolución. MIT, third-party/licenses/openscad-examples.txt.
+  jhpieper/sturdy-infinity-cube e62b577e5854079e1d672a1ccc52f34db9512ff3
+  Articulaciones y bloques. MIT, third-party/licenses/sturdy-infinity-cube.txt.
+
+Solo evaluación
+  goldfish-g/svg23mf f834fa717ef5107caef6eeaa2f1a05f8a236a1e7
+  Declaración MIT sin texto completo en la revisión. El procesamiento de SVG
+  y su trazado en cuadrícula son desarrollos locales independientes.
+
+Modelos y recursos
+  No se importaron mallas ni recursos gráficos de los proyectos anteriores.
+  Los ejemplos anfora e infinito se generan con las adaptaciones de los diseños
+  paramétricos citados. Acompañarlos con sus respectivos avisos MIT.
+  El paisaje de muestra se genera en ImpreTam. Las imágenes del usuario
+  conservan sus propias condiciones. Véanse docs/engines/audit-images.md y
+  docs/engines/audit-scad.md para el alcance y las excepciones.

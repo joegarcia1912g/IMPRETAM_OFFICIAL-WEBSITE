@@ -1,6 +1,5 @@
-import { $, $$, i, read, store, modal, esc, iconButton } from '../shared/common.js'
+import { $, $$, i, read, store, modal, iconButton } from '../shared/common.js'
 import { appMenu, mountAppMenu } from './app-menu.js'
-import { credits } from './notices.js'
 import { findAnything, siteFooter } from '../catalog/storefront.js'
 import './navigation.css'
 import { updateCart } from '../shop/session.js'
@@ -26,11 +25,27 @@ function nav() {
  <a href="#carrito" class="cartLink" aria-label="Carrito">${i('ShoppingCart', 20)}<b hidden></b></a>${iconButton(mode ? 'Sun' : 'Moon', mode ? 'Tema claro' : 'Tema oscuro', 'dark')}<button id="hamb" class="icon" aria-label="Menú" aria-expanded="false" aria-controls="links">${i('Menu', 23)}</button></div></div>`
   $('#itFind').onclick = findAnything
   $('#foot').innerHTML = siteFooter(logo)
-  $('#notices').onclick = () =>
-    modal(
+  $('#notices').onclick = () => {
+    const dialog = modal(
       'Acerca de IMPRETAM',
-      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>Las imágenes de las herramientas ilustran las posibilidades de diseño. Consulta el modelo interactivo para ver la pieza que exportarás.</p><details><summary>Licencias de código y tipografías</summary><pre>${esc(credits)}</pre></details>`,
+      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>Las imágenes de las herramientas ilustran las posibilidades de diseño. Consulta el modelo interactivo para ver la pieza que exportarás.</p><details><summary>Licencias de código y tipografías</summary><div class="credits" aria-busy="true">Cargando créditos…</div></details>`,
     )
+    const details = $('details', dialog)
+    const credits = $('.credits', details)
+    details.ontoggle = async () => {
+      if (!details.open) return
+      try {
+        const { showNotices } = await import('./notices.js')
+        if (!details.isConnected) return
+        details.ontoggle = null
+        showNotices(credits)
+      } catch {
+        credits.textContent = 'No se pudieron cargar las licencias. Recarga la página e inténtalo de nuevo.'
+      } finally {
+        credits.setAttribute('aria-busy', 'false')
+      }
+    }
+  }
   $('#dark').onclick = () => {
     store('dark', !document.documentElement.classList.contains('dark'))
     nav()
