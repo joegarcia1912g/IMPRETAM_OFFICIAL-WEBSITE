@@ -1,0 +1,150 @@
+.cartLink {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  position: relative;
+  border-radius: 50%;
+  color: var(--sub);
+}
+.cartLink b {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 11px;
+  padding: 1px 3px;
+  text-align: center;
+}
+.nav .toShop,
+.cartLink:hover {
+  color: var(--accent);
+}
+.nav .toShop,
+.nav .toFiles {
+  white-space: nowrap;
+}
+.nav .toShop {
+  font-weight: 780;
+}
+@media (min-width: 961px) {
+  .favLabel {
+    display: none;
+  }
+  .wrap.nav {
+    gap: 2vw;
+  }
+  #links {
+    gap: 1.4vw;
+  }
+  .rightnav {
+    gap: 8px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1150px) {
+  #links {
+    font-size: 13px;
+    gap: 12px;
+  }
+  #links > a.toFiles svg,
+  #links > a.toShop svg,
+  .nav .my span {
+    display: none;
+  }
+  .nav .my {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 490px) {
+  .nav .my span {
+    display: none;
+  }
+  .nav .my {
+    padding: 0 10px;
+  }
+  .nav .rightnav {
+    gap: 4px;
+  }
+}
+.itMobilePrint {
+  display: none;
+}
+#bar .toPrint {
+  white-space: nowrap;
+}
+#bar .itMobileShop,
+#bar .itMobilePrint {
+  color: var(--sub);
+}
+#bar .rightnav a[aria-current='page'],
+#bar #links .toPrint.active {
+  color: var(--accent);
+}
+@media (min-width: 961px) and (max-width: 1040px) {
+  #bar .rightnav :is(.icon, .cartLink) {
+    width: 33px;
+  }
+  #bar .nav #links {
+    gap: 10px;
+  }
+  #bar #links .navgroup > button {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 961px) and (max-width: 1220px) {
+  #bar .nav {
+    gap: 14px;
+  }
+  #bar #links {
+    gap: 13px;
+  }
+  #bar .brand span {
+    font-size: 18px;
+  }
+  #bar .brand .logotipo {
+    width: 38px;
+  }
+  #bar .rightnav {
+    gap: 0;
+  }
+  #bar #links .navgroup > button {
+    gap: 3px;
+  }
+  #bar #menuApps {
+    left: -14px;
+  }
+}
+@media (min-width: 1221px) {
+  #bar #menuApps {
+    left: -14px;
+  }
+}
+@media (min-width: 610px) and (max-width: 960px) {
+  .itMobilePrint {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 5px;
+  }
+  #links .toPrint {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .itActions .linebtn svg {
+    display: none;
+  }
+  .itCover .itActions :is(.btn, .linebtn) {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 609px) {
+  #links .toPrint {
+    display: flex;
+    min-height: 48px;
+    font-size: 16px;
+  }
+}

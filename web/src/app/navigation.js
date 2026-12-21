@@ -1,10 +1,10 @@
-import { $, $$, i, read, store, modal, esc, iconButton } from '../shared/common.js'
-import { appMenu, mountAppMenu } from './appMenu.js'
-import { credits } from './notices.js'
+import { $, $$, i, read, store, modal, iconButton } from '../shared/common.js'
+import { appMenu, mountAppMenu } from './app-menu.js'
 import { findAnything, siteFooter } from '../catalog/storefront.js'
+import './navigation.css'
 import { updateCart } from '../shop/session.js'
 
-import logoImpretam from '../assets/impretam.png?inline'
+import logoImpretam from '../assets/impretam.png'
 const mark = `<svg class="logotipo" viewBox="397 434 866 733" width="62" height="53" aria-hidden="true"><image width="1600" height="1600" href="${logoImpretam}"/></svg>`
 const logo = `<a href="#inicio" class="brand" aria-label="IMPRETAM Inicio">${mark}<span>IMPRETAM</span></a>`
 const shortcut = (href, ic, t) => `<a href="#${href}">${i(ic, 17)}${t}</a>`
@@ -13,23 +13,39 @@ function nav() {
   document.documentElement.classList.toggle('dark', mode)
   const toggler = (title, key, body) =>
     `<div class="navgroup"><button data-menu="${key}" aria-expanded="false">${title} ${i('ChevronDown', 15)}</button><div class="pop" id="${key}" hidden>${body}</div></div>`
-  const options = `<a class="toShop" href="#tienda">Catálogo</a>
+  const options = `${toggler('Herramientas', 'menuApps', appMenu())}
+ <a class="toShop" href="#tienda">Tienda</a>
  <a class="toPrint" href="#imprime">Imprime tu modelo</a>
- ${toggler('Herramientas', 'menuApps', appMenu())}
  ${toggler('Calculadoras', 'menuCalc', shortcut('costos', 'Calculator', 'Costo de impresión') + shortcut('ganancia', 'ChartNoAxesCombined', 'Ganancia por venta') + shortcut('velocidad', 'Gauge', 'Velocidad de impresión') + shortcut('filamento', 'Scale', 'Metros de filamento'))}
  ${toggler('Aprende', 'menuLearn', shortcut('aprende', 'GraduationCap', 'Academia 3D') + shortcut('aprende/modelo', 'BookOpen', 'Primeros pasos') + shortcut('preguntas', 'CircleHelp', 'Preguntas frecuentes'))}
  ${toggler('Mi espacio', 'menuPersonal', shortcut('proyectos', 'FolderOpen', 'Mis diseños') + shortcut('archivos', 'FileBox', 'Mis archivos STL') + shortcut('pedidos', 'ClipboardList', 'Mis pedidos') + shortcut('favoritos', 'Heart', 'Favoritos'))}`
   $('#bar').innerHTML = `<div class="wrap nav">${logo}<nav id="links" aria-label="Principal">${options}</nav>
- <div class="rightnav"><a href="#tienda" class="itMobileShop">Catálogo</a><a href="#imprime" class="itMobilePrint">Imprime tu modelo</a>
+ <div class="rightnav"><a href="#tienda" class="itMobileShop">Tienda</a><a href="#imprime" class="itMobilePrint">Imprime tu modelo</a>
  <button class="icon" id="itFind" aria-label="Buscar en IMPRETAM" title="Buscar productos y herramientas">${i('Search',21)}</button>
  <a href="#carrito" class="cartLink" aria-label="Carrito">${i('ShoppingCart', 20)}<b hidden></b></a>${iconButton(mode ? 'Sun' : 'Moon', mode ? 'Tema claro' : 'Tema oscuro', 'dark')}<button id="hamb" class="icon" aria-label="Menú" aria-expanded="false" aria-controls="links">${i('Menu', 23)}</button></div></div>`
   $('#itFind').onclick = findAnything
   $('#foot').innerHTML = siteFooter(logo)
-  $('#notices').onclick = () =>
-    modal(
+  $('#notices').onclick = () => {
+    const dialog = modal(
       'Acerca de IMPRETAM',
-      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>La imagen de portada generada con IA y las imágenes de las herramientas ilustran las posibilidades de diseño. Consulta el modelo interactivo para ver la pieza que exportarás.</p><details><summary>Licencias de código y tipografías</summary><pre>${esc(credits)}</pre></details>`,
+      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>Las imágenes de las herramientas son ejemplos generados con IA. El visor muestra el modelo que vas a descargar. Las llaves, argollas, interruptores y otros accesorios se consiguen por separado.</p><details><summary>Licencias de código y tipografías</summary><div class="credits" aria-busy="true">Cargando créditos…</div></details>`,
     )
+    const details = $('details', dialog)
+    const credits = $('.credits', details)
+    details.ontoggle = async () => {
+      if (!details.open) return
+      try {
+        const { showNotices } = await import('./notices.js')
+        if (!details.isConnected) return
+        details.ontoggle = null
+        showNotices(credits)
+      } catch {
+        credits.textContent = 'No se pudieron cargar las licencias. Recarga la página e inténtalo de nuevo.'
+      } finally {
+        credits.setAttribute('aria-busy', 'false')
+      }
+    }
+  }
   $('#dark').onclick = () => {
     store('dark', !document.documentElement.classList.contains('dark'))
     nav()
@@ -47,7 +63,7 @@ function nav() {
       }),
   )
   let link = Object.entries({
-    menuApps: ['apps', 'crear'],
+    menuApps: ['', 'inicio', 'apps', 'crear', 'revisar-stl', 'buscar'],
     menuPersonal: ['proyectos','archivos','pedidos','favoritos'],
     menuCalc: ['costos', 'velocidad', 'ganancia', 'filamento'],
     menuLearn: ['aprende', 'preguntas'],

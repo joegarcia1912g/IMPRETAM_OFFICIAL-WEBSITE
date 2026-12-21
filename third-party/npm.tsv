@@ -1,0 +1,214 @@
+proyecto	ruta_lock	paquete	versión	alcance	relación	opcional	licencia_lock	licencia_instalada	instalado_local	fuente
+.	node_modules/@cacheable/memory	@cacheable/memory	2.2.2	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@cacheable/memory/-/memory-2.2.2.tgz
+.	node_modules/@cacheable/utils	@cacheable/utils	2.5.2	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@cacheable/utils/-/utils-2.5.2.tgz
+.	node_modules/@eslint-community/eslint-utils	@eslint-community/eslint-utils	4.10.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@eslint-community/eslint-utils/-/eslint-utils-4.10.1.tgz
+.	node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys	eslint-visitor-keys	3.4.3	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-3.4.3.tgz
+.	node_modules/@eslint-community/regexpp	@eslint-community/regexpp	4.12.4	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@eslint-community/regexpp/-/regexpp-4.12.4.tgz
+.	node_modules/@eslint/config-array	@eslint/config-array	0.23.7	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz
+.	node_modules/@eslint/config-helpers	@eslint/config-helpers	0.7.0	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@eslint/config-helpers/-/config-helpers-0.7.0.tgz
+.	node_modules/@eslint/core	@eslint/core	1.2.1	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@eslint/core/-/core-1.2.1.tgz
+.	node_modules/@eslint/js	@eslint/js	10.0.1	desarrollo	directa	no	MIT	MIT	sí	https://registry.npmjs.org/@eslint/js/-/js-10.0.1.tgz
+.	node_modules/@eslint/object-schema	@eslint/object-schema	3.0.5	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@eslint/object-schema/-/object-schema-3.0.5.tgz
+.	node_modules/@eslint/plugin-kit	@eslint/plugin-kit	0.7.3	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@eslint/plugin-kit/-/plugin-kit-0.7.3.tgz
+.	node_modules/@humanfs/core	@humanfs/core	0.19.2	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@humanfs/core/-/core-0.19.2.tgz
+.	node_modules/@humanfs/node	@humanfs/node	0.16.8	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@humanfs/node/-/node-0.16.8.tgz
+.	node_modules/@humanfs/types	@humanfs/types	0.15.0	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@humanfs/types/-/types-0.15.0.tgz
+.	node_modules/@humanwhocodes/module-importer	@humanwhocodes/module-importer	1.0.1	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@humanwhocodes/module-importer/-/module-importer-1.0.1.tgz
+.	node_modules/@humanwhocodes/retry	@humanwhocodes/retry	0.4.3	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/@humanwhocodes/retry/-/retry-0.4.3.tgz
+.	node_modules/@isaacs/nonrecursive-glob-match	@isaacs/nonrecursive-glob-match	1.1.9	desarrollo	transitiva	no	BlueOak-1.0.0	BlueOak-1.0.0	sí	https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.9.tgz
+.	node_modules/@keyv/bigmap	@keyv/bigmap	1.3.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@keyv/bigmap/-/bigmap-1.3.1.tgz
+.	node_modules/@keyv/bigmap/node_modules/hashery	hashery	1.5.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/hashery/-/hashery-1.5.1.tgz
+.	node_modules/@keyv/bigmap/node_modules/hookified	hookified	1.15.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/hookified/-/hookified-1.15.1.tgz
+.	node_modules/@keyv/serialize	@keyv/serialize	1.1.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@keyv/serialize/-/serialize-1.1.1.tgz
+.	node_modules/@types/estree	@types/estree	1.0.11	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz
+.	node_modules/@types/json-schema	@types/json-schema	7.0.15	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@types/json-schema/-/json-schema-7.0.15.tgz
+.	node_modules/acorn	acorn	8.19.2	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/acorn/-/acorn-8.19.2.tgz
+.	node_modules/acorn-jsx	acorn-jsx	5.3.2	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/acorn-jsx/-/acorn-jsx-5.3.2.tgz
+.	node_modules/ajv	ajv	6.15.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ajv/-/ajv-6.15.0.tgz
+.	node_modules/balanced-match	balanced-match	4.0.4	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz
+.	node_modules/brace-expansion	brace-expansion	5.1.6	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz
+.	node_modules/cacheable	cacheable	2.6.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/cacheable/-/cacheable-2.6.0.tgz
+.	node_modules/cross-spawn	cross-spawn	7.1.2	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz
+.	node_modules/debug	debug	4.4.3	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/debug/-/debug-4.4.3.tgz
+.	node_modules/deep-is	deep-is	0.1.4	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/deep-is/-/deep-is-0.1.4.tgz
+.	node_modules/escape-string-regexp	escape-string-regexp	4.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-4.0.0.tgz
+.	node_modules/eslint	eslint	10.17.0	desarrollo	directa	no	MIT	MIT	sí	https://registry.npmjs.org/eslint/-/eslint-10.17.0.tgz
+.	node_modules/eslint-scope	eslint-scope	9.1.3	desarrollo	transitiva	no	BSD-2-Clause	BSD-2-Clause	sí	https://registry.npmjs.org/eslint-scope/-/eslint-scope-9.1.3.tgz
+.	node_modules/eslint-visitor-keys	eslint-visitor-keys	5.0.1	desarrollo	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/eslint-visitor-keys/-/eslint-visitor-keys-5.0.1.tgz
+.	node_modules/espree	espree	11.2.0	desarrollo	transitiva	no	BSD-2-Clause	BSD-2-Clause	sí	https://registry.npmjs.org/espree/-/espree-11.2.0.tgz
+.	node_modules/esquery	esquery	1.7.0	desarrollo	transitiva	no	BSD-3-Clause	BSD-3-Clause	sí	https://registry.npmjs.org/esquery/-/esquery-1.7.0.tgz
+.	node_modules/estraverse	estraverse	5.3.0	desarrollo	transitiva	no	BSD-2-Clause	BSD-2-Clause	sí	https://registry.npmjs.org/estraverse/-/estraverse-5.3.0.tgz
+.	node_modules/esutils	esutils	2.0.3	desarrollo	transitiva	no	BSD-2-Clause	BSD-2-Clause	sí	https://registry.npmjs.org/esutils/-/esutils-2.0.3.tgz
+.	node_modules/fast-deep-equal	fast-deep-equal	3.1.3	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz
+.	node_modules/fast-json-stable-stringify	fast-json-stable-stringify	2.1.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/fast-json-stable-stringify/-/fast-json-stable-stringify-2.1.0.tgz
+.	node_modules/fast-levenshtein	fast-levenshtein	2.0.6	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/fast-levenshtein/-/fast-levenshtein-2.0.6.tgz
+.	node_modules/file-entry-cache	file-entry-cache	11.1.7	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-11.1.7.tgz
+.	node_modules/find-up	find-up	5.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/find-up/-/find-up-5.0.0.tgz
+.	node_modules/flat-cache	flat-cache	6.1.25	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/flat-cache/-/flat-cache-6.1.25.tgz
+.	node_modules/flatted	flatted	3.6.1	desarrollo	transitiva	no	ISC	ISC	sí	https://registry.npmjs.org/flatted/-/flatted-3.6.1.tgz
+.	node_modules/glob-parent	glob-parent	6.0.2	desarrollo	transitiva	no	ISC	ISC	sí	https://registry.npmjs.org/glob-parent/-/glob-parent-6.0.2.tgz
+.	node_modules/globals	globals	16.5.0	desarrollo	directa	no	MIT	MIT	sí	https://registry.npmjs.org/globals/-/globals-16.5.0.tgz
+.	node_modules/hashery	hashery	3.0.6	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/hashery/-/hashery-3.0.6.tgz
+.	node_modules/hookified	hookified	3.3.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/hookified/-/hookified-3.3.0.tgz
+.	node_modules/ignore	ignore	5.3.2	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ignore/-/ignore-5.3.2.tgz
+.	node_modules/imurmurhash	imurmurhash	0.1.4	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/imurmurhash/-/imurmurhash-0.1.4.tgz
+.	node_modules/is-extglob	is-extglob	2.1.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/is-extglob/-/is-extglob-2.1.1.tgz
+.	node_modules/is-glob	is-glob	4.0.3	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/is-glob/-/is-glob-4.0.3.tgz
+.	node_modules/isexe	isexe	2.0.0	desarrollo	transitiva	no	ISC	ISC	sí	https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz
+.	node_modules/jose	jose	6.3.1	servidor	directa	no	MIT	MIT	sí	https://registry.npmjs.org/jose/-/jose-6.3.1.tgz
+.	node_modules/json-schema-traverse	json-schema-traverse	0.4.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/json-schema-traverse/-/json-schema-traverse-0.4.1.tgz
+.	node_modules/json-stable-stringify-without-jsonify	json-stable-stringify-without-jsonify	1.0.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/json-stable-stringify-without-jsonify/-/json-stable-stringify-without-jsonify-1.0.1.tgz
+.	node_modules/keyv	keyv	5.6.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/keyv/-/keyv-5.6.0.tgz
+.	node_modules/levn	levn	0.4.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/levn/-/levn-0.4.1.tgz
+.	node_modules/locate-path	locate-path	6.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/locate-path/-/locate-path-6.0.0.tgz
+.	node_modules/minimatch	minimatch	11.0.21	desarrollo	transitiva	no	BlueOak-1.0.0	BlueOak-1.0.0	sí	https://registry.npmjs.org/minimatch/-/minimatch-11.0.21.tgz
+.	node_modules/ms	ms	2.1.3	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ms/-/ms-2.1.3.tgz
+.	node_modules/natural-compare	natural-compare	1.4.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/natural-compare/-/natural-compare-1.4.0.tgz
+.	node_modules/optionator	optionator	0.9.4	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/optionator/-/optionator-0.9.4.tgz
+.	node_modules/p-limit	p-limit	3.1.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/p-limit/-/p-limit-3.1.0.tgz
+.	node_modules/p-locate	p-locate	5.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/p-locate/-/p-locate-5.0.0.tgz
+.	node_modules/path-exists	path-exists	4.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/path-exists/-/path-exists-4.0.0.tgz
+.	node_modules/path-key	path-key	3.1.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz
+.	node_modules/prelude-ls	prelude-ls	1.2.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/prelude-ls/-/prelude-ls-1.2.1.tgz
+.	node_modules/prettier	prettier	3.10.3	desarrollo	directa	no	MIT	MIT	sí	https://registry.npmjs.org/prettier/-/prettier-3.10.3.tgz
+.	node_modules/punycode	punycode	2.3.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz
+.	node_modules/qified	qified	0.13.4	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/qified/-/qified-0.13.4.tgz
+.	node_modules/shebang-command	shebang-command	2.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz
+.	node_modules/shebang-regex	shebang-regex	3.0.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz
+.	node_modules/type-check	type-check	0.4.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/type-check/-/type-check-0.4.0.tgz
+.	node_modules/uri-js	uri-js	4.4.1	desarrollo	transitiva	no	BSD-2-Clause	BSD-2-Clause	sí	https://registry.npmjs.org/uri-js/-/uri-js-4.4.1.tgz
+.	node_modules/which	which	2.0.2	desarrollo	transitiva	no	ISC	ISC	sí	https://registry.npmjs.org/which/-/which-2.0.2.tgz
+.	node_modules/word-wrap	word-wrap	1.2.5	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/word-wrap/-/word-wrap-1.2.5.tgz
+.	node_modules/yocto-queue	yocto-queue	0.1.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/yocto-queue/-/yocto-queue-0.1.0.tgz
+web	node_modules/@emnapi/runtime	@emnapi/runtime	1.11.3	árbol web	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz
+web	node_modules/@esbuild/aix-ppc64	@esbuild/aix-ppc64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.25.12.tgz
+web	node_modules/@esbuild/android-arm	@esbuild/android-arm	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.25.12.tgz
+web	node_modules/@esbuild/android-arm64	@esbuild/android-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.25.12.tgz
+web	node_modules/@esbuild/android-x64	@esbuild/android-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.25.12.tgz
+web	node_modules/@esbuild/darwin-arm64	@esbuild/darwin-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.25.12.tgz
+web	node_modules/@esbuild/darwin-x64	@esbuild/darwin-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.25.12.tgz
+web	node_modules/@esbuild/freebsd-arm64	@esbuild/freebsd-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.25.12.tgz
+web	node_modules/@esbuild/freebsd-x64	@esbuild/freebsd-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.25.12.tgz
+web	node_modules/@esbuild/linux-arm	@esbuild/linux-arm	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.25.12.tgz
+web	node_modules/@esbuild/linux-arm64	@esbuild/linux-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.25.12.tgz
+web	node_modules/@esbuild/linux-ia32	@esbuild/linux-ia32	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.25.12.tgz
+web	node_modules/@esbuild/linux-loong64	@esbuild/linux-loong64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.25.12.tgz
+web	node_modules/@esbuild/linux-mips64el	@esbuild/linux-mips64el	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.25.12.tgz
+web	node_modules/@esbuild/linux-ppc64	@esbuild/linux-ppc64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.25.12.tgz
+web	node_modules/@esbuild/linux-riscv64	@esbuild/linux-riscv64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.25.12.tgz
+web	node_modules/@esbuild/linux-s390x	@esbuild/linux-s390x	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.25.12.tgz
+web	node_modules/@esbuild/linux-x64	@esbuild/linux-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.25.12.tgz
+web	node_modules/@esbuild/netbsd-arm64	@esbuild/netbsd-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.25.12.tgz
+web	node_modules/@esbuild/netbsd-x64	@esbuild/netbsd-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.25.12.tgz
+web	node_modules/@esbuild/openbsd-arm64	@esbuild/openbsd-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.25.12.tgz
+web	node_modules/@esbuild/openbsd-x64	@esbuild/openbsd-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.25.12.tgz
+web	node_modules/@esbuild/openharmony-arm64	@esbuild/openharmony-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.25.12.tgz
+web	node_modules/@esbuild/sunos-x64	@esbuild/sunos-x64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.25.12.tgz
+web	node_modules/@esbuild/win32-arm64	@esbuild/win32-arm64	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.25.12.tgz
+web	node_modules/@esbuild/win32-ia32	@esbuild/win32-ia32	0.25.12	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.25.12.tgz
+web	node_modules/@esbuild/win32-x64	@esbuild/win32-x64	0.25.12	desarrollo	transitiva	sí	MIT	MIT	sí	https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.25.12.tgz
+web	node_modules/@fontsource-variable/outfit	@fontsource-variable/outfit	5.3.1	árbol web	directa	no	OFL-1.1	OFL-1.1	sí	https://registry.npmjs.org/@fontsource-variable/outfit/-/outfit-5.3.1.tgz
+web	node_modules/@fontsource-variable/plus-jakarta-sans	@fontsource-variable/plus-jakarta-sans	5.3.1	árbol web	directa	no	OFL-1.1	OFL-1.1	sí	https://registry.npmjs.org/@fontsource-variable/plus-jakarta-sans/-/plus-jakarta-sans-5.3.1.tgz
+web	node_modules/@gltf-transform/core	@gltf-transform/core	4.5.1	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@gltf-transform/core/-/core-4.5.1.tgz
+web	node_modules/@gltf-transform/extensions	@gltf-transform/extensions	4.5.1	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@gltf-transform/extensions/-/extensions-4.5.1.tgz
+web	node_modules/@gltf-transform/functions	@gltf-transform/functions	4.5.1	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@gltf-transform/functions/-/functions-4.5.1.tgz
+web	node_modules/@img/colour	@img/colour	1.1.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz
+web	node_modules/@img/sharp-darwin-arm64	@img/sharp-darwin-arm64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.6.tgz
+web	node_modules/@img/sharp-darwin-x64	@img/sharp-darwin-x64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.6.tgz
+web	node_modules/@img/sharp-freebsd-wasm32	@img/sharp-freebsd-wasm32	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-freebsd-wasm32/-/sharp-freebsd-wasm32-0.35.6.tgz
+web	node_modules/@img/sharp-libvips-darwin-arm64	@img/sharp-libvips-darwin-arm64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-darwin-x64	@img/sharp-libvips-darwin-x64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linux-arm	@img/sharp-libvips-linux-arm	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linux-arm64	@img/sharp-libvips-linux-arm64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linux-ppc64	@img/sharp-libvips-linux-ppc64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linux-riscv64	@img/sharp-libvips-linux-riscv64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linux-s390x	@img/sharp-libvips-linux-s390x	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linux-x64	@img/sharp-libvips-linux-x64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linuxmusl-arm64	@img/sharp-libvips-linuxmusl-arm64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.5.tgz
+web	node_modules/@img/sharp-libvips-linuxmusl-x64	@img/sharp-libvips-linuxmusl-x64	1.3.5	árbol web	transitiva	sí	LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.5.tgz
+web	node_modules/@img/sharp-linux-arm	@img/sharp-linux-arm	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.6.tgz
+web	node_modules/@img/sharp-linux-arm64	@img/sharp-linux-arm64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.6.tgz
+web	node_modules/@img/sharp-linux-ppc64	@img/sharp-linux-ppc64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.6.tgz
+web	node_modules/@img/sharp-linux-riscv64	@img/sharp-linux-riscv64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.6.tgz
+web	node_modules/@img/sharp-linux-s390x	@img/sharp-linux-s390x	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.6.tgz
+web	node_modules/@img/sharp-linux-x64	@img/sharp-linux-x64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.6.tgz
+web	node_modules/@img/sharp-linuxmusl-arm64	@img/sharp-linuxmusl-arm64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.6.tgz
+web	node_modules/@img/sharp-linuxmusl-x64	@img/sharp-linuxmusl-x64	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.6.tgz
+web	node_modules/@img/sharp-wasm32	@img/sharp-wasm32	0.35.6	árbol web	transitiva	sí	Apache-2.0 AND LGPL-3.0-or-later AND MIT	sin instalar	no	https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz
+web	node_modules/@img/sharp-webcontainers-wasm32	@img/sharp-webcontainers-wasm32	0.35.6	árbol web	transitiva	sí	Apache-2.0	sin instalar	no	https://registry.npmjs.org/@img/sharp-webcontainers-wasm32/-/sharp-webcontainers-wasm32-0.35.6.tgz
+web	node_modules/@img/sharp-win32-arm64	@img/sharp-win32-arm64	0.35.6	árbol web	transitiva	sí	Apache-2.0 AND LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.6.tgz
+web	node_modules/@img/sharp-win32-ia32	@img/sharp-win32-ia32	0.35.6	árbol web	transitiva	sí	Apache-2.0 AND LGPL-3.0-or-later	sin instalar	no	https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.6.tgz
+web	node_modules/@img/sharp-win32-x64	@img/sharp-win32-x64	0.35.6	árbol web	transitiva	sí	Apache-2.0 AND LGPL-3.0-or-later	Apache-2.0 AND LGPL-3.0-or-later	sí	https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz
+web	node_modules/@jridgewell/resolve-uri	@jridgewell/resolve-uri	3.1.3	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz
+web	node_modules/@jridgewell/sourcemap-codec	@jridgewell/sourcemap-codec	1.6.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz
+web	node_modules/@jridgewell/trace-mapping	@jridgewell/trace-mapping	0.3.31	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz
+web	node_modules/@jscadui/3mf-export	@jscadui/3mf-export	0.5.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@jscadui/3mf-export/-/3mf-export-0.5.0.tgz
+web	node_modules/@rollup/rollup-android-arm-eabi	@rollup/rollup-android-arm-eabi	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-android-arm-eabi/-/rollup-android-arm-eabi-4.71.1.tgz
+web	node_modules/@rollup/rollup-android-arm64	@rollup/rollup-android-arm64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-android-arm64/-/rollup-android-arm64-4.71.1.tgz
+web	node_modules/@rollup/rollup-android-x64	@rollup/rollup-android-x64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-android-x64/-/rollup-android-x64-4.71.1.tgz
+web	node_modules/@rollup/rollup-darwin-arm64	@rollup/rollup-darwin-arm64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-darwin-arm64/-/rollup-darwin-arm64-4.71.1.tgz
+web	node_modules/@rollup/rollup-darwin-x64	@rollup/rollup-darwin-x64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-darwin-x64/-/rollup-darwin-x64-4.71.1.tgz
+web	node_modules/@rollup/rollup-freebsd-arm64	@rollup/rollup-freebsd-arm64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-freebsd-arm64/-/rollup-freebsd-arm64-4.71.1.tgz
+web	node_modules/@rollup/rollup-freebsd-x64	@rollup/rollup-freebsd-x64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-freebsd-x64/-/rollup-freebsd-x64-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-arm-gnueabihf	@rollup/rollup-linux-arm-gnueabihf	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-arm-gnueabihf/-/rollup-linux-arm-gnueabihf-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-arm-musleabihf	@rollup/rollup-linux-arm-musleabihf	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-arm-musleabihf/-/rollup-linux-arm-musleabihf-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-arm64-gnu	@rollup/rollup-linux-arm64-gnu	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-arm64-gnu/-/rollup-linux-arm64-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-arm64-musl	@rollup/rollup-linux-arm64-musl	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-arm64-musl/-/rollup-linux-arm64-musl-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-loong64-gnu	@rollup/rollup-linux-loong64-gnu	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-loong64-gnu/-/rollup-linux-loong64-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-loong64-musl	@rollup/rollup-linux-loong64-musl	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-loong64-musl/-/rollup-linux-loong64-musl-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-ppc64-gnu	@rollup/rollup-linux-ppc64-gnu	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-ppc64-gnu/-/rollup-linux-ppc64-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-ppc64-musl	@rollup/rollup-linux-ppc64-musl	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-ppc64-musl/-/rollup-linux-ppc64-musl-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-riscv64-gnu	@rollup/rollup-linux-riscv64-gnu	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-riscv64-gnu/-/rollup-linux-riscv64-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-riscv64-musl	@rollup/rollup-linux-riscv64-musl	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-riscv64-musl/-/rollup-linux-riscv64-musl-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-s390x-gnu	@rollup/rollup-linux-s390x-gnu	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-s390x-gnu/-/rollup-linux-s390x-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-x64-gnu	@rollup/rollup-linux-x64-gnu	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-linux-x64-musl	@rollup/rollup-linux-x64-musl	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-linux-x64-musl/-/rollup-linux-x64-musl-4.71.1.tgz
+web	node_modules/@rollup/rollup-openbsd-x64	@rollup/rollup-openbsd-x64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-openbsd-x64/-/rollup-openbsd-x64-4.71.1.tgz
+web	node_modules/@rollup/rollup-openharmony-arm64	@rollup/rollup-openharmony-arm64	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-openharmony-arm64/-/rollup-openharmony-arm64-4.71.1.tgz
+web	node_modules/@rollup/rollup-win32-arm64-msvc	@rollup/rollup-win32-arm64-msvc	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-win32-arm64-msvc/-/rollup-win32-arm64-msvc-4.71.1.tgz
+web	node_modules/@rollup/rollup-win32-ia32-msvc	@rollup/rollup-win32-ia32-msvc	4.71.1	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/@rollup/rollup-win32-ia32-msvc/-/rollup-win32-ia32-msvc-4.71.1.tgz
+web	node_modules/@rollup/rollup-win32-x64-gnu	@rollup/rollup-win32-x64-gnu	4.71.1	desarrollo	transitiva	sí	MIT	MIT	sí	https://registry.npmjs.org/@rollup/rollup-win32-x64-gnu/-/rollup-win32-x64-gnu-4.71.1.tgz
+web	node_modules/@rollup/rollup-win32-x64-msvc	@rollup/rollup-win32-x64-msvc	4.71.1	desarrollo	transitiva	sí	MIT	MIT	sí	https://registry.npmjs.org/@rollup/rollup-win32-x64-msvc/-/rollup-win32-x64-msvc-4.71.1.tgz
+web	node_modules/@types/estree	@types/estree	1.0.11	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz
+web	node_modules/@types/ndarray	@types/ndarray	1.1.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/@types/ndarray/-/ndarray-1.1.0.tgz
+web	node_modules/clipper-lib	clipper-lib	6.4.2	árbol web	directa	no	BSL	BSL-1.0 + JSBN	sí	https://registry.npmjs.org/clipper-lib/-/clipper-lib-6.4.2.tgz
+web	node_modules/commander	commander	13.1.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/commander/-/commander-13.1.0.tgz
+web	node_modules/convert-source-map	convert-source-map	2.0.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/convert-source-map/-/convert-source-map-2.0.0.tgz
+web	node_modules/core-js	core-js	3.51.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/core-js/-/core-js-3.51.0.tgz
+web	node_modules/cwise-compiler	cwise-compiler	1.1.3	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/cwise-compiler/-/cwise-compiler-1.1.3.tgz
+web	node_modules/detect-libc	detect-libc	2.1.2	árbol web	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz
+web	node_modules/esbuild	esbuild	0.25.12	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz
+web	node_modules/esbuild-plugin-text-replace	esbuild-plugin-text-replace	1.3.0	árbol web	transitiva	no	BSD-2-Clause	BSD-2-Clause	sí	https://registry.npmjs.org/esbuild-plugin-text-replace/-/esbuild-plugin-text-replace-1.3.0.tgz
+web	node_modules/esbuild-wasm	esbuild-wasm	0.25.12	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/esbuild-wasm/-/esbuild-wasm-0.25.12.tgz
+web	node_modules/fdir	fdir	6.5.0	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz
+web	node_modules/fflate	fflate	0.8.4	árbol web	directa	no	MIT	MIT	sí	https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz
+web	node_modules/fsevents	fsevents	2.3.3	desarrollo	transitiva	sí	MIT	sin instalar	no	https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz
+web	node_modules/iota-array	iota-array	1.0.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/iota-array/-/iota-array-1.0.0.tgz
+web	node_modules/is-buffer	is-buffer	1.1.6	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/is-buffer/-/is-buffer-1.1.6.tgz
+web	node_modules/ktx-parse	ktx-parse	1.1.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ktx-parse/-/ktx-parse-1.1.0.tgz
+web	node_modules/lucide	lucide	1.92.0	árbol web	directa	no	ISC	ISC	sí	https://registry.npmjs.org/lucide/-/lucide-1.92.0.tgz
+web	node_modules/manifold-3d	manifold-3d	3.3.2	árbol web	directa	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/manifold-3d/-/manifold-3d-3.3.2.tgz
+web	node_modules/nanoid	nanoid	3.3.20	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz
+web	node_modules/ndarray	ndarray	1.1.1	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ndarray/-/ndarray-1.1.1.tgz
+web	node_modules/ndarray-lanczos	ndarray-lanczos	0.3.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ndarray-lanczos/-/ndarray-lanczos-0.3.0.tgz
+web	node_modules/ndarray-ops	ndarray-ops	1.2.2	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ndarray-ops/-/ndarray-ops-1.2.2.tgz
+web	node_modules/ndarray-pixels	ndarray-pixels	5.2.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ndarray-pixels/-/ndarray-pixels-5.2.0.tgz
+web	node_modules/opentype.js	opentype.js	1.3.4	árbol web	directa	no	MIT	MIT	sí	https://registry.npmjs.org/opentype.js/-/opentype.js-1.3.4.tgz
+web	node_modules/picocolors	picocolors	1.1.1	desarrollo	transitiva	no	ISC	ISC	sí	https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz
+web	node_modules/picomatch	picomatch	4.0.7	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz
+web	node_modules/postcss	postcss	8.5.35	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz
+web	node_modules/property-graph	property-graph	4.1.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/property-graph/-/property-graph-4.1.0.tgz
+web	node_modules/qrcode-generator	qrcode-generator	2.0.4	árbol web	directa	no	MIT	MIT	sí	https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-2.0.4.tgz
+web	node_modules/rollup	rollup	4.71.1	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/rollup/-/rollup-4.71.1.tgz
+web	node_modules/semver	semver	7.8.6	árbol web	transitiva	no	ISC	ISC	sí	https://registry.npmjs.org/semver/-/semver-7.8.6.tgz
+web	node_modules/sharp	sharp	0.35.6	árbol web	transitiva	no	Apache-2.0	Apache-2.0	sí	https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz
+web	node_modules/source-map-js	source-map-js	1.3.0	desarrollo	transitiva	no	BSD-3-Clause	BSD-3-Clause	sí	https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz
+web	node_modules/string.prototype.codepointat	string.prototype.codepointat	0.2.1	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/string.prototype.codepointat/-/string.prototype.codepointat-0.2.1.tgz
+web	node_modules/three	three	0.187.0	árbol web	directa	no	MIT	MIT	sí	https://registry.npmjs.org/three/-/three-0.187.0.tgz
+web	node_modules/tiny-inflate	tiny-inflate	1.0.3	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/tiny-inflate/-/tiny-inflate-1.0.3.tgz
+web	node_modules/tinyglobby	tinyglobby	0.2.17	desarrollo	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz
+web	node_modules/ts-replace-all	ts-replace-all	1.0.0	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/ts-replace-all/-/ts-replace-all-1.0.0.tgz
+web	node_modules/tslib	tslib	2.9.1	árbol web	transitiva	sí	0BSD	sin instalar	no	https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz
+web	node_modules/uniq	uniq	1.0.1	árbol web	transitiva	no	MIT	MIT	sí	https://registry.npmjs.org/uniq/-/uniq-1.0.1.tgz
+web	node_modules/vite	vite	6.4.6	desarrollo	directa	no	MIT	MIT	sí	https://registry.npmjs.org/vite/-/vite-6.4.6.tgz
+web	node_modules/vite-plugin-singlefile	vite-plugin-singlefile	2.3.4	desarrollo	directa	no	MIT	MIT	sí	https://registry.npmjs.org/vite-plugin-singlefile/-/vite-plugin-singlefile-2.3.4.tgz

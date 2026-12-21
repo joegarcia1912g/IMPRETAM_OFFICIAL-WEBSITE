@@ -1,6 +1,6 @@
 import { $, i, toast } from '../shared/common.js'
 import { session, saveRates } from './session.js'
-import { payment, demo, notice } from './shopUi.js'
+import { payment, demo, notice } from './shop-ui.js'
 
 export function adminForm(body, view) {
   const r = session.rates

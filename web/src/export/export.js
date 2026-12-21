@@ -1,4 +1,4 @@
-import { modelParts } from './exportParts.js'
+import { modelParts } from './export-parts.js'
 import { Vector3 } from 'three'
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js'
 import { zipSync, strToU8 } from 'fflate'

@@ -1,0 +1,12 @@
+Avisos adicionales de los componentes del navegador
+
+JSBN · funciones extendidas incluidas en clipper-lib 6.4.2
+Copyright (c) 2005-2009  Tom Wu
+All Rights Reserved.
+El aviso y el descargo de responsabilidad completos se encuentran en la
+sección «JSBN · Tom Wu · incluido en clipper-lib» de estos créditos.
+
+Manifold 3.3.2 · Biblioteca de geometría y módulo WebAssembly
+Copyright 2022 The Manifold Authors.
+La sección «Manifold 3.3.2» contiene el texto completo de Apache License,
+Version 2.0.

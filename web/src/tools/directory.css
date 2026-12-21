@@ -1,0 +1,223 @@
+.page.directory {
+  padding-top: clamp(24px, 3vw, 44px);
+}
+.directoryHead {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: clamp(26px, 5vw, 88px);
+}
+.directoryHead h1 {
+  text-align: left;
+  font-size: clamp(36px, 3.6vw, 54px);
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.directoryHead h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.directoryHead p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.directoryHead .finder {
+  margin: 20px 0 0;
+  max-width: unset;
+  z-index: 1;
+}
+.directoryHead .search {
+  border-radius: 17px;
+}
+.directoryHead .search { min-height: 54px }
+#openModelURL { min-height: 38px; padding: 8px 13px; border-radius: 12px; font-size: 14px }
+#openModelURL[hidden] { display: none }
+.reviewShortcut {
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(105deg, #eff5ff, #dbeffd);
+  border-radius: 22px;
+  padding: 24px 26px;
+  border: 1px solid #becff460;
+  color: #142e5e;
+  min-height: 166px;
+}
+.reviewShortcut > div {
+  width: 57%;
+  z-index: 1;
+}
+.reviewShortcut img {
+  width: 51%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  right: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 30%);
+  transition: transform 0.24s ease;
+}
+.reviewShortcut:hover img {
+  transform: scale(1.04);
+}
+.reviewShortcut strong {
+  font: 650 clamp(20px, 1.7vw, 26px)/1.12 var(--head);
+  letter-spacing: -0.03em;
+}
+.reviewShortcut p {
+  color: #465679;
+  font-size: 14px;
+  margin: 7px 0 16px;
+  max-width: 230px;
+}
+.reviewShortcut span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: #244da6;
+  color: white;
+  font-size: 14px;
+  padding: 10px 15px;
+  border-radius: 11px;
+  font-weight: 650;
+}
+.dark .reviewShortcut {
+  background: linear-gradient(100deg, #c7d8f8, #bbdbee);
+}
+.directory .chips {
+  margin: 30px 0 0;
+  max-width: none;
+  justify-content: flex-start;
+}
+.directory .chips button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.directory .title-row {
+  margin: 28px 0 17px;
+}
+.toolRender {
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 1020px) {
+  .directoryHead {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+  }
+  .reviewShortcut {
+    padding: 20px;
+  }
+  .reviewShortcut > div {
+    width: 62%;
+  }
+  .reviewShortcut img {
+    width: 46%;
+  }
+}
+@media (max-width: 760px) {
+  .directoryHead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .directoryHead .finder {
+    margin-top: 14px;
+  }
+  .directoryHead .search {
+    padding: 5px 6px 5px 13px;
+    gap: 8px;
+  }
+  .directoryHead .search input {
+    font-size: 14px;
+  }
+  .reviewShortcut {
+    padding: 12px 14px;
+    min-height: 80px;
+    border-radius: 16px;
+  }
+  .reviewShortcut > div {
+    width: 75%;
+  }
+  .reviewShortcut p {
+    display: none;
+  }
+  .reviewShortcut strong {
+    font-size: 18px;
+    display: block;
+  }
+  .reviewShortcut span {
+    margin-top: 6px;
+    color: #244da6;
+    background: transparent;
+    padding: 0;
+  }
+  .reviewShortcut img {
+    width: 40%;
+  }
+  .directory .chips {
+    margin-top: 17px;
+    gap: 7px;
+  }
+  .directory .chips button {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 5px;
+    min-height: 34px;
+  }
+  .directory .title-row {
+    margin-top: 22px;
+    gap: 6px;
+  }
+  .directory .title-row h2 {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .directory .title-row small {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .directory #order {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (max-width: 540px) {
+  .reviewShortcut img {
+    width: 115px;
+    right: -5px;
+  }
+  .directory .title-row h2 {
+    font-size: 17px;
+  }
+  .directory .chips {
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    overflow: auto;
+    padding: 3px 0 8px;
+    scrollbar-width: thin;
+  }
+  .directory .chips button {
+    justify-content: center;
+  }
+}
+.tool > .nfcShortcut {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  height: auto;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: .04em;
+  background: #fffffff2;
+  color: #185d69;
+  box-shadow: 0 2px 6px #14162d14;
+}
+.tool > .nfcShortcut:is(:hover,:focus-visible) {background:#185d69;color:white}

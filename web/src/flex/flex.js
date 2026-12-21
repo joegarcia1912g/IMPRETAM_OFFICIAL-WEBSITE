@@ -1,11 +1,11 @@
-import { orderPrint } from '../shop/printOrder.js'
+import { orderPrint } from '../shop/print-order.js'
 import { placementUI, handles, wrap, clamp } from './placement.js'
-import Motor from './worker.js?worker&inline'
+import Motor from './worker.js?worker'
 import { $, $$, i, esc, modal, toast, store, jump } from '../shared/common.js'
 import { saved } from '../editor/editor.js'
-import { takeProject, openProject, projectOptions } from '../editor/projectFile.js'
+import { takeProject, openProject, projectOptions } from '../editor/project-file.js'
 import { viewer } from '../editor/viewer.js'
-import { exportOptions } from '../export/exportOptions.js'
+import { exportOptions } from '../export/export-options.js'
 import { makeModel, paint, neutral, pose } from './model.js'
 import { settings, shell, first, second, third, labels, modes } from './controls.js'
 import './flex.css'
@@ -735,6 +735,7 @@ export function flex(root, uid, logo) {
         return panel()
       case 'fromZero':
         go(1)
+        // falls through to clear the current setup
       case 'wipe':
         remember()
         p.positions = []
@@ -916,10 +917,11 @@ export function flex(root, uid, logo) {
     exportOptions({
       title: 'Exportar flexi',
       info: `<p>${esc(title())} · ${el('#fxsize').textContent}</p>
-        <p class="small">Se descarga en reposo. Revisa ${p.mode === 'spring' ? 'las espiras y los puentes' : 'la holgura y la primera capa'} en tu laminador antes de imprimir. ${data.warnings.map(esc).join(' ')}</p>`,
+        <p class="small">El modelo se exporta en reposo. Si imprimes en casa, revisa ${p.mode === 'spring' ? 'las espiras y los puentes' : 'la holgura y la primera capa'}. ${data.warnings.map(esc).join(' ')}</p>`,
       prefix: `IMPRETAM-${modes[p.mode][0]}-${name}`,
       model: neutral(live),
       onProject: mountProjectOptions,
+      onQuote: () => el('#fxBuy').click(),
     })
   }
   panel()

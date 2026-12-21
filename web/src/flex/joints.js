@@ -133,7 +133,6 @@ export function joints(M, solid, opt) {
     let limit = Math.min(x - (cuts[k - 1] ?? min[0]), (cuts[k + 1] ?? max[0]) - x) * 0.5 - 0.85
     let bearingDistance = Infinity
     if (free) {
-      limit = Infinity
       for (let j = 0; j < k; j++) {
         const prior = pivots[j],
           outer = radii[j] + maxOuter

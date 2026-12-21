@@ -1,20 +1,32 @@
-import { orderPrint } from '../shop/printOrder.js'
-import { Group, Mesh, Box3, MeshStandardMaterial, Vector3 } from 'three'
-import { readGeometry, takeQueuedModel } from './modelImport.js'
-import { registerEditors, takeProject, pickProject, openProject, projectOptions } from './projectFile.js'
-import { fontPicker } from './fontPicker.js'
+import { nfcTools } from '../shared/nfc-tools.js'
+import { orderPrint } from '../shop/print-order.js'
+import { Group, Mesh, MeshStandardMaterial } from 'three'
+import { readGeometry, takeQueuedModel } from './model-import.js'
+import { registerEditors, takeProject, pickProject, openProject, projectOptions } from './project-file.js'
+import { fontPicker } from './font-picker.js'
 import { tagPanel, pocketMessage } from './nfc.js'
 import { nfcDefaults } from '../geometry/pocket.js'
 import { $, $$, esc, i, toast, iconButton, fav, store, read, modal, jump, cleanImg } from '../shared/common.js'
-import { textModels } from '../geometry/textmodels.js'
+import { textModels } from '../geometry/text-models.js'
 import { shapes } from '../geometry/shapes.js'
+import { home } from '../geometry/home.js'
+import { toys } from '../geometry/toys.js'
 import { blocks } from '../geometry/blocks.js'
 import { viewer, dispose } from './viewer.js'
-import { exportOptions } from '../export/exportOptions.js'
+import { exportOptions } from '../export/export-options.js'
 import { appBy, picture } from '../tools/catalog.js'
-import './editor.css'
-import { keySteps } from './keySteps.js'
-export const models = { ...textModels, ...shapes, bloques: blocks }
+import './precision.css'
+import { clickerGuide, artworkGuide, updateArtwork, cubeGuide, updateCube } from './model-guides.js'
+import { mountParameter } from './parameter-control.js'
+import { clayColors, surfacePicker, updateVase } from './vase-controls.js'
+import { designHistory, dimensionsLabel } from './design-history.js'
+import { keySteps } from './key-steps.js'
+import { createEngine } from '../engines/studio.js'
+import { imageTools } from '../engines/image-to-mesh/index.js'
+import { parametric } from '../engines/parametric/index.js'
+import { readArtwork } from '../engines/svg-to-3d/input.js'
+import { studioSettings } from './studio-settings.js'
+export const models = { ...imageTools, ...parametric, ...textModels, ...shapes, ...home, ...toys, bloques: blocks }
 const angle = (k) => ({
   type: 'range',
   key: k,
@@ -61,7 +73,27 @@ const scaleModel = {
   },
 }
 registerEditors({ ...models, stl: scaleModel })
+const switchTip = 'Elige un interruptor de montaje en placa con vástago en cruz. La vista armada simula el mecanismo. La cotización y los archivos incluyen solo las piezas impresas.'
 const tips = {
+  imagen: 'Usa un logo de colores planos. Si tiene fondo blanco, prueba «Quitar fondo uniforme». La base se conserva. El 3MF guarda los colores.',
+  vector: 'El SVG se convierte en una cuadrícula de hasta 192 px. Convierte el texto en trazos y quita estilos, imágenes y referencias externas.',
+  anfora: 'Prueba «Sorpréndeme» para combinar patrones y colores sin cambiar tus medidas. El relieve se reduce cerca de la boca y del pie. Uso decorativo.',
+  infinito: 'Escribe hasta ocho letras o números. El grabado se lee por filas desde arriba. Revisa las bisagras en el laminador antes de imprimir. Falta comprobar el movimiento en una impresión física.',
+  clicker: switchTip,
+  teclado: switchTip,
+  orbita: 'Imprime los aros juntos, sin soportes. Prueba la holgura con tu impresora antes de hacer un lote.',
+  riel: 'Imprime en plano y sin soportes. Separa el botón móvil con cuidado una vez fría la pieza.',
+  arcoiris: 'Imprime los arcos en plano. Para exponerlos, levántalos y encájalos uno dentro del otro.',
+  joyero: 'El cono y la bandeja forman una sola pieza. Imprime con el cono hacia arriba.',
+  cables: 'Mide el diámetro exterior del cable y deja holgura. Usa cinta de doble cara para fijar la base al escritorio.',
+  brocas: 'Mide el vástago y añade holgura al diámetro interior. Los huecos tienen un fondo de 2.4 mm.',
+  medalla: 'Imprime con el texto hacia arriba y pasa una cinta por la ranura. La cinta se añade después.',
+  horario: 'Usa un color que contraste con la base. Puedes cambiar de filamento cuando comience el relieve.',
+  hotel: 'Identifica las llaves de una habitación de hotel o de una propiedad en renta. Escribe el nombre del alojamiento y el número de habitación. Puedes cambiar de color al comenzar el relieve.',
+  estrella: 'Imprime con el nombre hacia arriba y añade un cordón al ojal.',
+  casita: 'Distingue las llaves de tu casa con un nombre o número. Puedes cambiar de filamento al comenzar el texto. Coloca la argolla después de imprimir.',
+  flecha: 'Elige el sentido de la flecha antes de descargarla. El texto queda en relieve.',
+
   qr: 'Usa dos colores de alto contraste. Comprueba la lectura con tu celular antes de hacer un lote.',
   litofania:
     'Las partes delgadas dejan pasar más luz. Prueba con una foto de buen contraste y filamento blanco.',
@@ -72,7 +104,7 @@ const tips = {
   cortador: 'Prueba la silueta en plastilina o arcilla.',
   vaso: 'El texto queda grabado para que la superficie siga siendo plana.',
 }
-const palette = ['#fffaf5', '#192035', '#ff3182', '#e54a36', '#ffad27', '#04b48f', '#3387ff', '#8964e9']
+const standardPalette = ['#fffaf5', '#192035', '#ff3182', '#e54a36', '#ffad27', '#04b48f', '#3387ff', '#8964e9']
 const states = [
   'AGS|Aguascalientes',
   'BC|Baja California',
@@ -155,12 +187,17 @@ export function edit(root, id, uid, printing = false) {
     m = id === 'stl' ? scaleModel : models[id]
   let row = saved().find((x) => x.uid === uid && x.id === id)
   const defaults = Object.fromEntries(m.fields.map((f) => [f.key, f.value]))
-  const canTag = ['nombre', 'placa', 'mascota'].includes(id)
-  if (canTag) Object.assign(defaults, nfcDefaults)
+  const isVase = id === 'anfora' || id === 'florero'
+  const palette = isVase ? clayColors : standardPalette
+  const canTag = nfcTools.includes(id)
+  if (canTag) Object.assign(defaults, nfcDefaults, { nfcDiametro: 25 })
   if (id === 'placa') Object.assign(defaults, {
-    nfcTipo:'interno', nfcDiametro:10, nfcFondo:0.4, nfcHolgura:0.3, nfcBase:false,
+    nfcTipo: 'interno', nfcFondo: 0.4, nfcHolgura: 0.3, nfcBase: false,
   })
   const imported = takeProject(id, uid)
+  // Old projects without a surface field were smooth. Only start new ones with relief.
+  if (id === 'anfora' && !row && !imported) defaults.acabado = 'rombos'
+  if (id === 'imagen' && !row && !imported) defaults.contorno = 'suavizar'
   let p = { ...defaults, ...row?.p, ...imported?.p }
   let sourceFile
   function mountProjectOptions() {
@@ -185,12 +222,16 @@ export function edit(root, id, uid, printing = false) {
     showFonts
   root.innerHTML = `<div class="wrap page editor ${canTag ? 'keyStudio' : ''}">
  <div class="trail"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a>${i('ChevronRight', 14)}${printing ? '<a href="#imprime">Imprime tu modelo</a>' : '<a href="#apps">Herramientas</a>'}</div>
- <div class="editorTitle"><h1>${printing ? 'Revisa tu modelo' : a.title}</h1>${printing ? '' : fav(id)}<div class="topbuttons">${id === 'stl' ? '' : `<button class="linebtn" id="save">${i('Save', 17)} Guardar</button>`}<button class="linebtn" id="export">${i('Download', 17)} Descargar</button><button class="btn" id="buyModel" disabled>${i('Printer', 17)} ${printing ? 'Cotizar impresión' : 'Imprimir'}</button></div></div>
+ <div class="editorTitle"><h1>${printing ? 'Revisa tu modelo' : a.title}</h1>${printing ? '' : fav(id)}<div class="topbuttons">${id === 'stl' ? '' : `<button class="linebtn" id="save">${i('Save', 17)} Guardar</button>`}<button class="linebtn" id="export">${i('Download', 17)} Exportar</button><button class="btn" id="buyModel" disabled>${i('Printer', 17)} ${printing ? 'Cotizar impresión' : 'Cotizar'}</button></div></div>
  <div class="workbench">
- <div class="settings"><div class="settingsHead"><h2>${i('SlidersHorizontal', 18)} Personalizar</h2><button id="reset" class="textbutton">${i('RotateCcw', 15)} Restablecer</button></div>${canTag ? '<div id="tagPanel"></div>' : ''}<div id="fields"></div></div>
+ <div class="settings"><div class="settingsHead"><h2>${i('SlidersHorizontal', 18)} Personalizar</h2><button id="reset" class="textbutton">${i('RotateCcw', 15)} Restablecer</button></div>${canTag ? '<div id="tagPanel"></div>' : ''}<div id="studioSettings"></div><div id="fields"></div></div>
  <section class="visual"><div class="stage">
  <div class="canvas"><canvas aria-label="Vista previa del modelo en 3D"></canvas></div>
- <div class="vtop"><span>${i('Box', 16)} Vista 3D</span>${iconButton('Maximize', 'Ampliar vista', 'full')}</div>
+ <div class="vtop"><div class="designTools" role="group" aria-label="Controles del diseño">
+   ${iconButton('RotateCcw', 'Deshacer', 'undoDesign', 'historyButton')}
+   ${iconButton('RotateCcw', 'Rehacer', 'redoDesign', 'historyButton')}
+   <button id="units" title="Cambiar unidades de la vista"></button>
+ </div>${iconButton('Maximize', 'Ampliar vista', 'full')}</div>
  <div class="vright">${iconButton('ZoomIn', 'Acercar', 'plus')}${iconButton('ZoomOut', 'Alejar', 'minus')}${iconButton('Scan', 'Centrar vista', 'fit')}</div>
  <div class="vbottom"><div class="measure"></div><div class="angles"><button data-view="iso">3D</button><button data-view="top">Arriba</button><button data-view="front">Frente</button></div></div>
  <div id="notice"></div></div>
@@ -221,33 +262,82 @@ export function edit(root, id, uid, printing = false) {
           .join(' · '),
       })
   }
+  const engine = createEngine(m)
+  let ready = false
+  const studio = studioSettings($('#studioSettings'), m, () => p, () => {
+    if (ready) lock(false)
+  })
   const lock = (value) => {
-    exportB.disabled = value
-    buy.disabled = value
+    ready = !value
+    const blocked = value || studio.report(live)
+    exportB.disabled = blocked
+    buy.disabled = blocked
+    studio.lock(value)
     if (saveB) saveB.disabled = value
     summarize?.()
   }
+  const edits = designHistory()
+  const undo = $('#undoDesign'), redo = $('#redoDesign'), units = $('#units')
+  let inches = read('previewUnit', 'mm') === 'in'
+  let dimensions, layoutSize, layoutMode
+  const isClicker = id === 'clicker' || id === 'teclado'
+  const assembly = isClicker ? clickerGuide(view, (size, layout, mode) => {
+    dimensions = size
+    layoutSize = layout
+    layoutMode = mode
+    showUnits()
+  }) : null
+  function showUnits() {
+    units.textContent = inches ? 'in' : 'mm'
+    units.setAttribute('aria-label', inches ? 'Mostrar milímetros' : 'Mostrar pulgadas')
+    if (dimensions) {
+      const label = assembly ? (layoutMode === 'ready' ? '≈ ' : 'Impresión · ') : ''
+      $('.measure').textContent = label + dimensionsLabel(dimensions, inches)
+    }
+  }
+  units.onclick = () => {
+    inches = !inches
+    store('previewUnit', inches ? 'in' : 'mm')
+    showUnits()
+  }
+  showUnits()
+  function restore(forward) {
+    const state = edits.move(forward)
+    if (!state) return
+    initial = Math.max(0, $$('.stepTitle').findIndex(button => button.getAttribute('aria-expanded') === 'true'))
+    p = state
+    drawFields()
+    refresh(0)
+  }
+  undo.onclick = () => restore(false)
+  redo.onclick = () => restore(true)
   function refresh(delay = 75) {
+    edits.record(p)
+    undo.disabled = !edits.canUndo
+    redo.disabled = !edits.canRedo
     const revision = ++rev
     clearTimeout(timer)
     lock(true)
     timer = setTimeout(async () => {
       try {
-        const model = await m.build({ ...p })
+        const model = await engine.generatePreview(p)
         if (dead || revision !== rev) {
           dispose(model)
           return
         }
-        if (
-          !model?.children.length ||
-          !Number.isFinite(new Box3().setFromObject(model).getSize(new Vector3()).length())
-        )
-          throw Error('Revisa las medidas del diseño.')
-        $('.measure').textContent = view.show(model)
+        if (assembly) {
+          assembly.show(model, p)
+          dispose(live)
+        } else {
+          view.show(model, size => { dimensions = size })
+          showUnits()
+        }
+        if (imageTools[id]) updateArtwork(model, p)
         live = model
+        showInks()
         nfc?.update(live)
         notice.textContent = ''
-        lock(live.userData.nfc?.valid === false)
+        lock(false)
       } catch (e) {
         if (revision === rev && !dead)
           notice.textContent = e.message || 'Revisa los parámetros seleccionados.'
@@ -255,7 +345,7 @@ export function edit(root, id, uid, printing = false) {
     }, delay)
   }
   const fields = $('#fields')
-  async function takeFile(file, f) {
+  async function takeFile(file, f, buildItem) {
     if (!file) return
     if (/\.impretam$/i.test(file.name)) return openProject(file)
     const ticket = ++inputRev
@@ -265,7 +355,7 @@ export function edit(root, id, uid, printing = false) {
         rev++
         lock(true)
         notice.textContent = 'Abriendo modelo…'
-        const geo = await readGeometry(file)
+        const geo = await readGeometry(file, buildItem, () => !dead && ticket === inputRev)
         if (dead || ticket !== inputRev) {
           geo.dispose()
           return
@@ -277,10 +367,21 @@ export function edit(root, id, uid, printing = false) {
           throw Error('No encontramos una malla válida en el archivo.')
         p.archivo?.dispose?.()
         p.archivo = geo
+        p.buildItem = geo.userData.buildItem
         sourceFile = file
         baseName = file.name
-      } else p[f.key] = await cleanImg(file)
+      } else {
+        const value = f.type === 'artwork' ? await readArtwork(file, f.svg) : await cleanImg(file)
+        if (dead || ticket !== inputRev) return
+        p[f.key] = value
+        if (f.type === 'artwork') {
+          baseName = file.name
+          p.paleta = 'original'
+          for (let j = 0; j < 3; j++) p['tono' + j] = defaults['tono' + j]
+        }
+      }
       if (!dead) {
+        edits.reset(p)
         drawFields()
         refresh(0)
       }
@@ -293,15 +394,43 @@ export function edit(root, id, uid, printing = false) {
       toast(e.message ?? 'No se pudo abrir el archivo.')
     }
   }
+  function showInks(){
+    if (!imageTools[id]) return
+    for (let i = 0; i < 3; i++) {
+      const ink = $('[data-field="tono' + i + '"]', fields)
+      if (ink) ink.hidden = p.paleta !== 'manual' || i >= Math.min(p.colores, live?.userData.palette?.length ?? 3)
+    }
+  }
+  let showDetails = false
   function drawFields() {
     fields.replaceChildren()
+    const advanced = document.createElement('details')
+    if (isClicker) {
+      advanced.className = 'buildDetails'
+      advanced.open = showDetails
+      advanced.innerHTML = '<summary>Ajuste y medidas</summary><p>Usa las medidas iniciales para empezar. Modifica las holguras solo si necesitas ajustar el encaje del interruptor.</p>'
+      advanced.ontoggle = () => { showDetails = advanced.open }
+    }
     for (let f of m.fields) {
       let el = document.createElement('div')
       el.className = 'field'
       el.dataset.field = f.key
-      fields.append(el)
+      const basic = ['forma','teclas','orificio','base','tecla','alterna']
+      if (isClicker && !basic.includes(f.key)) advanced.append(el)
+      else fields.append(el)
       const val = p[f.key],
         k = 'f-' + f.key
+      if (isVase && f.key === 'acabado') {
+        surfacePicker(el, f, p, (changes) => {
+          Object.assign(p, changes)
+          if (changes.color) {
+            drawFields()
+            $('.finishHeading button',fields).focus({preventScroll:true})
+          } else updateVase(fields,p)
+          refresh(0)
+        })
+        continue
+      }
       if (f.key === 'fuente') {
         showFonts = fontPicker(el, f, p, () => {
           nfc?.reveal()
@@ -316,19 +445,31 @@ export function edit(root, id, uid, printing = false) {
         })
         continue
       }
+      if (f.type === 'range') {
+        mountParameter(el, f, val, k, (value) => {
+          p[f.key] = value
+          if (f.key === 'colores') showInks()
+          refresh(isVase ? 0 : undefined)
+        }, { slider: isVase })
+        continue
+      }
       let html = `<label for="${k}">${f.label}</label>`
-      if (f.type === 'range')
-        html += `<output>${val} ${f.unit || ''}</output><input type="range" id="${k}" value="${val}" min="${f.min}" max="${f.max}" step="${f.step || 1}">`
       if (f.type === 'text')
         html += `<input type="text" id="${k}" maxlength="${f.maxLength || 60}" value="${esc(val)}">`
       if (f.type === 'select')
         html += `<select id="${k}">${f.options.map((opt) => `<option value="${opt.value}" ${opt.value === val ? 'selected' : ''}>${opt.label}</option>`).join('')}</select>`
       if (f.type === 'color')
         html += `<div class="colorchoices">${palette.map((c) => `<button class="swatch" title="${c}" aria-label="${f.label} ${c}" data-hex="${c}" style="--sw:${c}"></button>`).join('')}<label class="customColor" title="Otro color" style="--sw:${val}">${i('Plus', 16)}<input type="color" id="${k}" value="${val}"></label></div>`
+      if (f.type === 'artwork') {
+        const prompt=f.svg?'Abrir SVG · hasta 1 MB':'Abrir PNG o JPG · hasta 12 MB'
+        html += `<label class="uploader" for="${k}">${i('Upload',21)}<span>${val?esc(baseName||'Cambiar dibujo'):prompt}</span><input id="${k}" type="file" accept="${f.svg?'image/svg+xml,.svg':'image/png,image/jpeg'}"></label>`
+      }
       if (f.type === 'image' || f.type === 'file') {
         html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abrir STL, 3MF u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
       }
       el.innerHTML = html
+      if (f.type === 'artwork') artworkGuide(el, val)
+      if (id === 'infinito' && f.key === 'texto') cubeGuide(el,view)
       const input = $('#' + k, el)
       if (f.key === 'estado') {
         const choose = document.createElement('button')
@@ -362,10 +503,6 @@ export function edit(root, id, uid, printing = false) {
         continue
       }
       function mark() {
-        if (f.type === 'range') {
-          $('output', el).textContent = p[f.key] + (f.unit ? ' ' + f.unit : '')
-          input.style.setProperty('--pct', ((p[f.key] - f.min) / (f.max - f.min)) * 100 + '%')
-        }
         if (f.type === 'color') {
           $$('.swatch', el).forEach((b) => {
             b.classList.toggle('chosen', b.dataset.hex === input.value)
@@ -380,7 +517,17 @@ export function edit(root, id, uid, printing = false) {
       }
       mark()
       input.oninput = () => {
-        p[f.key] = f.type === 'range' ? +input.value : input.value
+        p[f.key] = input.value
+        if (f.key === 'paleta' && p.paleta === 'manual' && live?.userData.palette) {
+          const inks = live.userData.palette
+          if (inks.every((_, j) => p['tono' + j] === defaults['tono' + j])) {
+            inks.forEach((hex, j) => { p['tono' + j] = hex })
+            drawFields()
+          }
+        }
+        if (f.key === 'paleta') showInks()
+        if (isVase) updateVase(fields,p)
+        if (id === 'infinito') updateCube(p)
         if (f.key === 'texto') showFonts?.()
         if (f.type === 'text' || f.type === 'color') nfc?.reveal()
         if (f.key === 'forma' && canTag) nfc.fit()
@@ -388,6 +535,13 @@ export function edit(root, id, uid, printing = false) {
         refresh()
       }
     }
+    if (isClicker) fields.append(advanced)
+    if (isVase) {
+      $('.field[data-field="acabado"]',fields).after($('.field[data-field="color"]',fields))
+      updateVase(fields,p)
+    }
+    if (id === 'infinito') updateCube(p)
+    showInks()
     if (canTag) {
       summarize = keySteps(id,p,nfc,initial,panel)
       initial = 0
@@ -395,10 +549,10 @@ export function edit(root, id, uid, printing = false) {
   }
   drawFields()
   refresh(0)
-  const drop = m.fields.find((f) => ['image', 'file'].includes(f.type))
+  const drop = m.fields.find((f) => ['image', 'file', 'artwork'].includes(f.type))
   if (id === 'stl') {
     const file = imported?.source || takeQueuedModel()
-    if (file) takeFile(file, drop)
+    if (file) takeFile(file, drop, imported ? (p.buildItem ?? -1) : undefined)
   }
   if (drop) {
     $('.workbench').ondragover = (e) => e.preventDefault()
@@ -408,7 +562,9 @@ export function edit(root, id, uid, printing = false) {
     }
   }
   $('#reset').onclick = () => {
-    p = { ...defaults, ...(p.archivo ? { archivo: p.archivo } : {}) }
+    inputRev++
+    if (imageTools[id]) baseName = ''
+    p = { ...defaults, ...(p.archivo ? { archivo: p.archivo, buildItem: p.buildItem } : {}) }
     drawFields()
     refresh(0)
     if (nfc) nfc.reset()
@@ -430,6 +586,12 @@ export function edit(root, id, uid, printing = false) {
   }
   const key = (e) => {
     if (e.key === 'Escape' && full) expand()
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.defaultPrevented || $('#dialog').open ||
+      e.target.closest?.('input:not([type=range]),textarea,[contenteditable]')) return
+    const keyName = e.key.toLowerCase()
+    if (keyName !== 'z' && keyName !== 'y') return
+    e.preventDefault()
+    restore(keyName === 'y' || e.shiftKey)
   }
   document.addEventListener('keydown', key)
   $('#full').onclick = expand
@@ -476,7 +638,7 @@ export function edit(root, id, uid, printing = false) {
       }
     }
   exportB.onclick = () => {
-    const name = (row?.name || p.texto || baseName?.replace(/\.(stl|3mf|obj)$/i, '') || id)
+    const name = (row?.name || p.texto || baseName?.replace(/\.(stl|3mf|obj|svg|png|jpe?g)$/i, '') || id)
       .replace(/[^\p{L}0-9_-]/gu, '_')
       .slice(0, 50)
     const tag = live.userData.nfc
@@ -484,15 +646,22 @@ export function edit(root, id, uid, printing = false) {
       ? `<p class="small"><b>NFC · Ø ${p.nfcDiametro} mm</b><br>${esc(pocketMessage(tag))} El archivo incluye el hueco para tu etiqueta física.</p>`
       : ''
     exportOptions({
-      title: 'Descargar diseño',
-      info: `<p>${a.title} · ${$('.measure').textContent}</p>${note}`,
-      prefix: `IMPRETAM-${id}-${name}`,
+      title: 'Exportar diseño',
+      onQuote: () => buy.click(),
+      info: `<p>${a.title} · ${assembly ? 'Piezas para imprimir · ' + dimensionsLabel(layoutSize, inches) : $('.measure').textContent}</p>${note}`,
+      prefix: name && name !== id ? `IMPRETAM-${id}-${name}` : `IMPRETAM-${id}`,
       model: live.clone(),
       onProject: mountProjectOptions,
     })
   }
   return () => {
     dead = true
+    engine.dispose()
+    studio.close()
+    if (assembly) {
+      assembly.stop()
+      dispose(live)
+    }
     clearTimeout(timer)
     document.removeEventListener('keydown', key)
     document.body.classList.remove('enlarged')

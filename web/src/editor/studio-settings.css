@@ -1,0 +1,262 @@
+.profileLine,
+#profileChoice,
+.profileInks,
+.batchMeta,
+.batchEnd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.profileLine {
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.keyStudio #studioSettings {
+  padding: 0 16px;
+}
+#profileChoice,
+#variants {
+  border-radius: 9px;
+  padding: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+#profileChoice {
+  color: var(--muted);
+}
+#variants {
+  background: var(--soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#profileChoice:hover,
+#variants:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+}
+#variants:disabled,
+.batchStudio button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.printSettings,
+.printSettings label {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+  font-size: 14px;
+}
+.printSettings label {
+  gap: 6px;
+  font-weight: 650;
+}
+.printSettings select,
+.printSettings textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+}
+.printSettings textarea {
+  resize: vertical;
+  max-height: 30vh;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.printSettings p,
+.batchStudio p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.profileInks {
+  flex-wrap: wrap;
+}
+.profileInks span {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.printSignals:not(:empty) {
+  padding: 9px 12px;
+  margin-top: 6px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #815513;
+  background: #fff4d4;
+}
+.printSignals.problem:not(:empty) {
+  color: #912849;
+  background: #ffebef;
+}
+#fields [hidden] {
+  display: none;
+}
+
+#dialog:has(.batchStudio) {
+  width: min(795px, 94vw);
+  max-height: 92dvh;
+}
+.batchStudio {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  align-items: start;
+  gap: 20px;
+}
+.batchMeta {
+  justify-content: space-between;
+  margin-top: -9px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.batchReview {
+  min-width: 0;
+  border-radius: 16px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.batchReview h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+#batchCards {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(380px, 48dvh);
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+}
+#batchCards li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  background: var(--paper);
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#batchCards small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+}
+#batchCards .batchWaiting {
+  grid-template-columns: 1fr auto;
+}
+.batchThumb {
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 66px;
+  border-radius: 9px;
+  background: #eeeef4;
+  cursor: zoom-in;
+}
+.batchThumb img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 3px #25204025);
+}
+#batchCards li.expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+.expanded .batchThumb {
+  cursor: zoom-out;
+}
+#batchCards li.batchBlank {
+  background: none;
+  padding: clamp(15px, 6vh, 60px) 12px;
+  text-align: center;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.batchBlank svg {
+  color: var(--accent);
+}
+#batchCards li.batchIssue {
+  border: 1px solid #d55261;
+}
+#batchCards li.batchIssue .batchThumb:disabled {
+  color: #912849;
+  background: #ffebef;
+}
+.batchEdit {
+  font-size: 12px;
+  padding: 3px 0;
+}
+.batchEnd {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.batchEnd button {
+  flex: none;
+}
+.batchEnd .problem {
+  font-weight: 650;
+  color: var(--ink);
+}
+@media (max-width: 660px) {
+  #dialog:has(.batchStudio) {
+    padding: 16px;
+  }
+  .batchStudio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .batchStudio .printSettings {
+    gap: 10px;
+  }
+  .batchStudio .printSettings textarea {
+    height: 88px;
+  }
+  .batchStudio select,
+  .batchStudio textarea {
+    font-size: 16px;
+  }
+  .batchReview {
+    padding: 12px;
+  }
+  #batchCards {
+    max-height: none;
+  }
+  #batchCards li {
+    grid-template-columns: 85px minmax(0, 1fr);
+  }
+  #batchCards li.batchBlank {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .batchBlank svg {
+    display: none;
+  }
+  .batchEnd {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

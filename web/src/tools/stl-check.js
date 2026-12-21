@@ -1,0 +1,247 @@
+import { esc, i, read, store } from '../shared/common.js'
+import { bedFit, maxBytes } from './stl-analysis.js'
+import Inspector from './stl-check-worker.js?worker'
+import './stl-check.css'
+
+const format = (n) => n.toLocaleString('es-MX', { maximumFractionDigits: 3 })
+const units = ['Ancho X', 'Fondo Y', 'Altura Z']
+const defaults = [220, 220, 250]
+
+// Project two bounding boxes at the same scale. The STL stays in the analysis worker.
+function envelope(bed, size) {
+  const [x, y, z] = bed.map((axis, k) => Math.max(axis, size?.[k] || 0))
+  const scale = Math.min(318 / (x + y), 166 / (z + (x + y) * 0.36))
+  function box([w, d, h], cls) {
+    const point = (a, b, c) =>
+      [
+        170 + (a - w / 2 - (b - d / 2)) * scale,
+        178 + ((a + b - (w + d + x + y) / 2) * 0.36 - c) * scale,
+      ].join(',')
+    const corners = [
+      [0, 0],
+      [w, 0],
+      [w, d],
+      [0, d],
+    ]
+    const points = (level) => corners.map(([a, b]) => point(a, b, level))
+    const base = points(0),
+      top = points(h)
+    const poly = (row, name) => `<polygon class="${name}" points="${row.join(' ')}"/>`
+    return `<g class="${cls}">${poly(base, 'bottom')}${poly(top, 'top')}
+      ${[1, 2].map((j) => poly([base[j], base[j + 1], top[j + 1], top[j]], 'side' + j)).join('')}
+      <polyline points="${base[0]} ${top[0]}"/></g>`
+  }
+  return `<svg viewBox="0 0 340 190" class="stlDiagram" role="img" aria-label="Comparación entre el volumen de impresión y las medidas exteriores del modelo">
+    ${box(bed, 'stlBed')}${size ? box(size, 'stlPart') : ''}
+  </svg>`
+}
+
+function item(title, desc, good) {
+  return `<li class="${good ? 'pass' : 'review'}">${i(good ? 'CircleCheck' : 'TriangleAlert', 20)}
+    <div><strong>${title}</strong><p>${desc}</p></div></li>`
+}
+
+function report(data, bed) {
+  const fit = bedFit(data.size, bed)
+  const needsSupport = data.overhang > 0.1
+  const headline = data.problem
+    ? 'Revisa la malla'
+    : !fit.current
+      ? 'Ajusta la orientación o la escala'
+      : data.inverted || !data.contact || needsSupport
+        ? 'Revisa estos puntos antes de imprimir'
+        : 'Listo para probar en el laminador'
+  const size = data.size.map(format).join(' × ') + ' mm'
+  const fitText = fit.current
+    ? 'Las medidas caben en el volumen indicado. Deja margen para el borde de adhesión.'
+    : fit.rotated
+      ? 'Gira 90° sobre el eje Z para que quepa. Confirma el margen en el laminador.'
+      : 'En esta posición supera la capacidad de la impresora. Prueba otra orientación, reduce la escala o divide el modelo.'
+  const results = [
+    item(
+      'Malla y volumen',
+      data.problem
+        ? esc(data.problem)
+        : data.inverted
+          ? 'La orientación global está invertida. Recalcula las normales hacia fuera en tu editor.'
+          : 'La malla pasa las pruebas de cierre, orientación y volumen.',
+      !data.problem && !data.inverted,
+    ),
+    item('Espacio de impresión', fitText, fit.current),
+  ]
+  if (!data.problem) {
+    results.push(
+      item(
+        'Contacto con la cama',
+        data.contact
+          ? `Base plana estimada de ${format(data.contact)} mm². Verifica la primera capa.`
+          : 'No se detecta una base plana. Apoya una cara sobre la cama o añade una base.',
+        !!data.contact,
+      ),
+    )
+    results.push(
+      item(
+        'Posibles soportes',
+        needsSupport
+          ? `Hay ${format(data.overhang)} mm² de caras hacia abajo con más de 45° respecto a la vertical. Revisa los puentes y los soportes.`
+          : 'Sin voladizos importantes según la inclinación de las caras en esta orientación.',
+        !needsSupport,
+      ),
+    )
+  }
+  return `<div class="stlStatus"><small>${data.format} · ${format(data.triangles)} triángulos</small><h2>${headline}</h2></div>
+    <div class="stlMetric"><span>Medidas X × Y × Z<b>${size}</b></span>
+    ${data.volume ? `<span>Volumen sólido<b>${format(data.volume)} cm³</b></span>` : ''}</div>
+    <ul>${results.join('')}</ul>
+    ${!data.problem ? `<button class="btn" data-open>${i('Box')} Abrir en el visor 3D</button>` : ''}`
+}
+
+export function mountStlCheck(root) {
+  const stored = read('stlBed', defaults)
+  const initial =
+    Array.isArray(stored) &&
+    stored.length === 3 &&
+    stored.every((n) => Number.isFinite(n) && n >= 1 && n <= 1000)
+      ? stored
+      : defaults
+  root.innerHTML = `<section class="wrap stlCheck">
+    <a class="back" href="#apps">${i('ArrowLeft', 16)} Herramientas</a>
+    <h1>Revisor de STL</h1><p>Comprueba la malla y el tamaño antes de imprimir. El archivo se analiza en tu dispositivo.</p>
+    <div class="stlLayout">
+      <div class="stlSetup">
+        <button class="stlDrop" data-pick>${i('FileUp', 35)}<strong>Elige o arrastra un STL</strong>
+        <span>ASCII o binario · 32 MB · Hasta 600 000 triángulos</span></button>
+        <input data-file type="file" accept=".stl" hidden>
+        <p data-filename></p>
+        <fieldset><legend>Volumen útil de tu impresora</legend>
+          <p>Escribe las medidas en mm. Ajusta el ejemplo a tu máquina.</p>
+          <div class="stlAxes">${units.map((label, j) => `<label>${label}<input type="number" required min="1" max="1000" step="any" value="${initial[j]}"></label>`).join('')}</div>
+        </fieldset>
+        <div data-sketch></div>
+      </div>
+      <div class="stlPanel">
+        <div class="stlResults" role="status"></div>
+        <p class="stlNote">El STL se interpreta en milímetros. Esta revisión no garantiza la impresión. Confirma en tu laminador las paredes finas, las intersecciones, el material y los soportes.</p>
+      </div>
+    </div>
+  </section>`
+  const q = (selector) => root.querySelector(selector)
+  const zone = q('.stlCheck'),
+    pick = q('[data-pick]'),
+    input = q('[data-file]')
+  const results = q('.stlResults'),
+    sketch = q('[data-sketch]'),
+    filename = q('[data-filename]')
+  const axes = [...zone.querySelectorAll('.stlAxes input')]
+  let version = 0,
+    worker,
+    file,
+    data,
+    message = ''
+  function paint() {
+    if (!axes.every((el) => el.validity.valid)) {
+      sketch.replaceChildren()
+      results.textContent = 'Introduce tres medidas entre 1 y 1 000 mm.'
+      return
+    }
+    const bed = axes.map((el) => el.valueAsNumber)
+    sketch.innerHTML =
+      envelope(bed, data?.size) +
+      `<p>Volumen útil${data ? ' · <strong>Medidas del STL</strong>' : ''}</p>`
+    if (message) results.textContent = message
+    else
+      results.innerHTML = data
+        ? report(data, bed)
+        : `<div class="stlIdle">${i('Scan', 46)}<h2>¿Se puede imprimir?</h2>
+      <p>Al elegir un STL verás si la malla está cerrada, si cabe en tu impresora y qué zonas podrían necesitar soportes.</p></div>`
+  }
+  function stop() {
+    worker?.terminate()
+    worker = null
+  }
+  function fail(text) {
+    stop()
+    message = text
+    paint()
+  }
+  async function inspect(source) {
+    if (!source) return
+    stop()
+    const ticket = ++version
+    data = file = null
+    filename.textContent = source.name
+    if (!/\.stl$/i.test(source.name) || !source.size || source.size > maxBytes)
+      return fail('Elige un archivo .stl con contenido y de hasta 32 MB.')
+    message = 'Revisando la geometría…'
+    paint()
+    try {
+      const bytes = await source.arrayBuffer()
+      if (ticket !== version) return
+      worker = new Inspector()
+      worker.onerror = () => {
+        if (ticket === version)
+          fail('No se pudo ejecutar el análisis. Recarga la página e intenta de nuevo.')
+      }
+      worker.onmessage = ({ data: result }) => {
+        if (ticket !== version) return
+        if (result.error) return fail(result.error)
+        stop()
+        data = result.info
+        file = result.binary
+          ? new File([result.binary], source.name, { type: 'model/stl' })
+          : source
+        message = ''
+        paint()
+      }
+      worker.postMessage(bytes, [bytes])
+    } catch {
+      if (ticket === version) fail('No pudimos leer el archivo. Vuelve a elegir el STL.')
+    }
+  }
+  axes.forEach((el) => {
+    el.oninput = paint
+    el.onchange = () => {
+      if (axes.every((field) => field.validity.valid))
+        store(
+          'stlBed',
+          axes.map((field) => field.valueAsNumber),
+        )
+    }
+  })
+  pick.onclick = () => input.click()
+  input.onchange = () => {
+    inspect(input.files[0])
+    input.value = ''
+  }
+  zone.ondragover = (event) => {
+    event.preventDefault()
+    pick.classList.add('drag')
+  }
+  zone.ondragleave = () => pick.classList.remove('drag')
+  zone.ondrop = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    pick.classList.remove('drag')
+    inspect(event.dataTransfer.files[0])
+  }
+  results.onclick = async (event) => {
+    const button = event.target.closest('[data-open]')
+    if (!button || !file || data?.problem) return
+    button.disabled = true
+    const ticket = version
+    try {
+      const { startPrint } = await import('../workshop.js')
+      if (ticket === version) startPrint(file)
+    } catch {
+      if (ticket === version) {
+        button.disabled = false
+        button.textContent = 'No se pudo abrir. Reintentar'
+      }
+    }
+  }
+  paint()
+  return () => {
+    version++
+    stop()
+  }
+}

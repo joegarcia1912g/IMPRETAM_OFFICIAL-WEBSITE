@@ -12,13 +12,27 @@ export async function shopApi(request, env) {
     expect(user && email, login, 401)
     const admin = email.trim().toLowerCase() === env.SHOP_OWNER?.trim().toLowerCase()
     const url = new URL(request.url)
-    const [, , resource, id, action, extra] = url.pathname.split('/')
+    const segments = url.pathname.split('/')
+    const [, prefix, resource, id, action] = segments
+    expect(
+      prefix === 'api' && segments.length <= 5 && segments.slice(1).every(Boolean),
+      'Ruta incorrecta.',
+      404,
+    )
     const { DB: db, BUCKET: bucket } = env
     expect(db && bucket, 'La tienda aún no está disponible.', 503)
     const post = request.method === 'POST'
     expect(request.method === 'GET' || post, 'Método no disponible.', 405)
-    expect(!extra && (!id || validId(id)) && h.get('X-Impretam') === '1', 'Solicitud incorrecta.')
+    expect((!id || validId(id)) && h.get('X-Impretam') === '1', 'Solicitud incorrecta.')
     if (post) expect(h.get('Origin') === url.origin, 'Sesión no válida.', 403)
+    if (id) {
+      const actions = { orders: ['pay', 'verify', 'status'], files: ['remove'] }
+      expect(
+        Object.hasOwn(actions, resource) && (post ? actions[resource].includes(action) : !action),
+        'Ruta incorrecta.',
+        404,
+      )
+    }
     const q = (sql, ...args) => (args.length ? db.prepare(sql).bind(...args) : db.prepare(sql))
     const list = async (...args) => (await q(...args).all()).results
     const uuid = () => crypto.randomUUID()
@@ -65,13 +79,16 @@ export async function shopApi(request, env) {
       }
       return json({ admin, providers, rates: await loadRates(), account: user })
     }
-    if (resource === 'files') return await files({ request, h, user, admin, url, id, action, bucket, post, q, list, uuid, now })
-    return await orders({ env, user, admin, url, resource, id, action, db, post, q, list, uuid, now, payload, providers, loadRates })
+    const context = { user, admin, url, id, action, post, q, list, uuid, now }
+    if (resource === 'files') return await files({ ...context, request, h, bucket })
+    return await orders({ ...context, env, resource, db, payload, providers, loadRates })
   } catch (e) {
     return json(
       {
         error:
-          e instanceof RequestError ? e.message : 'No se pudo completar la operación. Intenta de nuevo.',
+          e instanceof RequestError
+            ? e.message
+            : 'No se pudo completar la operación. Intenta de nuevo.',
       },
       e instanceof RequestError ? e.status : 500,
     )

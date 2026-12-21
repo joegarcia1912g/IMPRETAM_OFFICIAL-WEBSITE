@@ -4,7 +4,6 @@ import { palette } from './model.js'
 const assets = import.meta.glob('../assets/flex/*.webp', {
   eager: true,
   import: 'default',
-  query: '?inline',
 })
 const art = (name) => assets['../assets/flex/' + name + '.webp']
 export const labels = {
@@ -74,7 +73,7 @@ export function settings(mode, sample = modes[mode][3][0]) {
 }
 export const shell = (logo) => `<div class="fx">
 <header class="fxbar">${logo}<a class="fxback" href="#apps">${i('LayoutGrid', 16)} Herramientas</a><h1><span>Creador de </span>flexis</h1>${fav('flexi')}
-<div class="fxactions"><a href="#proyectos" aria-label="Mis diseños" title="Mis diseños">${i('FolderOpen')}</a><button class="linebtn" id="openModel" aria-label="Abrir archivo STL, 3MF u OBJ" title="Abrir archivo STL, 3MF u OBJ">${i('FileUp', 17)} Abrir</button><button class="linebtn" id="save" aria-label="Guardar">${i('Save', 17)}<span>Guardar</span></button><button class="linebtn" id="fxBuy" title="Pedir impresión" aria-label="Pedir impresión">${i('ShoppingCart', 17)}<span>Imprimir</span></button><button class="btn" id="export">${i('Download', 17)} Exportar</button></div></header>
+<div class="fxactions"><a href="#proyectos" aria-label="Mis diseños" title="Mis diseños">${i('FolderOpen')}</a><button class="linebtn" id="openModel" aria-label="Abrir archivo STL, 3MF u OBJ" title="Abrir archivo STL, 3MF u OBJ">${i('FileUp', 17)} Abrir</button><button class="linebtn" id="save" aria-label="Guardar">${i('Save', 17)}<span>Guardar</span></button><button class="linebtn" id="fxBuy" title="Cotizar impresión" aria-label="Cotizar">${i('Printer', 17)}<span>Cotizar</span></button><button class="btn" id="export">${i('Download', 17)} Exportar</button></div></header>
 <div class="fxbody workbench"><section class="fxview">
 <div class="canvas"><canvas aria-label="Vista 3D del flexi"></canvas></div>
 <div id="fxpins"></div>
@@ -123,7 +122,7 @@ export function first(p, info) {
      return `<button data-sample="${key}" aria-pressed="${!p.filename && p.sample === key}"><img alt="" src="${art(src + '-' + key) || art(src)}"><span>${labels[key]}</span>${i('Check', 17)}</button>`
    })
    .join('')}</div>
- ${base(p)}<p class="fxsub">Tu archivo se procesa en este dispositivo. Se importa la geometría de sólidos cerrados de hasta 300 000 triángulos.</p>`
+ ${base(p)}<p class="fxsub">Tu archivo se procesa en este dispositivo. Se importa la geometría de sólidos cerrados de hasta 1 200 000 triángulos en 3MF y 300 000 en STL u OBJ.</p>`
 }
 function base(p) {
   const orient = p.filename && p.mode !== 'buddy'
@@ -135,7 +134,7 @@ function base(p) {
 export function second(p, index, placing, items, bounds, info) {
   if (p.filename && info?.bodies > 1 && p.body < 0)
     return `<button id="replaceFile" class="textbutton">${i('FileUp', 15)} ${esc(p.filename)} · Cambiar</button>${chooseBody(info, p)}`
-  let choices = ''
+  let choices
   if (p.mode === 'joints' || p.mode === 'buddy') {
     choices = manual(p, index, placing, items, bounds)
   } else if (p.mode === 'spring') {

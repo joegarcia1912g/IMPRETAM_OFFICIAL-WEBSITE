@@ -1,7 +1,7 @@
 import { $, $$, i, esc, download } from '../shared/common.js'
 import { states } from '../shared/tariff.js'
 import { session, api } from './session.js'
-import { metric, payment, summary, demo, notice, path, folio } from './shopUi.js'
+import { metric, payment, summary, demo, notice, path, folio } from './shop-ui.js'
 import { fileOf } from './session.js'
 
 export async function pay(id) {
