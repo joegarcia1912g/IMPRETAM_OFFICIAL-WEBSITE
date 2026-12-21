@@ -132,6 +132,9 @@ async function main() {
   const cases = [
     ...['casita','hotel','medalla','estrella'].map(id => [id, { nfcDiametro: 25 }]),
     ['nombre', { texto: 'Sofía' }],
+    ['nombre', { texto: 'Sofía', nfcDiametro: 25 }],
+    ['nombre', { texto: 'ImpreTam', nfcDiametro: 25, aro: 'derecha' }],
+    ['nombre', { texto: 'María Fernanda', nfcDiametro: 30 }],
     ['nombre', { texto: 'Sofía', nfcDiametro: 30, nfcX: 0, nfcY: -6, nfcBase: true }],
     ['placa', { ancho: 70, nfcDiametro: 25, nfcX: 2.35, nfcY: -1.25, nfcBase: false }],
     ['placa', { ancho: 70, nfcDiametro: 25, nfcX: 0, nfcY: 22, nfcBase: true }],
@@ -150,6 +153,12 @@ async function main() {
     for (const nfcTipo of ['adhesivo', 'interno']) {
       const options = params(id, { ...spec, nfcTipo })
       const group = await models[id].build(options)
+      if (id === 'nombre' && options.nfcX == null && options.nfcY == null) {
+        const tag = group.userData.nfc
+        const [left, right, bottom, top] = tag.limits
+        near(tag.x, (left + right) / 2, 'El hueco debe estar al centro de la silueta original')
+        near(tag.y, (bottom + top) / 2, 'Alto del centro desplazado')
+      }
       const body = await exportedSolid(M, group)
       const volume = checkPocket(body, options, group.userData.nfc)
       if (!options.nfcBase) {

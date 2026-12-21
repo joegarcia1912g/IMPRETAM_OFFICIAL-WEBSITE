@@ -39,7 +39,16 @@ export function tagPanel(view, state, refresh) {
   const message = document.createElement('div')
   message.className = 'nfcStatus'
   message.setAttribute('role', 'status')
-  stage.append(message)
+  const guides = document.createElement('div')
+  guides.className = 'nfcGuides'
+  guides.setAttribute('aria-hidden','true')
+  stage.insertBefore(guides,stamp)
+  const actions = document.createElement('div')
+  actions.className = 'nfcPlanActions'
+  actions.innerHTML = `<button id="centerOnModel" type="button">${i('Scan',16)} Centrar</button>
+    <button id="inspectPocket" type="button">Ver hueco</button>
+    <button id="exitPocket" type="button">${i('Box',16)} Ver 3D</button>`
+  stage.append(message, actions)
   panel.innerHTML = `<div class="tagSwitch">
   <label>${nfcIcon}<span>Incluir etiqueta NFC</span><input type="checkbox" role="switch" id="nfcOn" aria-controls="tagSettings"></label></div>
  <p class="tagIntro">El hueco se incluye en la descarga. La etiqueta física se cobra y se programa por separado.</p>
@@ -48,12 +57,12 @@ export function tagPanel(view, state, refresh) {
  <h3>Diámetro de la etiqueta</h3>
  <div class="tagSizes">${[20,25,30].map(n=>`<button type="button" data-diameter="${n}">Ø ${n} mm</button>`).join('')}</div>
  <div class="tagFields">${box('nfcDiametro', 'Otro diámetro', 8, 40, 0.1)}${box('nfcFondo', 'Profundidad', 0.2, 4)}${box('nfcHolgura', 'Holgura lateral', 0, 1, 0.05)}</div>
- <div class="positionTitle"><h3>Posición del NFC</h3><button id="tagCenter" type="button" class="textbutton">${i('Scan',16)} Automática</button></div>
- <p class="tagIntro">Toca el reverso o arrastra el círculo. Las flechas mueven 0.5 mm por toque.</p>
+ <div class="positionTitle"><h3>Posición del NFC</h3><button id="tagCenter" type="button" class="textbutton">${i('Scan',16)} Centrar</button></div>
+ <p class="tagIntro">Arrastra el círculo o toca la pieza. Las flechas lo mueven 0.5 mm desde su posición actual.</p>
  <div class="tagNudge" role="group" aria-label="Mover NFC medio milímetro">
  ${[['left','Izquierda','←'],['up','Arriba','↑'],['down','Abajo','↓'],['right','Derecha','→']].map(([key,label,arrow])=>`<button type="button" data-nudge="${key}" title="${label}" aria-label="Mover NFC · ${label}">${arrow}</button>`).join('')}
  </div>
- <div class="tagFields coords">${box('nfcX', 'X · derecha', -160, 160, 0.01)}${box('nfcY', 'Y · abajo', -160, 160, 0.01)}</div>
+ <div class="tagFields coords">${box('nfcX', 'X desde el centro', -160, 160, 0.01)}${box('nfcY', 'Y desde el centro', -160, 160, 0.01)}</div>
  <label class="nfcCheck"><input type="checkbox" id="spread"> Ampliar la base si hace falta</label>
  <p id="pocketHelp" aria-live="polite"></p>
  <div class="tagActions"><button type="button" id="moveTag" class="btn"></button><button id="showTag" class="linebtn"></button></div>
@@ -62,10 +71,10 @@ export function tagPanel(view, state, refresh) {
   let editing = !!state().nfc,
     ghost = true,
     tag = null,
-    drag = null,
-    touch = null
+    drag = null
   const toggle = $('#nfcOn')
   const byKey = (k) => $('[data-nfc="' + k + '"]', panel)
+  const offset = (value, center) => +(value - center).toFixed(2)
   function sync() {
     const p = state()
     toggle.checked = !!p.nfc
@@ -77,14 +86,20 @@ export function tagPanel(view, state, refresh) {
     for (const input of $$('[data-nfc]', panel)) {
       if (document.activeElement === input) continue
       const k = input.dataset.nfc
-      input.value = p[k] ?? (k === 'nfcX' ? tag?.x : tag?.y) ?? 0
+      if (k === 'nfcX') input.value = tag ? offset(tag.x, tag.centerX) : 0
+      else if (k === 'nfcY') input.value = tag ? offset(tag.y, tag.centerY) : 0
+      else input.value = p[k]
     }
     $('#moveTag').innerHTML = editing ? i('Box', 16) + ' Ver frente' : i('Move', 16) + ' Colocar NFC'
     $('#showTag').textContent = ghost ? 'Ver hueco' : 'Mostrar tag'
     $('#showTag').hidden = !editing || p.nfcTipo === 'interno'
     if (p.nfcTipo === 'interno') ghost = true
+    $('#inspectPocket').hidden = p.nfcTipo === 'interno'
+    $('#inspectPocket').disabled = !tag?.valid
+    $('#inspectPocket').textContent = ghost ? 'Ver hueco' : 'Ver etiqueta'
+    $('#showTag').disabled = !tag?.valid
     $('#pocketHelp').textContent = tag
-      ? pocketMessage(tag) + (tag.valid && tag.expanded ? ' La base se amplió para rodear el tag.' : '')
+      ? (tag.valid && tag.adjusted ? 'Se ajustó el centro para respetar el borde y la argolla. ' : '') + pocketMessage(tag) + (tag.valid && tag.expanded ? ' La base se amplió para rodear el tag.' : '')
       : ''
     $('#pocketHelp').classList.toggle('bad', !!tag && !tag.valid)
     $('#pauseNote').hidden = !tag?.valid || !tag.internal
@@ -110,11 +125,12 @@ export function tagPanel(view, state, refresh) {
             ? 'Vista interior · NFC'
             : !ghost && tag
               ? 'Hueco Ø ' + mm(2 * tag.r)
-              : 'Reverso'
+              : tag?.adjusted ? 'Centro ajustado' : 'Reverso'
           : ''
     redraw()
   }
   function aim(mode) {
+    drag = null
     editing = mode === 'back' && !!state().nfc
     view.setPlan(editing, true)
     view.reset(editing ? 'back' : mode === 'back' ? 'iso' : mode)
@@ -130,6 +146,8 @@ export function tagPanel(view, state, refresh) {
   }
   function redraw() {
     stamp.hidden = !editing || !tag
+    guides.hidden = stamp.hidden || !drag
+    actions.hidden = stamp.hidden
     const recess = !ghost && tag?.valid && !tag?.internal
     stamp.classList.toggle('recess', !!recess)
     stamp.setAttribute('aria-label', recess ? 'Mover hueco NFC' : 'Mover tag NFC')
@@ -143,7 +161,13 @@ export function tagPanel(view, state, refresh) {
     stamp.classList.toggle('conflict', !tag.valid && !drag)
     if (drag) {
       message.classList.remove('bad')
-      message.textContent = 'X ' + mm(x) + ' · Y ' + mm(y)
+      const [mx, my] = view.project([tag.centerX,tag.centerY,0])
+      guides.style.setProperty('--cx', mx + 'px')
+      guides.style.setProperty('--cy', my + 'px')
+      guides.classList.toggle('xLocked', x === tag.centerX)
+      guides.classList.toggle('yLocked', y === tag.centerY)
+      message.textContent = x === tag.centerX && y === tag.centerY
+        ? 'Centrado' : 'X ' + offset(x,tag.centerX) + ' · Y ' + offset(y,tag.centerY)
     }
   }
   function cursor(e) {
@@ -154,11 +178,15 @@ export function tagPanel(view, state, refresh) {
     if (!tag || Math.min(Math.abs(u - a), Math.abs(v - c)) < 0.01) return null
     return [(e.clientX - b.left - a) / (u - a), (e.clientY - b.top - c) / (v - c)]
   }
-  function move(x, y) {
+  function move(x, y, snap = false) {
     const [x1, x2, y1, y2] = tag.limits
     const clamp = (v, low, high) =>
       +Math.max(-160, Math.min(160, Math.max(low - tag.r, Math.min(high + tag.r, v)))).toFixed(2)
-    return { x: clamp(x, x1, x2), y: clamp(y, y1, y2) }
+    const tolerance = snap ? Math.min(1.5, 6 * state().nfcDiametro / Math.max(stamp.offsetWidth, 1)) : 0
+    return {
+      x: Math.abs(x - tag.centerX) <= tolerance ? tag.centerX : clamp(x, x1, x2),
+      y: Math.abs(y - tag.centerY) <= tolerance ? tag.centerY : clamp(y, y1, y2),
+    }
   }
   function place({ x, y }) {
     const p = state()
@@ -169,41 +197,56 @@ export function tagPanel(view, state, refresh) {
     sync()
     refresh(0)
   }
-  stamp.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0) return
+  // A drag keeps the initial grab point under the finger. A tap on the
+  // canvas places the centre directly. Both use the locked rear-view plane.
+  function start(e) {
+    if (!editing || !tag) return
+    if (!e.isPrimary) return cancelDrag()
+    if (e.button !== 0 || e.ctrlKey || e.shiftKey) return
     const at = cursor(e)
     if (!at) return
+    const grab = e.currentTarget === stamp
+    const [left, right, top, bottom] = tag.limits
+    if (!grab && (at[0] < left - tag.r || at[0] > right + tag.r ||
+        at[1] < top - tag.r || at[1] > bottom + tag.r)) return
     e.preventDefault()
-    drag = { id: e.pointerId, anchor: at, startX: tag.x, startY: tag.y, x: tag.x, y: tag.y }
-    stamp.focus({ preventScroll: true })
-    stamp.setPointerCapture(e.pointerId)
+    drag = { id: e.pointerId, anchor: at, grab, startX: tag.x, startY: tag.y, x: tag.x, y: tag.y }
+    if (grab) stamp.focus({ preventScroll: true })
+    e.currentTarget.setPointerCapture(e.pointerId)
+    if (!grab) preview(e)
+    else redraw()
   }
-  stamp.onpointermove = (e) => {
+  function preview(e) {
     if (!drag || drag.id !== e.pointerId) return
     const pos = cursor(e)
     if (!pos) return
-    Object.assign(drag, move(drag.startX + pos[0] - drag.anchor[0], drag.startY + pos[1] - drag.anchor[1]))
-    byKey('nfcX').value = drag.x
-    byKey('nfcY').value = drag.y
+    const [x,y] = drag.grab
+      ? [drag.startX + pos[0] - drag.anchor[0], drag.startY + pos[1] - drag.anchor[1]]
+      : pos
+    Object.assign(drag, move(x, y, !e.altKey))
+    byKey('nfcX').value = offset(drag.x, tag.centerX)
+    byKey('nfcY').value = offset(drag.y, tag.centerY)
     redraw()
   }
-  stamp.onpointerup = (e) => {
-    if (!drag || e.pointerId !== drag.id) return
-    const point = drag
-    drag = null
-    const end = cursor(e)
-    if (!end) return sync()
-    const dx = end[0] - point.anchor[0], dy = end[1] - point.anchor[1]
-    // Tap inside the old disc to relocate its center, even when it covers most of the part.
-    if (Math.hypot(dx, dy) < 0.15) place(move(...end))
-    else place(move(point.startX + dx, point.startY + dy))
-  }
-  stamp.onpointercancel = () => {
+  function cancelDrag() {
+    if (!drag) return
     drag = null
     sync()
   }
-  stamp.onlostpointercapture = () => {
-    if (drag) { drag = null; sync() }
+  function finish(e) {
+    if (!drag || e.pointerId !== drag.id) return
+    preview(e)
+    const point = drag
+    drag = null
+    if (point.grab && point.x === point.startX && point.y === point.startY) return sync()
+    place(point)
+  }
+  for (const surface of [stamp, canvas]) {
+    surface.addEventListener('pointerdown',start)
+    surface.addEventListener('pointermove',preview)
+    surface.addEventListener('pointerup',finish)
+    surface.addEventListener('pointercancel',cancelDrag)
+    surface.addEventListener('lostpointercapture',cancelDrag)
   }
   const directions = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }
   function nudge(direction, by) {
@@ -219,20 +262,6 @@ export function tagPanel(view, state, refresh) {
     e.preventDefault()
     nudge(e.key.slice(5).toLowerCase(), e.shiftKey ? 1 : 0.1)
   }
-  canvas.addEventListener('pointerdown', (e) => {
-    touch = editing && tag && e.isPrimary && e.button === 0 && !e.ctrlKey && !e.shiftKey ? e.pointerId : null
-  })
-  canvas.addEventListener('pointercancel', () => (touch = null))
-  canvas.addEventListener('pointerup', (e) => {
-    if (!editing || !tag || touch !== e.pointerId) return
-    touch = null
-    const xy = cursor(e)
-    if (xy) {
-      const [left, right, top, bottom] = tag.limits
-      if (xy[0] < left - tag.r || xy[0] > right + tag.r || xy[1] < top - tag.r || xy[1] > bottom + tag.r) return
-      place(move(...xy))
-    }
-  })
   toggle.onchange = () => activate(toggle.checked)
   function switchFace() {
     ghost = true
@@ -247,6 +276,28 @@ export function tagPanel(view, state, refresh) {
     refresh(0)
   }
   $('#moveTag').onclick = switchFace
+  $('#exitPocket').onclick = switchFace
+  const center = $('#centerOnModel')
+  // Mobile browsers sometimes swallow the first click after a long drag.
+  // Commit a short touch on release, retaining native click for keyboard/mouse.
+  let touch, lastTouch = -Infinity
+  center.onpointerdown = (e) => {
+    touch = e.isPrimary && e.pointerType === 'touch' ? e : null
+  }
+  center.onpointercancel = () => { touch = null }
+  center.onpointerup = (e) => {
+    const down = touch
+    touch = null
+    if (down?.pointerId !== e.pointerId ||
+        Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 10) return
+    lastTouch = e.timeStamp
+    $('#tagCenter').click()
+  }
+  center.onclick = (e) => {
+    if (e.detail && e.timeStamp - lastTouch < 500) return
+    $('#tagCenter').click()
+  }
+  $('#inspectPocket').onclick = () => $('#showTag').click()
   $('#showTag').onclick = () => {
     ghost = !ghost
     sync()
@@ -285,10 +336,10 @@ export function tagPanel(view, state, refresh) {
       const k = input.dataset.nfc
       if (tag && (k === 'nfcX' || k === 'nfcY')) {
         if (!editing) aim('back')
-        const x = k === 'nfcX' ? input.valueAsNumber : tag.x
-        const y = k === 'nfcY' ? input.valueAsNumber : tag.y
+        const x = k === 'nfcX' ? input.valueAsNumber + tag.centerX : tag.x
+        const y = k === 'nfcY' ? input.valueAsNumber + tag.centerY : tag.y
         const point = move(x, y)
-        input.value = k === 'nfcX' ? point.x : point.y
+        input.value = k === 'nfcX' ? offset(point.x,tag.centerX) : offset(point.y,tag.centerY)
         place(point)
         return
       }
@@ -309,7 +360,10 @@ export function tagPanel(view, state, refresh) {
     },
     fit: () => aim(editing ? 'back' : 'iso'),
     update(model) {
-      if (!tag && editing) view.reset('back')
+      if (editing && !tag) {
+        view.setPlan(true, true)
+        view.reset('back')
+      }
       tag = model.userData.nfc || null
       if (!tag && editing) return aim('iso')
       sync()

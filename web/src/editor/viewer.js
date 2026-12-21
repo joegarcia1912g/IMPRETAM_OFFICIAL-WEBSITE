@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import {releaseModel as dispose} from '../engines/studio.js'
 export {dispose}
 // Lightweight CPU fallback for browsers without WebGL2.
-function fallback(canvas) {
+export function fallback(canvas) {
   const ctx = canvas.getContext('2d')
   let w, h, img, depth
   const mat = new T.Matrix4(),
@@ -124,15 +124,22 @@ export function viewer(holder, id) {
   orbit.minZoom = 0.3
   orbit.maxZoom = 8
   orbit.zoomSpeed = 0.7
-  scene.add(new T.HemisphereLight(0xfffdff, 0xe3e0ff, 1.32))
+  const ceramic = id === 'anfora' || id === 'florero'
+  scene.add(new T.HemisphereLight(0xfffdff, 0xe3e0ff, ceramic ? 0.76 : 1.32))
   const light = (x, y, z, intensity, color) => {
     let dir = new T.DirectionalLight(color, intensity)
     dir.position.set(x, y, z)
     scene.add(dir)
   }
-  light(-4, -3, 7, 2.03, 0xfff9f5)
-  light(4, 2, 3, 0.85, 0xe9ebff)
-  light(1, 0, -4, 0.73, 0xfffaff)
+  if (ceramic) {
+    light(-3, -5, 4, 3.6, 0xfff4e8)
+    light(4, 3, 3, 3.3, 0xcadfff)
+    light(1, -3, -2, 0.42, 0xfff0de)
+  } else {
+    light(-4, -3, 7, 2.03, 0xfff9f5)
+    light(4, 2, 3, 0.85, 0xe9ebff)
+    light(1, 0, -4, 0.73, 0xfffaff)
+  }
   let current,
     frame,
     done = false,
@@ -150,6 +157,8 @@ export function viewer(holder, id) {
   }
   function reset(mode) {
     const flat = [
+      'imagen',
+      'vector',
       'nombre',
       'placa',
       'mascota',
@@ -185,7 +194,7 @@ export function viewer(holder, id) {
                     ? (bed ? [-0.27,-0.62,0.84] : [0, -0.32, 1])
                     : ['organizador', 'cortador', 'clicker', 'teclado', 'cables', 'brocas', 'joyero'].includes(id)
                       ? [0.65, -1, 0.93]
-                      : [0.46, -1, 0.42]),
+                      : id === 'infinito' ? [0.12, -0.59, 1] : [0.46, -1, 0.42]),
       )
       .normalize()
       .multiplyScalar(Math.max(200, size.length() * 2))
@@ -198,7 +207,16 @@ export function viewer(holder, id) {
   let fixedPlan = false, anchor = null, center = new T.Vector3()
   function alignModel() {
     if (!current) return
-    if (fixedPlan && !anchor) anchor = { center: center.clone(), size: size.clone() }
+    if (fixedPlan && !anchor) {
+      const tag = current.children[0]?.userData.nfc
+      if (tag) {
+        const [left, right, top, bottom] = tag.limits
+        anchor = {
+          center: new T.Vector3(tag.centerX, tag.centerY, center.z),
+          size: new T.Vector3(right - left, Math.max(bottom - top, 2 * tag.r + 4), size.z),
+        }
+      } else anchor = { center: center.clone(), size: size.clone() }
+    }
     current.position.copy(anchor?.center ?? center).negate()
   }
   function resize() {
@@ -206,6 +224,12 @@ export function viewer(holder, id) {
       h = holder.clientHeight
     if (!w || !h) return
     const aspect = w / h
+    // Project the bounding box for the three different clicker arrangements.
+    // In the assembled view, the key can otherwise push the base out of frame.
+    const clicker = id === 'clicker' || id === 'teclado'
+    if (clicker) camera.updateMatrixWorld()
+    const e = camera.matrixWorldInverse.elements
+    const extent = (i) => Math.abs(e[i])*size.x + Math.abs(e[i+4])*size.y + Math.abs(e[i+8])*size.z
     // Leave space for the orbit controls even when a long name is rotated.
     const half =
       id === 'flexi'
@@ -217,6 +241,8 @@ export function viewer(holder, id) {
             size.x * 0.53,
             (size.z * 0.86) / aspect,
           ) * 0.77
+        : clicker
+          ? Math.max(extent(0) / aspect, extent(1), size.length() * 0.66) * (w < 490 ? 0.76 : 0.66)
         : anchor
           ? Math.max(anchor.size.x / aspect, anchor.size.y, anchor.size.x * 0.55, 25) * 0.78
           : Math.max(size.x / aspect, size.y / Math.min(1, aspect), size.z, size.x * 0.6) * 0.73
@@ -261,12 +287,13 @@ export function viewer(holder, id) {
     },
     project(pt) {
       if (!current) return [0, 0]
+      camera.updateMatrixWorld()
       const v = current.localToWorld(new T.Vector3(...pt)).project(camera)
       return [((1 + v.x) * holder.clientWidth) / 2, ((1 - v.y) * holder.clientHeight) / 2]
     },
     setPlan(active, lockFrame = false) {
       orbit.enableRotate = !active
-      orbit.enablePan = active
+      orbit.enablePan = active && !lockFrame
       if (fixedPlan || lockFrame) {
         fixedPlan = active && lockFrame
         anchor = null

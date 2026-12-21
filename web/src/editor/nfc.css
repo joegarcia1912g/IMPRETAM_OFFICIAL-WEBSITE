@@ -419,3 +419,32 @@
 .tagStamp svg {pointer-events:none}
 .tagStamp:active .nfcDisc {fill-opacity:.55}
 .tagStamp:active::after {content:"";position:absolute;width:8px;height:8px;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);border:2px solid currentColor;border-radius:50%}
+
+/* Keep the tag's centre on the pointer, even while the global button press effect runs. */
+.stage .tagStamp:active:not(:disabled) { transform: translate(-50%, -50%) }
+.nfcGuides {position:absolute;inset:0;pointer-events:none}
+.nfcGuides::before, .nfcGuides::after {content:"";position:absolute;opacity:.7}
+.nfcGuides::before {left:var(--cx);top:0;height:100%;border-left:1px dashed #50749a}
+.nfcGuides::after {top:var(--cy);left:0;width:100%;border-top:1px dashed #50749a}
+.nfcGuides.xLocked::before {border-left:2px solid #16897c}
+.nfcGuides.yLocked::after {border-top:2px solid #16897c}
+.tagging .angles {display:none}
+.nfcPlanActions:not([hidden]) {
+  position:absolute;right:16px;bottom:14px;display:flex;gap:3px;align-items:center;
+  background:var(--paper);box-shadow:var(--shade);border-radius:13px;border:1px solid var(--line);padding:3px
+}
+.nfcPlanActions button:not([hidden]) {
+  display:inline-flex;gap:5px;align-items:center;justify-content:center;min-height:38px;
+  border-radius:9px;font-size:13px;font-weight:650;padding:0 12px;touch-action:manipulation
+}
+.nfcPlanActions button:disabled {opacity:.5;cursor:default}
+.nfcPlanActions button:enabled:is(:hover,:focus-visible),#centerOnModel {background:var(--soft);color:var(--accent)}
+.stage .tagStamp.recess {border:2px dashed #775012;box-shadow:inset 0 0 0 2px #fff9}
+.tagging .canvas canvas {cursor:crosshair}
+@media(max-width:820px) {
+  .tagging .vbottom .measure {display:none}
+  .nfcPlanActions:not([hidden]) {right:50%;transform:translateX(50%);white-space:nowrap;bottom:7px;gap:0}
+  .nfcPlanActions button:not([hidden]) {font-size:12px;padding:0 10px;min-height:40px}
+  .tagging .nfcStatus:not(.bad):not(:empty){white-space:nowrap;max-width:none;font-size:11px;padding-inline:7px}
+  .tagging .nfcStatus.bad:not(:empty) {bottom:56px}
+}

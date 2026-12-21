@@ -70,7 +70,7 @@ body:has(.keyStudio) .brand {font-size:23px}
 .keyStudio .tagActions button{min-height:40px}
 .keyStudio .tagFields label{font-size:12px}
 @media(min-width:791px){
- .keyStudio .settings,.keyStudio .stage:not(.big){height:max(460px,calc(100dvh - 113px))}
+ .keyStudio .settings,.keyStudio .stage:not(.big){height:max(460px,calc(100dvh - 132px))}
  .keyStudio .settings{display:flex;flex-direction:column}
  .keyStudio #fields{flex:1;overflow-y:auto;scroll-padding-bottom:70px;overscroll-behavior:contain;display:flex;flex-direction:column}
  .keyStudio #fields>*{flex-shrink:0}

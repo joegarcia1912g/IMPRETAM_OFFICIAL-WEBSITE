@@ -38,28 +38,44 @@ export function pocket(paths, params, merge, circle) {
     to = +(from + p.nfcFondo).toFixed(3)
   const r = +(p.nfcDiametro * 0.5 + p.nfcHolgura).toFixed(3)
   const wall = 1.35
-  let x = p.nfcX ?? 0,
-    y = p.nfcY ?? 0
+  // Use the original outline, including the eyelet. A new circular pad must
+  // never redefine the origin when the user drags it to an edge.
+  const centerX = +((limits[0] + limits[1]) / 2).toFixed(3)
+  const centerY = +((limits[2] + limits[3]) / 2).toFixed(3)
+  let x = p.nfcX ?? centerX,
+    y = p.nfcY ?? centerY
   const onBody = (a, b) => external.some((q) => inside(q, a, b))
   const clears = (a, b) => holes.every((h) => !inside(h, a, b) && distance(h, a, b) > r + wall)
   const fits = (a, b) => onBody(a, b) && external.every((h) => distance(h, a, b) > r + wall)
-  // Find a starting point that clears the eyelet. Manual moves are always literal.
-  if (p.nfcX == null && p.nfcY == null) {
-    let score = Infinity
-    for (let a = -16; a <= 16; a++)
-      for (let b = -24; b <= 24; b++) {
-        const cost = (a * a + b * b) * 0.25
-        if (cost >= score) continue
-        const cx = a * 0.5,
-          cy = b * 0.5
-        if (!clears(cx, cy) || !onBody(cx, cy)) continue
-        const total = cost + (fits(cx, cy) ? 0 : p.nfcBase ? 10 : 1e5)
-        if (total < score) {
-          score = total
+  const connected = (a, b) =>
+    onBody(a, b) || (p.nfcBase && external.some((path) => distance(path, a, b) <= r * 0.6))
+  const usable = (a, b) => clears(a, b) && (p.nfcBase ? connected(a, b) : fits(a, b))
+  let adjusted = false
+  // An automatic centre can coincide with a hole, notably on pet tags.
+  // Search outwards only in that case. Never alter a manual coordinate.
+  if (p.nfcX == null && p.nfcY == null && r > 0 && r <= 25 && !usable(x, y)) {
+    const inset = p.nfcBase ? -r * 0.6 : r + wall
+    const spanX = (limits[1] - limits[0]) / 2 - inset
+    const spanY = (limits[3] - limits[2]) / 2 - inset
+    if (spanX > 0 && spanY > 0) {
+      const max = Math.min(40, Math.hypot(spanX, spanY))
+      search: for (let d = 0.5; d <= max; d += 0.5) {
+        const count = 4 * Math.ceil(Math.PI * d)
+        for (let i = 0; i < count; i++) {
+          const angle = (i * Math.PI * 2) / count
+          const dx = d * Math.sin(angle),
+            dy = -d * Math.cos(angle)
+          if (Math.abs(dx) > spanX || Math.abs(dy) > spanY) continue
+          const cx = +(centerX + dx).toFixed(3),
+            cy = +(centerY + dy).toFixed(3)
+          if (!usable(cx, cy)) continue
           x = cx
           y = cy
+          adjusted = true
+          break search
         }
       }
+    }
   }
   let reason = '',
     expanded = false,
@@ -72,12 +88,14 @@ export function pocket(paths, params, merge, circle) {
     reason = 'El tag invade el espacio de la argolla. Aléjalo o aumenta el tamaño del llavero.'
   // A manual offset may extend beyond the silhouette if the enlarged pad
   // still overlaps it substantially. Never bridge a gap or close an eyelet.
-  else if (!onBody(x, y) && !(p.nfcBase && external.some(path => distance(path, x, y) <= r * 0.6)))
+  else if (!connected(x, y))
     reason = 'Acerca el centro del NFC a la pieza para que el soporte quede unido.'
   else if (!fits(x, y)) {
     if (!p.nfcBase) reason = 'Falta borde alrededor del tag. Muévelo o activa «Ampliar la base».'
     else {
-      const extended = merge([...external, circle(x, y, r + wall + 0.15)]).filter((h) => area(h) > 0)
+      const extended = merge([...external, circle(x, y, r + wall + 0.15)]).filter(
+        (h) => area(h) > 0,
+      )
       if (extended.length !== 1) reason = 'La base quedaría separada. Acerca el tag al centro.'
       else {
         base = extended.concat(holes)
@@ -85,7 +103,21 @@ export function pocket(paths, params, merge, circle) {
       }
     }
   }
-  const meta = { x, y, r, from, to, limits, expanded, internal, valid: !reason, reason }
+  const meta = {
+    x,
+    y,
+    centerX,
+    centerY,
+    adjusted,
+    r,
+    from,
+    to,
+    limits,
+    expanded,
+    internal,
+    valid: !reason,
+    reason,
+  }
   // Circumscribe a regular polygon, keeping at least the requested opening.
   const ring = Array.from({ length: 96 }, (_, k) => {
     const t = (k * Math.PI) / 48,
