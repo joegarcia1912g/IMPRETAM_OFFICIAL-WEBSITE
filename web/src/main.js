@@ -105,7 +105,7 @@ function catalog(cat, q) {
       <a class="reviewShortcut" href="#revisar-stl">
         <div><strong>¿Ya tienes un STL?</strong><p>Comprueba la malla y el tamaño antes de imprimir.</p>
         <span>Revisar STL ${i('ArrowRight',16)}</span></div>
-        <img src="${reviewImage}" alt="" width="540" height="360">
+        <img src="${reviewImage}" alt="" width="450" height="300">
       </a>
     </div>
     <div class="chips" role="group" aria-label="Categorías de herramientas">${chips(category)}</div>

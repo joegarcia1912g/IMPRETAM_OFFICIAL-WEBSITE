@@ -150,8 +150,8 @@ export function letteringTools({
     ),
     hotel: tool(
       [
-        input('hotel', 'Nombre del lugar', 'TULUM', 12),
-        input('texto', 'Habitación', '207', 5),
+        input('hotel', 'Nombre del hotel o alojamiento', 'TULUM', 12),
+        input('texto', 'Número de habitación', '207', 5),
         style('righteous'),
         measure('alto', 'Altura total', 78, 60, 100),
         hole,

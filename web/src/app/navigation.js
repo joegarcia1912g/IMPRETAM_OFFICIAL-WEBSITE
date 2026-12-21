@@ -28,7 +28,7 @@ function nav() {
   $('#notices').onclick = () => {
     const dialog = modal(
       'Acerca de IMPRETAM',
-      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>Las imágenes de las herramientas ilustran las posibilidades de diseño. Consulta el modelo interactivo para ver la pieza que exportarás.</p><details><summary>Licencias de código y tipografías</summary><div class="credits" aria-busy="true">Cargando créditos…</div></details>`,
+      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>Las imágenes de las herramientas son ejemplos generados con IA. El visor muestra el modelo que vas a descargar. Las llaves, argollas, interruptores y otros accesorios se consiguen por separado.</p><details><summary>Licencias de código y tipografías</summary><div class="credits" aria-busy="true">Cargando créditos…</div></details>`,
     )
     const details = $('details', dialog)
     const credits = $('.credits', details)

@@ -4,7 +4,7 @@ Mediciones locales del 21 de diciembre de 2026. Entorno Windows x64, Node.js 24.
 
 ## Carga de la página
 
-Se sirvió el paquete de Pages por HTTP local con caché de archivos estáticos y se registraron las peticiones con Playwright. La portada mostró 40 herramientas. No solicitó el editor, Three.js, fuentes 3D, motor WASM, workers ni las licencias diferidas. Las cuatro imágenes nuevas suman 39 214 bytes y usan carga diferida.
+Se sirvió el paquete de Pages por HTTP local con caché de archivos estáticos y se registraron las peticiones con Playwright. La portada mostró 40 herramientas. No solicitó el editor, Three.js, fuentes 3D, motor WASM, workers ni las licencias diferidas. La actualización visual posterior usa 40 [imágenes WebP](catalog-images.md) con carga diferida. En conjunto ocupan 777 816 bytes. Los recursos gráficos anteriores de la portada de herramientas ocupaban 841 708 bytes.
 
 | Archivo en la salida de Pages | Bytes sin comprimir | Cuándo se usa |
 | --- | ---: | --- |

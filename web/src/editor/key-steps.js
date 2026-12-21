@@ -3,12 +3,12 @@ import './keySteps.css'
 
 const sections = {
   casita: [
-    ['Casa', 'texto fuente'],
+    ['Llaves de casa', 'texto fuente'],
     ['Argolla', 'orificio'],
     ['Medidas', 'ancho espesor relieve'],
   ],
   hotel: [
-    ['Lugar', 'hotel'],
+    ['Alojamiento', 'hotel'],
     ['Habitación', 'texto fuente'],
     ['Medidas', 'alto espesor relieve orificio'],
   ],

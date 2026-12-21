@@ -710,30 +710,6 @@ main {
 .showcase-art:hover .pic {
   transform: scale(1.04);
 }
-.pic.sofia {
-  background: url('../assets/hero.webp') center/100% 100% no-repeat;
-}
-.pic.sprite {
-  background-size: 300% 300%;
-  background-position: var(--x) var(--y);
-  scale: 1.012;
-}
-.pic.one {
-  background-image: url('../assets/popular.webp');
-}
-.pic.two {
-  background-image: url('../assets/second.webp');
-}
-.pic.pixel {
-  background: linear-gradient(#9cd7fe, #e2f3ff);
-  display: grid;
-  place-items: center;
-}
-.pixel svg {
-  height: 88%;
-  width: 85%;
-  filter: drop-shadow(0 6px 0 #b40a62) drop-shadow(0 8px 8px #5e277343);
-}
 .tool .icon {
   position: absolute;
   right: 10px;

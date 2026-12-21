@@ -13,7 +13,7 @@ Revisión del 21 de diciembre de 2026. El alcance de esta integración es el edi
 
 Los [avisos](../../THIRD_PARTY_NOTICES.txt) identifican las revisiones completas, titulares, licencias, recursos y asuntos pendientes. El [inventario npm](../../third-party/npm.tsv) cubre ambos archivos de bloqueo. Se puede regenerar con `node third-party/inventory.mjs` y comparar con `node third-party/inventory.mjs --check`. Hay 213 entradas. Las 77 opcionales ausentes se revisaron según su declaración en el archivo de bloqueo. Las variantes LGPL de sharp/libvips se evalúan por separado. No se agregó software GPL o AGPL.
 
-La autorización de las fotografías de México Makers y la procedencia de otros gráficos existentes siguen pendientes de acreditar antes de su explotación comercial. Las cuatro vistas previas nuevas se renderizaron a partir de geometría local. Las condiciones aplicables a un archivo subido por el cliente dependen de su procedencia. Véase la [separación de derechos de las muestras](../../examples/studio/README.md).
+La autorización de las fotografías de México Makers y la procedencia de otros gráficos existentes siguen pendientes de acreditar antes de su explotación comercial. Las [imágenes de las herramientas](catalog-images.md) ilustran los diseños mediante ejemplos generados con IA. Las condiciones aplicables a un archivo subido por el cliente dependen de su procedencia. Véase la [separación de derechos de las muestras](../../examples/studio/README.md).
 
 ## Arquitectura implementada
 

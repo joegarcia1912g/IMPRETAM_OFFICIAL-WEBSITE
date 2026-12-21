@@ -70,11 +70,11 @@ const scaleModel = {
   },
 }
 registerEditors({ ...models, stl: scaleModel })
-const switchTip = 'Imprime en la orientación de la vista y da la vuelta a las piezas. Coloca un interruptor mecánico MX de placa por hueco y alinea la cruz de cada tecla. Prueba el ajuste sin forzar. Interruptores no incluidos.'
+const switchTip = 'Cada tecla necesita un interruptor mecánico tipo MX de montaje en placa, con vástago en cruz. Se compra por separado. Imprime las piezas como se muestran, voltéalas y encaja el interruptor en la placa. Alinea la tecla con la cruz sin forzarla.'
 const tips = {
   imagen: 'Usa una imagen de colores planos. La transparencia deja ver la base. Para conservar los colores, descarga en 3MF.',
   vector: 'El SVG se convierte en una cuadrícula de hasta 192 px. Convierte el texto en trazos y quita estilos, imágenes y referencias externas.',
-  anfora: 'La pared se mide en sentido radial. Revisa los voladizos del cuello y el fondo antes de laminar.',
+  anfora: 'Este jarrón es decorativo. El grosor que elijas se aplica a la pared y al fondo. Revisa el cuello y la boca en el laminador antes de imprimir.',
   infinito: 'Cubo articulado experimental. Revisa los puentes a 0.2 mm de capa y evita soportes dentro de las bisagras. El movimiento aún requiere una prueba física.',
   clicker: switchTip,
   teclado: switchTip,
@@ -86,9 +86,9 @@ const tips = {
   brocas: 'Mide el vástago y añade holgura al diámetro interior. Los huecos tienen un fondo de 2.4 mm.',
   medalla: 'Imprime con el texto hacia arriba y pasa una cinta por la ranura. La cinta se añade después.',
   horario: 'Usa un color que contraste con la base. Puedes cambiar de filamento cuando comience el relieve.',
-  hotel: 'Prueba el largo del nombre y el número. Cambia de color en la primera capa del relieve.',
+  hotel: 'Identifica las llaves de una habitación de hotel o de una propiedad en renta. Escribe el nombre del alojamiento y el número de habitación. Puedes cambiar de color al comenzar el relieve.',
   estrella: 'Imprime con el nombre hacia arriba y añade un cordón al ojal.',
-  casita: 'Cambia de filamento al comenzar el texto y coloca la argolla al terminar.',
+  casita: 'Distingue las llaves de tu casa con un nombre o número. Puedes cambiar de filamento al comenzar el texto. Coloca la argolla después de imprimir.',
   flecha: 'Elige el sentido de la flecha antes de descargarla. El texto queda en relieve.',
 
   qr: 'Usa dos colores de alto contraste. Comprueba la lectura con tu celular antes de hacer un lote.',

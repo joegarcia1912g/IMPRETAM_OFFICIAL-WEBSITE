@@ -122,8 +122,12 @@ La atribución y la evidencia de permiso se distinguen en cada grupo.
 • creations/ contiene Luma.webp, Nave.webp y Pixel.webp. El catálogo las
   presenta como creaciones de IMPRETAM. Conservar la evidencia independiente
   de autoría o autorización tanto de las vistas como de los diseños.
-• flex/ contiene 16 vistas de ejemplo. tools/ contiene 15 miniaturas de
-  herramientas. No se identificó una licencia individual adjunta a ellas.
+• flex/ contiene 16 vistas de ejemplo. La revisión inicial de tools/ contenía
+  15 miniaturas. No se identificó una licencia individual adjunta a ellas.
+• El catálogo actualizado usa 40 imágenes WebP ilustrativas generadas con
+  ImageGen. Las referencias incluyen gráficos locales de la revisión e88bee9.
+  Véase docs/engines/catalog-images.md para su origen y selección. La generación
+  de una variante no verifica la titularidad de la referencia original.
 • impretam.png es la marca mostrada en la cabecera. hero.webp, popular.webp,
   second.webp y taller.webp son gráficos de la interfaz. No se localizaron
   documentos de titularidad asociados en este alcance.

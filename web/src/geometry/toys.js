@@ -144,7 +144,7 @@ function plate(p, centers, keyring, y) {
   }
   g.cap(bottom, baseHoles, true)
   g.cap(top, rimHoles)
-  return g.finish('Placa MX', p.base)
+  return g.finish('Placa para interruptores', p.base)
 }
 
 function keycap(p, x, y, index) {
@@ -194,11 +194,11 @@ function clicker(keyring) {
   return model(
     [
       keyring
-        ? range('orificio', 'Diámetro del aro', 5, 4, 8)
+        ? range('orificio', 'Orificio para la argolla', 5, 4, 8)
         : range('teclas', 'Número de teclas', 3, 2, 5, 1, ''),
       choice(
         'forma',
-        'Forma de tecla',
+        'Forma de la tecla',
         keyring
           ? { redonda: 'Redonda', cuadrada: 'Cuadrada' }
           : { cuadrada: 'Cuadrada', redonda: 'Redonda' },
@@ -206,8 +206,8 @@ function clicker(keyring) {
       range('alto', 'Altura de la base', 11, 10, 16),
       range('esquina', 'Radio de esquina', 5, 2, 6),
       range('grosor', 'Grosor de la tecla', 3, 2, 5, 0.2),
-      range('ajuste', 'Holgura del hueco MX', 0.1, 0, 0.4, 0.05),
-      range('cruz', 'Holgura de la cruz', 0.1, 0, 0.3, 0.05),
+      range('ajuste', 'Holgura del interruptor', 0.1, 0, 0.4, 0.05),
+      range('cruz', 'Holgura del vástago en cruz', 0.1, 0, 0.3, 0.05),
       color(keyring ? '#5724bd' : '#192d52', 'base', 'Base'),
       color(keyring ? '#ffb523' : '#3ed4c1', 'tecla', 'Tecla'),
       ...(keyring ? [] : [color('#a79cf9', 'alterna', 'Teclas alternas')]),
