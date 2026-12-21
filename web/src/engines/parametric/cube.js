@@ -1,8 +1,11 @@
+import { markBlocks } from './cube-marks.js'
+
 // Adapted from Jan Pieper's Sturdy Infinity Cube, MIT, 2020 and 2021.
 // See third-party/licenses/sturdy-infinity-cube.txt and docs/engines/audit-scad.md.
 // Positions and twin cone pivots follow the SCAD design. Here the exposed
 // supports are split at the block seam and stop one 0.2 mm layer below each link.
-export function buildCube(M, { lado: side, separacion: space, holgura: gap }) {
+export function buildCube(M, params) {
+  const { lado: side, separacion: space, holgura: gap } = params
   const S = M.Manifold
   const owned = []
   const keep = (shape) => {
@@ -100,6 +103,7 @@ export function buildCube(M, { lado: side, separacion: space, holgura: gap }) {
           extras.push(place(box([x, y, 3.8], [7.5, gap + 0.05, 0.4])))
       }
     }
+    cuts.push(...markBlocks(params, box))
     const carved = keep(S.difference([keep(S.compose(grid)), ...cuts]))
     const blocks = keep(combine([carved, ...extras]).simplify(0.001))
     const connectors = keep(S.compose(links))

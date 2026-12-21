@@ -1,4 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
+import { normalizeName } from './cube-marks.js'
+import { surfaceDepth, surfaceField } from '../../geometry/ceramic-surface.js'
 
 const range = (key, label, value, min, max, step = 1) => ({
   key,
@@ -22,6 +24,11 @@ function tool(fields, render) {
         if (f.type === 'range') {
           if (!Number.isFinite(value) || value < f.min || value > f.max)
             throw Error('Revisa la medida de ' + f.label.toLowerCase() + '.')
+        } else if (f.type === 'text') {
+          normalizeName(value)
+        } else if (f.type === 'select') {
+          if (!f.options.some((option) => option.value === value))
+            throw Error('Elige un patrón válido.')
         } else if (!/^#[a-f0-9]{6}$/i.test(value)) throw Error('Elige un color válido.')
         params[f.key] = value
       }
@@ -49,9 +56,11 @@ function catmull(a, b, c, d, t) {
   return b + (t * (c - a + t * (v + t * u))) / 2
 }
 
-function vase({ alto, diametro, boca, cuello, pared, color }) {
-  const segments = 96
-  const samples = 12
+function vase({ alto, diametro, boca, cuello, pared, color, acabado, canales, giro, relieve }) {
+  const textured = acabado !== 'liso'
+  if (!Number.isInteger(canales)) throw Error('Elige un número entero de repeticiones.')
+  const segments = textured ? Math.max(96, canales * 12) : 96
+  const samples = textured ? 16 : 12
   const radial = [
     diametro * 0.36,
     diametro * 0.48,
@@ -74,11 +83,18 @@ function vase({ alto, diametro, boca, cuello, pared, color }) {
   const pos = [],
     ix = []
   let previous
-  function ring(r, z) {
+  function ring(r, z, inset = 0) {
     const start = pos.length / 3
+    const level = z / alto
+    // Rotate whole sections so narrow ribs never jump between adjacent columns.
+    // At the widest band the twist is zero. Leave the lip and foot circular.
+    const turn = textured ? ((level - 1 / 3) * giro * Math.PI) / 180 : 0
+    const fade = Math.min(1, level * 14, (1 - level) * 14)
+    const depth = textured ? Math.min(relieve, (2 * r) / canales, (r - pared) * 0.32) * fade : 0
     for (let i = 0; i < segments; i++) {
       const a = (i * 2 * Math.PI) / segments
-      pos.push(r * Math.cos(a), r * Math.sin(a), z)
+      const radius = r - inset - (depth ? depth * surfaceDepth(acabado, a, level, canales) : 0)
+      pos.push(radius * Math.cos(a + turn), radius * Math.sin(a + turn), z)
       if (previous !== undefined) {
         const j = (i + 1) % segments
         ix.push(previous + i, previous + j, start + i, previous + j, start + j, start + i)
@@ -103,12 +119,12 @@ function vase({ alto, diametro, boca, cuello, pared, color }) {
   for (let i = n; i > 0; i--) {
     const z = (alto * i) / n
     if (z <= pared + 0.001) break
-    ring(radius(z) - pared, z)
+    ring(radius(z), z, pared)
   }
-  ring(radius(pared) - pared, pared)
+  ring(radius(pared), pared, pared)
   floor(pared, false)
   return new Group().add(
-    mesh('Ánfora', color, { pos: Float32Array.from(pos), ix: Uint32Array.from(ix) }),
+    mesh('Jarrón', color, { pos: Float32Array.from(pos), ix: Uint32Array.from(ix) }),
   )
 }
 
@@ -158,15 +174,28 @@ async function infinity({ color, bisagras, ...params }, { cache = {}, signal }) 
   }
   const { blocks, links } = cache.cube.parts
   const copy = ({ pos, ix }) => ({ pos: pos.slice(), ix: ix.slice() })
-  return new Group().add(
-    mesh('Bloques', color, copy(blocks), true),
-    mesh('Bisagras', bisagras, copy(links), true),
-  )
+  const body = mesh('Bloques', color, copy(blocks), true)
+  if (params.texto.trim() || params.patron !== 'liso') {
+    // In a straight top view the recessed floors would otherwise receive the
+    // same light as the top. Shade the preview without adding a third filament.
+    const floor = Math.fround(params.lado - params.profundidad)
+    const shading = new Float32Array(blocks.pos.length).fill(1)
+    for (let i = 0; i < blocks.pos.length; i += 3) {
+      if (blocks.pos[i + 2] === floor) shading.fill(0.18, i, i + 3)
+    }
+    body.geometry.setAttribute('color', new BufferAttribute(shading, 3))
+    body.material.vertexColors = true
+  }
+  return new Group().add(body, mesh('Bisagras', bisagras, copy(links), true))
 }
 
 export const parametric = {
   anfora: tool(
     [
+      surfaceField('liso'),
+      { ...range('giro', 'Giro', 30, -135, 135, 5), unit: '°' },
+      { ...range('canales', 'Repeticiones', 16, 8, 32, 4), unit: '' },
+      range('relieve', 'Relieve máximo', 3, 0.4, 3.6, 0.1),
       range('alto', 'Altura', 145, 90, 215),
       range('diametro', 'Diámetro exterior', 88, 65, 120),
       range('cuello', 'Diámetro de cuello', 34, 24, 50),
@@ -178,6 +207,26 @@ export const parametric = {
   ),
   infinito: tool(
     [
+      {
+        type: 'text',
+        key: 'texto',
+        label: 'Grabado · hasta 8 letras o números',
+        maxLength: 8,
+        value: '',
+      },
+      {
+        type: 'select',
+        key: 'patron',
+        label: 'Bloques sin letra',
+        value: 'liso',
+        options: [
+          { value: 'liso', label: 'Lisos' },
+          { value: 'corazon', label: 'Corazones' },
+          { value: 'estrella', label: 'Estrellas' },
+          { value: 'puntos', label: 'Puntos táctiles' },
+        ],
+      },
+      range('profundidad', 'Profundidad del grabado', 0.6, 0.4, 1.2, 0.2),
       range('lado', 'Lado del bloque', 20, 20, 32, 2),
       range('separacion', 'Separación de bloques', 1, 0.8, 1.6, 0.2),
       range('holgura', 'Holgura de bisagra', 0.4, 0.3, 0.55, 0.05),

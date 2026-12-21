@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import qrcode from 'qrcode-generator'
+import { surfaceDepth, surfaceField } from './ceramic-surface.js'
 
 // All model coordinates are millimetres; the bed lies in XY at z = 0.
 const TAU = Math.PI * 2
@@ -102,9 +103,10 @@ function vessel(p, kind) {
     t = p.pared
   const lamp = kind === 'lampara',
     vase = kind === 'florero'
-  const twist = (p.giro * TAU) / 360
-  const n = p.canales * 12
-  const depth = min(2.7, R * 0.083, (R * 1.24) / p.canales)
+  const smooth = vase && p.acabado === 'liso'
+  const twist = smooth ? 0 : (p.giro * TAU) / 360
+  const n = smooth ? 96 : p.canales * 12
+  const depth = min(2.7, R * 0.083, (R * 1.24) / p.canales) * (vase ? p.relieve / 2.7 : 1)
   const base = lamp ? 0 : Math.max(2, t)
   function profile(x) {
     if (lamp) return 0.69 + 0.31 * Math.sin(Math.PI * (0.23 + 0.77 * x))
@@ -119,12 +121,14 @@ function vessel(p, kind) {
     return list(n, (i) => {
       const angle = (TAU * i) / n,
         a = angle + twist * x
-      const w = 0.5 + 0.5 * cos(angle * p.canales)
-      const r = rr - depth * (lamp ? (1 - w) ** 2 : (1 - w) ** 1.4)
+      const groove = lamp ? (0.5 - 0.5 * cos(angle * p.canales)) ** 2
+        : surfaceDepth(vase ? p.acabado : 'petalos', angle, x, p.canales)
+      const r = rr - depth * groove
       return g.vertex(r * cos(a), r * sin(a), z)
     })
   }
-  const stepCount = Math.ceil(42 + abs(twist) * 16)
+  const detail = vase && ['olas', 'espiga', 'rombos'].includes(p.acabado) ? 108 : 0
+  const stepCount = max(detail, Math.ceil(42 + abs(twist) * 16))
   const zlist = list(
     stepCount + 1,
     (i) => base + (H - base) * (1 - cos((Math.PI * i) / stepCount)) * 0.5,
@@ -500,10 +504,12 @@ async function lithophane(p) {
 export const shapes = {
   florero: model(
     [
+      surfaceField('petalos'),
+      range('giro', 'Giro', 95, -150, 150, 5, '°'),
+      range('canales', 'Repeticiones', 24, 10, 40, 1, ''),
+      range('relieve', 'Relieve máximo', 2.7, 0.4, 2.7, 0.1),
       range('alto', 'Altura', 134, 70, 210),
       range('diametro', 'Diámetro', 86, 50, 140),
-      range('canales', 'Estrías', 24, 10, 40, 1, ''),
-      range('giro', 'Giro', 95, -150, 150, 5, '°'),
       wall(),
       color('#b099ec'),
     ],
