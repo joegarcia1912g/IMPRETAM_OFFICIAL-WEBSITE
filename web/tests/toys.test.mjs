@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { unzipSync } from 'fflate'
 import Module from 'manifold-3d'
+import { clickerPreview } from '../src/editor/clicker-preview.js'
+import { releaseModel } from '../src/engines/studio.js'
 import { toys } from '../src/geometry/toys.js'
 import { analyzeSTL } from '../src/shared/print-rate.js'
 import { loadBodies } from '../src/flex/import-model.js'
@@ -64,6 +66,21 @@ for (const [id, generator] of Object.entries(toys)) {
       Math.abs(measured.volume * 1000 - parts.reduce((sum, s) => sum + s.volume(), 0)) < 0.01,
     )
     checkMotion(id, parts, params)
+    if (id === 'clicker' || id === 'teclado') {
+      const original = await stl(model).arrayBuffer()
+      const count = params.teclas ?? 1
+      for (const mode of ['ready', 'parts', 'print']) {
+        const { display, keys, size } = clickerPreview(model, params, mode)
+        assert.equal(keys.length, mode === 'print' ? 0 : count)
+        assert.equal(display.children.length, 1 + count * (mode === 'print' ? 1 : 2))
+        assert.notEqual(display.children[0].geometry, model.children[0].geometry)
+        assert.deepEqual(size.map(Math.round), measured.size.map(Math.round))
+        if (mode === 'print') assert.deepEqual(await stl(display).arrayBuffer(), original)
+        else keys[0].mesh.position.z -= 2
+        releaseModel(display)
+        assert.deepEqual(await stl(model).arrayBuffer(), original)
+      }
+    }
     if (variant === 'value') {
       const archive = unzipSync(new Uint8Array(await stlZip(model).arrayBuffer()))
       assert.equal(Object.keys(archive).length, parts.length)

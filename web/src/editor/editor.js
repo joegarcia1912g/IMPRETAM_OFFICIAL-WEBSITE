@@ -16,6 +16,9 @@ import { viewer, dispose } from './viewer.js'
 import { exportOptions } from '../export/export-options.js'
 import { appBy, picture } from '../tools/catalog.js'
 import './precision.css'
+import { clickerGuide, artworkGuide, updateArtwork, cubeGuide, updateCube } from './model-guides.js'
+import { mountParameter } from './parameter-control.js'
+import { clayColors, surfacePicker, updateVase } from './vase-controls.js'
 import { designHistory, dimensionsLabel } from './design-history.js'
 import { keySteps } from './key-steps.js'
 import { createEngine } from '../engines/studio.js'
@@ -70,12 +73,12 @@ const scaleModel = {
   },
 }
 registerEditors({ ...models, stl: scaleModel })
-const switchTip = 'Cada tecla necesita un interruptor mecánico tipo MX de montaje en placa, con vástago en cruz. Se compra por separado. Imprime las piezas como se muestran, voltéalas y encaja el interruptor en la placa. Alinea la tecla con la cruz sin forzarla.'
+const switchTip = 'Elige un interruptor de montaje en placa con vástago en cruz. La vista armada simula el mecanismo. La cotización y los archivos incluyen solo las piezas impresas.'
 const tips = {
-  imagen: 'Usa una imagen de colores planos. La transparencia deja ver la base. Para conservar los colores, descarga en 3MF.',
+  imagen: 'Usa un logo de colores planos. Si tiene fondo blanco, prueba «Quitar fondo uniforme». La base se conserva. El 3MF guarda los colores.',
   vector: 'El SVG se convierte en una cuadrícula de hasta 192 px. Convierte el texto en trazos y quita estilos, imágenes y referencias externas.',
-  anfora: 'Este jarrón es decorativo. El grosor que elijas se aplica a la pared y al fondo. Revisa el cuello y la boca en el laminador antes de imprimir.',
-  infinito: 'Cubo articulado experimental. Revisa los puentes a 0.2 mm de capa y evita soportes dentro de las bisagras. El movimiento aún requiere una prueba física.',
+  anfora: 'Prueba «Sorpréndeme» para combinar patrones y colores sin cambiar tus medidas. El relieve se reduce cerca de la boca y del pie. Uso decorativo.',
+  infinito: 'Escribe hasta ocho letras o números. El grabado se lee por filas desde arriba. Revisa las bisagras en el laminador antes de imprimir. Falta comprobar el movimiento en una impresión física.',
   clicker: switchTip,
   teclado: switchTip,
   orbita: 'Imprime los aros juntos, sin soportes. Prueba la holgura con tu impresora antes de hacer un lote.',
@@ -101,7 +104,7 @@ const tips = {
   cortador: 'Prueba la silueta en plastilina o arcilla.',
   vaso: 'El texto queda grabado para que la superficie siga siendo plana.',
 }
-const palette = ['#fffaf5', '#192035', '#ff3182', '#e54a36', '#ffad27', '#04b48f', '#3387ff', '#8964e9']
+const standardPalette = ['#fffaf5', '#192035', '#ff3182', '#e54a36', '#ffad27', '#04b48f', '#3387ff', '#8964e9']
 const states = [
   'AGS|Aguascalientes',
   'BC|Baja California',
@@ -184,12 +187,17 @@ export function edit(root, id, uid, printing = false) {
     m = id === 'stl' ? scaleModel : models[id]
   let row = saved().find((x) => x.uid === uid && x.id === id)
   const defaults = Object.fromEntries(m.fields.map((f) => [f.key, f.value]))
+  const isVase = id === 'anfora' || id === 'florero'
+  const palette = isVase ? clayColors : standardPalette
   const canTag = nfcTools.includes(id)
   if (canTag) Object.assign(defaults, nfcDefaults, { nfcDiametro: 25 })
   if (id === 'placa') Object.assign(defaults, {
     nfcTipo: 'interno', nfcFondo: 0.4, nfcHolgura: 0.3, nfcBase: false,
   })
   const imported = takeProject(id, uid)
+  // Old projects without a surface field were smooth. Only start new ones with relief.
+  if (id === 'anfora' && !row && !imported) defaults.acabado = 'rombos'
+  if (id === 'imagen' && !row && !imported) defaults.contorno = 'suavizar'
   let p = { ...defaults, ...row?.p, ...imported?.p }
   let sourceFile
   function mountProjectOptions() {
@@ -214,7 +222,7 @@ export function edit(root, id, uid, printing = false) {
     showFonts
   root.innerHTML = `<div class="wrap page editor ${canTag ? 'keyStudio' : ''}">
  <div class="trail"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a>${i('ChevronRight', 14)}${printing ? '<a href="#imprime">Imprime tu modelo</a>' : '<a href="#apps">Herramientas</a>'}</div>
- <div class="editorTitle"><h1>${printing ? 'Revisa tu modelo' : a.title}</h1>${printing ? '' : fav(id)}<div class="topbuttons">${id === 'stl' ? '' : `<button class="linebtn" id="save">${i('Save', 17)} Guardar</button>`}<button class="linebtn" id="export">${i('Download', 17)} Descargar gratis</button><button class="btn" id="buyModel" disabled>${i('Printer', 17)} ${printing ? 'Cotizar impresión' : 'Imprimir'}</button></div></div>
+ <div class="editorTitle"><h1>${printing ? 'Revisa tu modelo' : a.title}</h1>${printing ? '' : fav(id)}<div class="topbuttons">${id === 'stl' ? '' : `<button class="linebtn" id="save">${i('Save', 17)} Guardar</button>`}<button class="linebtn" id="export">${i('Download', 17)} Exportar</button><button class="btn" id="buyModel" disabled>${i('Printer', 17)} ${printing ? 'Cotizar impresión' : 'Cotizar'}</button></div></div>
  <div class="workbench">
  <div class="settings"><div class="settingsHead"><h2>${i('SlidersHorizontal', 18)} Personalizar</h2><button id="reset" class="textbutton">${i('RotateCcw', 15)} Restablecer</button></div>${canTag ? '<div id="tagPanel"></div>' : ''}<div id="studioSettings"></div><div id="fields"></div></div>
  <section class="visual"><div class="stage">
@@ -271,11 +279,21 @@ export function edit(root, id, uid, printing = false) {
   const edits = designHistory()
   const undo = $('#undoDesign'), redo = $('#redoDesign'), units = $('#units')
   let inches = read('previewUnit', 'mm') === 'in'
-  let dimensions
+  let dimensions, layoutSize, layoutMode
+  const isClicker = id === 'clicker' || id === 'teclado'
+  const assembly = isClicker ? clickerGuide(view, (size, layout, mode) => {
+    dimensions = size
+    layoutSize = layout
+    layoutMode = mode
+    showUnits()
+  }) : null
   function showUnits() {
     units.textContent = inches ? 'in' : 'mm'
     units.setAttribute('aria-label', inches ? 'Mostrar milímetros' : 'Mostrar pulgadas')
-    if (dimensions) $('.measure').textContent = dimensionsLabel(dimensions, inches)
+    if (dimensions) {
+      const label = assembly ? (layoutMode === 'ready' ? '≈ ' : 'Impresión · ') : ''
+      $('.measure').textContent = label + dimensionsLabel(dimensions, inches)
+    }
   }
   units.onclick = () => {
     inches = !inches
@@ -307,8 +325,14 @@ export function edit(root, id, uid, printing = false) {
           dispose(model)
           return
         }
-        view.show(model, size => { dimensions = size })
-        showUnits()
+        if (assembly) {
+          assembly.show(model, p)
+          dispose(live)
+        } else {
+          view.show(model, size => { dimensions = size })
+          showUnits()
+        }
+        if (imageTools[id]) updateArtwork(model, p)
         live = model
         showInks()
         nfc?.update(live)
@@ -377,15 +401,36 @@ export function edit(root, id, uid, printing = false) {
       if (ink) ink.hidden = p.paleta !== 'manual' || i >= Math.min(p.colores, live?.userData.palette?.length ?? 3)
     }
   }
+  let showDetails = false
   function drawFields() {
     fields.replaceChildren()
+    const advanced = document.createElement('details')
+    if (isClicker) {
+      advanced.className = 'buildDetails'
+      advanced.open = showDetails
+      advanced.innerHTML = '<summary>Ajuste y medidas</summary><p>Usa las medidas iniciales para empezar. Modifica las holguras solo si necesitas ajustar el encaje del interruptor.</p>'
+      advanced.ontoggle = () => { showDetails = advanced.open }
+    }
     for (let f of m.fields) {
       let el = document.createElement('div')
       el.className = 'field'
       el.dataset.field = f.key
-      fields.append(el)
+      const basic = ['forma','teclas','orificio','base','tecla','alterna']
+      if (isClicker && !basic.includes(f.key)) advanced.append(el)
+      else fields.append(el)
       const val = p[f.key],
         k = 'f-' + f.key
+      if (isVase && f.key === 'acabado') {
+        surfacePicker(el, f, p, (changes) => {
+          Object.assign(p, changes)
+          if (changes.color) {
+            drawFields()
+            $('.finishHeading button',fields).focus({preventScroll:true})
+          } else updateVase(fields,p)
+          refresh(0)
+        })
+        continue
+      }
       if (f.key === 'fuente') {
         showFonts = fontPicker(el, f, p, () => {
           nfc?.reveal()
@@ -400,15 +445,15 @@ export function edit(root, id, uid, printing = false) {
         })
         continue
       }
+      if (f.type === 'range') {
+        mountParameter(el, f, val, k, (value) => {
+          p[f.key] = value
+          if (f.key === 'colores') showInks()
+          refresh(isVase ? 0 : undefined)
+        }, { slider: isVase })
+        continue
+      }
       let html = `<label for="${k}">${f.label}</label>`
-      if (f.type === 'range')
-        html += `<span class="exactValue"><input type="number" aria-label="${esc(f.label)} exacto" value="${val}" min="${f.min}" max="${f.max}" step="${f.step || 1}">${f.unit || ''}</span>
-        <div class="precision">
-          <button type="button" aria-label="Reducir ${esc(f.label)}">${i('Minus',16)}</button>
-          <input type="range" id="${k}" value="${val}" min="${f.min}" max="${f.max}" step="${f.step || 1}">
-          <button type="button" aria-label="Aumentar ${esc(f.label)}">${i('Plus',16)}</button>
-        </div>
-        ${f.key === 'escala' && id === 'stl' ? '<div class="scalePresets">' + [50,75,100,150,200].map(n => '<button type="button" data-scale="'+n+'">'+n+'%</button>').join('')+'</div>' : ''}`
       if (f.type === 'text')
         html += `<input type="text" id="${k}" maxlength="${f.maxLength || 60}" value="${esc(val)}">`
       if (f.type === 'select')
@@ -423,6 +468,8 @@ export function edit(root, id, uid, printing = false) {
         html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abrir STL, 3MF u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
       }
       el.innerHTML = html
+      if (f.type === 'artwork') artworkGuide(el, val)
+      if (id === 'infinito' && f.key === 'texto') cubeGuide(el,view)
       const input = $('#' + k, el)
       if (f.key === 'estado') {
         const choose = document.createElement('button')
@@ -456,29 +503,6 @@ export function edit(root, id, uid, printing = false) {
         continue
       }
       function mark() {
-        if (f.type === 'range') {
-          const exact = $('.exactValue input', el)
-          const [less, more] = $$('.precision button', el)
-          exact.value = p[f.key]
-          const apply = value => {
-            input.value = value
-            input.oninput()
-          }
-          exact.onchange = () => apply(Number.isFinite(exact.valueAsNumber) ? exact.value : p[f.key])
-          exact.onkeydown = event => {
-            if (event.key === 'Enter') exact.blur()
-            if (event.key === 'Escape') { exact.value = p[f.key]; exact.blur() }
-          }
-          less.disabled = +input.value <= f.min
-          more.disabled = +input.value >= f.max
-          less.onclick = () => { input.stepDown(); input.oninput() }
-          more.onclick = () => { input.stepUp(); input.oninput() }
-          for (const preset of $$('[data-scale]', el)) {
-            preset.setAttribute('aria-pressed', String(+preset.dataset.scale === p[f.key]))
-            preset.onclick = () => apply(preset.dataset.scale)
-          }
-          input.style.setProperty('--pct', ((p[f.key] - f.min) / (f.max - f.min)) * 100 + '%')
-        }
         if (f.type === 'color') {
           $$('.swatch', el).forEach((b) => {
             b.classList.toggle('chosen', b.dataset.hex === input.value)
@@ -493,7 +517,7 @@ export function edit(root, id, uid, printing = false) {
       }
       mark()
       input.oninput = () => {
-        p[f.key] = f.type === 'range' ? +input.value : input.value
+        p[f.key] = input.value
         if (f.key === 'paleta' && p.paleta === 'manual' && live?.userData.palette) {
           const inks = live.userData.palette
           if (inks.every((_, j) => p['tono' + j] === defaults['tono' + j])) {
@@ -501,7 +525,9 @@ export function edit(root, id, uid, printing = false) {
             drawFields()
           }
         }
-        if (f.key === 'paleta' || f.key === 'colores') showInks()
+        if (f.key === 'paleta') showInks()
+        if (isVase) updateVase(fields,p)
+        if (id === 'infinito') updateCube(p)
         if (f.key === 'texto') showFonts?.()
         if (f.type === 'text' || f.type === 'color') nfc?.reveal()
         if (f.key === 'forma' && canTag) nfc.fit()
@@ -509,6 +535,12 @@ export function edit(root, id, uid, printing = false) {
         refresh()
       }
     }
+    if (isClicker) fields.append(advanced)
+    if (isVase) {
+      $('.field[data-field="acabado"]',fields).after($('.field[data-field="color"]',fields))
+      updateVase(fields,p)
+    }
+    if (id === 'infinito') updateCube(p)
     showInks()
     if (canTag) {
       summarize = keySteps(id,p,nfc,initial,panel)
@@ -614,9 +646,10 @@ export function edit(root, id, uid, printing = false) {
       ? `<p class="small"><b>NFC · Ø ${p.nfcDiametro} mm</b><br>${esc(pocketMessage(tag))} El archivo incluye el hueco para tu etiqueta física.</p>`
       : ''
     exportOptions({
-      title: 'Descargar diseño',
-      info: `<p>${a.title} · ${$('.measure').textContent}</p>${note}`,
-      prefix: `IMPRETAM-${id}-${name}`,
+      title: 'Exportar diseño',
+      onQuote: () => buy.click(),
+      info: `<p>${a.title} · ${assembly ? 'Piezas para imprimir · ' + dimensionsLabel(layoutSize, inches) : $('.measure').textContent}</p>${note}`,
+      prefix: name && name !== id ? `IMPRETAM-${id}-${name}` : `IMPRETAM-${id}`,
       model: live.clone(),
       onProject: mountProjectOptions,
     })
@@ -625,6 +658,10 @@ export function edit(root, id, uid, printing = false) {
     dead = true
     engine.dispose()
     studio.close()
+    if (assembly) {
+      assembly.stop()
+      dispose(live)
+    }
     clearTimeout(timer)
     document.removeEventListener('keydown', key)
     document.body.classList.remove('enlarged')

@@ -1,0 +1,216 @@
+.assemblyModes {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 12px;
+  order: 4;
+}
+.assemblyModes > div {
+  display: flex;
+  gap: 3px;
+  border-radius: 14px;
+  padding: 4px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.assemblyModes button {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 10px 18px;
+  border-radius: 10px;
+}
+.assemblyModes button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.assemblyModes button:not([aria-pressed='true']):hover {
+  background: var(--soft);
+}
+.assemblyInfo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  order: 2;
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 14px auto 0;
+}
+.assemblyInfo button {
+  flex-shrink: 0;
+}
+.assemblyInfo button[hidden] {
+  display: none;
+}
+.clickerView .hint {
+  font-size: 12px;
+  padding: 10px 14px;
+}
+.editor .buildDetails {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.buildDetails summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.buildDetails p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.artGuide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.artGuide small {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.artColors {
+  display: flex;
+  gap: 4px;
+}
+.artColors button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.artColors button:hover {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.uploader canvas {
+  width: 65px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: repeating-conic-gradient(#fff 0 25%, #e9eaf2 0 50%) 0 0/14px 14px;
+}
+.cubeLegend {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.cubeLegend > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(4, 22px);
+  gap: 3px;
+  flex-shrink: 0;
+}
+.cubeLegend span {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 5px;
+  font-weight: 750;
+  text-align: center;
+  line-height: 22px;
+  font-size: 14px;
+}
+.cubeLegend button {
+  margin-top: 4px;
+  font-size: 12px;
+}
+@media (min-width: 791px) {
+  .clickerView .stage:not(.big) {
+    height: clamp(360px, 57vh, 670px);
+  }
+}
+@media (max-width: 790px) {
+  .assemblyModes {
+    margin: 0 auto;
+  }
+  .assemblyModes button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .assemblyInfo {
+    margin: 0;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .assemblyInfo button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 350px) {
+  .assemblyModes button {
+    padding-inline: 7px;
+  }
+  .assemblyInfo,
+  .cubeLegend {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+.finishHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.finishHeading .textbutton {
+  font-size: 13px;
+}
+.finishGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.finishGrid button {
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 4px 4px 5px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+}
+.finishGrid button:hover {
+  border-color: var(--accent);
+}
+.finishGrid canvas {
+  display: block;
+  width: 100%;
+  height: 32px;
+  pointer-events: none;
+  margin-bottom: 4px;
+  background: var(--clay);
+  border-radius: 7px;
+}
+.finishGrid button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+@media (max-width: 790px) and (min-height: 541px) {
+  .workbench:has(.finishGrid) .stage:not(.big) {
+    position: sticky;
+    top: 0;
+    max-height: 36svh;
+    z-index: 4;
+  }
+  .workbench:has(.finishGrid) .settings :is(button, input) {
+    scroll-margin-top: calc(36svh + 10px);
+  }
+}

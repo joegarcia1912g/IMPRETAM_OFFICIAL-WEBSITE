@@ -26,7 +26,7 @@ const data = [
     'florero',
     'Florero en espiral',
     'hogar',
-    'Elige la altura y cuánto gira el relieve del florero.',
+    'Combina pétalos, ondas y pliegues con un giro en espiral.',
     'vase jarron macetas flores',
   ],
   [
@@ -165,9 +165,9 @@ const data = [
 ]
 const additions = [
   ['imagen', 'Llavero desde imagen', 'llaveros foto', 'Crea un llavero a color a partir de un PNG o JPG.', 'foto logo png jpeg image keychain'],
-  ['infinito', 'Cubo infinito', 'fidgets juego', 'Ajusta los bloques y la holgura de las bisagras.', 'cubo articulado antiestrés infinity cube'],
+  ['infinito', 'Cubo infinito', 'fidgets juego', 'Graba un nombre o un símbolo en cada bloque.', 'cubo articulado antiestrés infinity cube nombre iniciales letras patrón corazón estrella'],
   ['vector', 'SVG a 3D', 'foto negocio', 'Crea una placa en relieve a partir de tu logotipo.', 'svg logo vector letrero 3mf'],
-  ['anfora', 'Jarrón decorativo', 'hogar', 'Ajusta la altura, el cuello y la abertura del jarrón.', 'ánfora florero jarrón decoración vase'],
+  ['anfora', 'Jarrón decorativo', 'hogar', 'Combina seis acabados y ajusta el giro, el cuello y la boca.', 'ánfora florero jarrón decoración vase rombos espiga'],
   ['casita', 'Llavero en forma de casa', 'llaveros nombres organiza', 'Identifica tus llaves con un nombre o el número de tu casa.', 'llave de casa hogar domicilio home house keychain'],
   ['orbita', 'Aros giratorios', 'fidgets juego', 'Elige cuántos aros giran y ajusta el espacio entre ellos.', 'fidget spinner orbita anillos antiestrés'],
   ['clicker', 'Llavero clicker', 'clickers llaveros', 'Elige la forma y el color del botón. Requiere un interruptor mecánico.', 'switch mx keyboard keycap llavero tecla antiestrés'],
