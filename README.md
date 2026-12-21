@@ -2,6 +2,10 @@
 
 [Ver las herramientas](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/) · [Código de la interfaz](web/src) · [Servidor](server) · [Pruebas](web/tests)
 
+## ImpreTam Studio
+
+Consulta la [arquitectura y guía de motores](docs/engines/README.md), el [registro de licencias](THIRD_PARTY_NOTICES.txt), los [resultados y limitaciones](docs/engines/performance.md) y los [ejemplos STL y 3MF](examples/studio/README.md).
+
 ## Empezar en Codespaces
 
 Usa Node.js 24 y ejecuta estos comandos en la raíz del proyecto.
