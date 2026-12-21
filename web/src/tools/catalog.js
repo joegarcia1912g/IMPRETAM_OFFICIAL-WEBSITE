@@ -187,6 +187,10 @@ const data = [
 ]
 // An image key links each tool to a render of its default model.
 const additions = [
+  ['imagen', 'Llavero desde imagen', 'llaveros foto', 'Convierte un PNG o JPG en un llavero a color.', 'foto logo png jpeg image keychain'],
+  ['infinito', 'Cubo infinito', 'fidgets juego', 'Ajusta los bloques y la holgura de las bisagras.', 'cubo articulado antiestrés infinity cube'],
+  ['vector', 'SVG a 3D', 'foto negocio', 'Crea una placa en relieve a partir de tu logotipo.', 'svg logo vector letrero 3mf'],
+  ['anfora', 'Ánfora decorativa', 'hogar', 'Moldea el cuerpo, el cuello y la boca del jarrón.', 'florero jarrón decoracion vase'],
   ['casita', 'Llavero de casa', 'llaveros nombres', 'Añade un nombre o número a la fachada.', 'llaves home house keychain casa'],
   ['orbita', 'Aros giratorios', 'fidgets juego', 'Elige los aros, las ondas y la holgura de giro.', 'fidget spinner orbita anillos antiestrés'],
   ['clicker', 'Llavero clicker', 'clickers llaveros', 'Diseña la base y la tecla para un interruptor MX.', 'switch keyboard keycap llavero'],
@@ -205,7 +209,7 @@ const additions = [
 ]
 const previews = import.meta.glob('../assets/tools/*.webp', { eager: true, query: '?url', import: 'default' })
 const tools = additions.map(([id,title,groups,desc,search]) => [id,title,groups,desc,id,search])
-const featured = ['nombre', 'orbita', 'clicker', 'arcoiris', 'hotel', 'medalla', 'flexi', 'joyero', 'flecha', 'cables']
+const featured = ['nombre', 'imagen', 'infinito', 'clicker', 'anfora', 'vector', 'orbita', 'medalla', 'flexi', 'cables']
 const directory = [...tools, ...data]
 const ordered = [
   ...featured.map(key => directory.find(([id]) => id === key)),

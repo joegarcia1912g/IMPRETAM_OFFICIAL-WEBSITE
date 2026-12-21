@@ -1,14 +1,8 @@
 import { nfcTools } from '../shared/nfc-tools.js'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-export function dispose(group) {
-  group?.traverse((m) => {
-    if (m.isMesh) {
-      m.geometry.dispose()
-      m.material.dispose()
-    }
-  })
-}
+import {releaseModel as dispose} from '../engines/studio.js'
+export {dispose}
 // Lightweight CPU fallback for browsers without WebGL2.
 function fallback(canvas) {
   const ctx = canvas.getContext('2d')

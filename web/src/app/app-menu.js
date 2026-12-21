@@ -18,6 +18,10 @@ import {
 import './appMenu.css'
 
 const toolIcons = {
+  imagen: 'Image',
+  vector: PencilRuler,
+  anfora: Flower2,
+  infinito: 'Boxes',
   'revisar-stl': 'Scan',
   orbita: 'RotateCcw',
   riel: 'Move',

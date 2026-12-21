@@ -1,6 +1,6 @@
 import { nfcTools } from '../shared/nfc-tools.js'
 import { orderPrint } from '../shop/print-order.js'
-import { Group, Mesh, Box3, MeshStandardMaterial, Vector3 } from 'three'
+import { Group, Mesh, MeshStandardMaterial } from 'three'
 import { readGeometry, takeQueuedModel } from './model-import.js'
 import { registerEditors, takeProject, pickProject, openProject, projectOptions } from './project-file.js'
 import { fontPicker } from './font-picker.js'
@@ -18,7 +18,12 @@ import { appBy, picture } from '../tools/catalog.js'
 import './precision.css'
 import { designHistory, dimensionsLabel } from './design-history.js'
 import { keySteps } from './key-steps.js'
-export const models = { ...textModels, ...shapes, ...home, ...toys, bloques: blocks }
+import { createEngine } from '../engines/studio.js'
+import { imageTools } from '../engines/image-to-mesh/index.js'
+import { parametric } from '../engines/parametric/index.js'
+import { readArtwork } from '../engines/svg-to-3d/input.js'
+import { studioSettings } from './studio-settings.js'
+export const models = { ...imageTools, ...parametric, ...textModels, ...shapes, ...home, ...toys, bloques: blocks }
 const angle = (k) => ({
   type: 'range',
   key: k,
@@ -67,6 +72,10 @@ const scaleModel = {
 registerEditors({ ...models, stl: scaleModel })
 const switchTip = 'Imprime en la orientación de la vista y da la vuelta a las piezas. Coloca un interruptor mecánico MX de placa por hueco y alinea la cruz de cada tecla. Prueba el ajuste sin forzar. Interruptores no incluidos.'
 const tips = {
+  imagen: 'Usa una imagen de colores planos. La transparencia deja ver la base. Para conservar los colores, descarga en 3MF.',
+  vector: 'El SVG se convierte en una cuadrícula de hasta 192 px. Convierte el texto en trazos y quita estilos, imágenes y referencias externas.',
+  anfora: 'La pared se mide en sentido radial. Revisa los voladizos del cuello y el fondo antes de laminar.',
+  infinito: 'Cubo articulado experimental. Revisa los puentes a 0.2 mm de capa y evita soportes dentro de las bisagras. El movimiento aún requiere una prueba física.',
   clicker: switchTip,
   teclado: switchTip,
   orbita: 'Imprime los aros juntos, sin soportes. Prueba la holgura con tu impresora antes de hacer un lote.',
@@ -207,7 +216,7 @@ export function edit(root, id, uid, printing = false) {
  <div class="trail"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a>${i('ChevronRight', 14)}${printing ? '<a href="#imprime">Imprime tu modelo</a>' : '<a href="#apps">Herramientas</a>'}</div>
  <div class="editorTitle"><h1>${printing ? 'Revisa tu modelo' : a.title}</h1>${printing ? '' : fav(id)}<div class="topbuttons">${id === 'stl' ? '' : `<button class="linebtn" id="save">${i('Save', 17)} Guardar</button>`}<button class="linebtn" id="export">${i('Download', 17)} Descargar gratis</button><button class="btn" id="buyModel" disabled>${i('Printer', 17)} ${printing ? 'Cotizar impresión' : 'Imprimir'}</button></div></div>
  <div class="workbench">
- <div class="settings"><div class="settingsHead"><h2>${i('SlidersHorizontal', 18)} Personalizar</h2><button id="reset" class="textbutton">${i('RotateCcw', 15)} Restablecer</button></div>${canTag ? '<div id="tagPanel"></div>' : ''}<div id="fields"></div></div>
+ <div class="settings"><div class="settingsHead"><h2>${i('SlidersHorizontal', 18)} Personalizar</h2><button id="reset" class="textbutton">${i('RotateCcw', 15)} Restablecer</button></div>${canTag ? '<div id="tagPanel"></div>' : ''}<div id="studioSettings"></div><div id="fields"></div></div>
  <section class="visual"><div class="stage">
  <div class="canvas"><canvas aria-label="Vista previa del modelo en 3D"></canvas></div>
  <div class="vtop"><div class="designTools" role="group" aria-label="Controles del diseño">
@@ -245,9 +254,17 @@ export function edit(root, id, uid, printing = false) {
           .join(' · '),
       })
   }
+  const engine = createEngine(m)
+  let ready = false
+  const studio = studioSettings($('#studioSettings'), m, () => p, () => {
+    if (ready) lock(false)
+  })
   const lock = (value) => {
-    exportB.disabled = value
-    buy.disabled = value
+    ready = !value
+    const blocked = value || studio.report(live)
+    exportB.disabled = blocked
+    buy.disabled = blocked
+    studio.lock(value)
     if (saveB) saveB.disabled = value
     summarize?.()
   }
@@ -285,22 +302,18 @@ export function edit(root, id, uid, printing = false) {
     lock(true)
     timer = setTimeout(async () => {
       try {
-        const model = await m.build({ ...p })
+        const model = await engine.generatePreview(p)
         if (dead || revision !== rev) {
           dispose(model)
           return
         }
-        if (
-          !model?.children.length ||
-          !Number.isFinite(new Box3().setFromObject(model).getSize(new Vector3()).length())
-        )
-          throw Error('Revisa las medidas del diseño.')
         view.show(model, size => { dimensions = size })
         showUnits()
         live = model
+        showInks()
         nfc?.update(live)
         notice.textContent = ''
-        lock(live.userData.nfc?.valid === false)
+        lock(false)
       } catch (e) {
         if (revision === rev && !dead)
           notice.textContent = e.message || 'Revisa los parámetros seleccionados.'
@@ -333,7 +346,16 @@ export function edit(root, id, uid, printing = false) {
         p.buildItem = geo.userData.buildItem
         sourceFile = file
         baseName = file.name
-      } else p[f.key] = await cleanImg(file)
+      } else {
+        const value = f.type === 'artwork' ? await readArtwork(file, f.svg) : await cleanImg(file)
+        if (dead || ticket !== inputRev) return
+        p[f.key] = value
+        if (f.type === 'artwork') {
+          baseName = file.name
+          p.paleta = 'original'
+          for (let j = 0; j < 3; j++) p['tono' + j] = defaults['tono' + j]
+        }
+      }
       if (!dead) {
         edits.reset(p)
         drawFields()
@@ -346,6 +368,13 @@ export function edit(root, id, uid, printing = false) {
         lock(!live)
       }
       toast(e.message ?? 'No se pudo abrir el archivo.')
+    }
+  }
+  function showInks(){
+    if (!imageTools[id]) return
+    for (let i = 0; i < 3; i++) {
+      const ink = $('[data-field="tono' + i + '"]', fields)
+      if (ink) ink.hidden = p.paleta !== 'manual' || i >= Math.min(p.colores, live?.userData.palette?.length ?? 3)
     }
   }
   function drawFields() {
@@ -386,6 +415,10 @@ export function edit(root, id, uid, printing = false) {
         html += `<select id="${k}">${f.options.map((opt) => `<option value="${opt.value}" ${opt.value === val ? 'selected' : ''}>${opt.label}</option>`).join('')}</select>`
       if (f.type === 'color')
         html += `<div class="colorchoices">${palette.map((c) => `<button class="swatch" title="${c}" aria-label="${f.label} ${c}" data-hex="${c}" style="--sw:${c}"></button>`).join('')}<label class="customColor" title="Otro color" style="--sw:${val}">${i('Plus', 16)}<input type="color" id="${k}" value="${val}"></label></div>`
+      if (f.type === 'artwork') {
+        const prompt=f.svg?'Abrir SVG · hasta 1 MB':'Abrir PNG o JPG · hasta 12 MB'
+        html += `<label class="uploader" for="${k}">${i('Upload',21)}<span>${val?esc(baseName||'Cambiar dibujo'):prompt}</span><input id="${k}" type="file" accept="${f.svg?'image/svg+xml,.svg':'image/png,image/jpeg'}"></label>`
+      }
       if (f.type === 'image' || f.type === 'file') {
         html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abrir STL, 3MF u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
       }
@@ -461,6 +494,14 @@ export function edit(root, id, uid, printing = false) {
       mark()
       input.oninput = () => {
         p[f.key] = f.type === 'range' ? +input.value : input.value
+        if (f.key === 'paleta' && p.paleta === 'manual' && live?.userData.palette) {
+          const inks = live.userData.palette
+          if (inks.every((_, j) => p['tono' + j] === defaults['tono' + j])) {
+            inks.forEach((hex, j) => { p['tono' + j] = hex })
+            drawFields()
+          }
+        }
+        if (f.key === 'paleta' || f.key === 'colores') showInks()
         if (f.key === 'texto') showFonts?.()
         if (f.type === 'text' || f.type === 'color') nfc?.reveal()
         if (f.key === 'forma' && canTag) nfc.fit()
@@ -468,6 +509,7 @@ export function edit(root, id, uid, printing = false) {
         refresh()
       }
     }
+    showInks()
     if (canTag) {
       summarize = keySteps(id,p,nfc,initial,panel)
       initial = 0
@@ -475,7 +517,7 @@ export function edit(root, id, uid, printing = false) {
   }
   drawFields()
   refresh(0)
-  const drop = m.fields.find((f) => ['image', 'file'].includes(f.type))
+  const drop = m.fields.find((f) => ['image', 'file', 'artwork'].includes(f.type))
   if (id === 'stl') {
     const file = imported?.source || takeQueuedModel()
     if (file) takeFile(file, drop, imported ? (p.buildItem ?? -1) : undefined)
@@ -488,6 +530,8 @@ export function edit(root, id, uid, printing = false) {
     }
   }
   $('#reset').onclick = () => {
+    inputRev++
+    if (imageTools[id]) baseName = ''
     p = { ...defaults, ...(p.archivo ? { archivo: p.archivo, buildItem: p.buildItem } : {}) }
     drawFields()
     refresh(0)
@@ -562,7 +606,7 @@ export function edit(root, id, uid, printing = false) {
       }
     }
   exportB.onclick = () => {
-    const name = (row?.name || p.texto || baseName?.replace(/\.(stl|3mf|obj)$/i, '') || id)
+    const name = (row?.name || p.texto || baseName?.replace(/\.(stl|3mf|obj|svg|png|jpe?g)$/i, '') || id)
       .replace(/[^\p{L}0-9_-]/gu, '_')
       .slice(0, 50)
     const tag = live.userData.nfc
@@ -579,6 +623,8 @@ export function edit(root, id, uid, printing = false) {
   }
   return () => {
     dead = true
+    engine.dispose()
+    studio.close()
     clearTimeout(timer)
     document.removeEventListener('keydown', key)
     document.body.classList.remove('enlarged')

@@ -24,7 +24,7 @@ const [bundle] = await build({
       },
     },
   ],
-  build: { write: false, target: 'es2022', lib: { entry, formats: ['es'] } },
+  build: { write: false, target: 'es2022', rollupOptions:{output:{inlineDynamicImports:true}}, lib: { entry, formats: ['es'] } },
 })
 const js = bundle.output.find((f) => f.isEntry).code
 const lib = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64')).catch(
@@ -55,6 +55,7 @@ for (const [id, { fields }] of Object.entries(models)) {
   const p = Object.fromEntries(fields.map((f) => [f.key, f.value]))
   if (['hotel', 'casita', 'estrella', 'medalla'].includes(id))
     Object.assign(p, { nfc: true, nfcX: 1.5, nfcY: -2, nfcDiametro: 25 })
+  if (id === 'imagen' || id==='vector') p.arte='1:1:/wAA/w=='
   if (id === 'nombre')
     Object.assign(p, { nfc: true, nfcX: 2.31, nfcY: -1.89, nfcTipo: 'interno', nfcDiametro: 20 })
   if (id === 'mascota') Object.assign(p, { forma: 'redonda', texto: 'Cañita', fuente: 'righteous' })

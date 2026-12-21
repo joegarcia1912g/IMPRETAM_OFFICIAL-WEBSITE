@@ -1,0 +1,81 @@
+.profileLine,
+#profileChoice,
+.profileInks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.profileLine {
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.keyStudio #studioSettings {
+  padding: 0 16px;
+}
+#profileChoice {
+  border-radius: 9px;
+  padding: 7px 8px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  font-size: 12px;
+  font-weight: 700;
+}
+#profileChoice:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+}
+#variants {
+  font-size: 12px;
+}
+#variants:disabled {
+  opacity: 0.45;
+}
+.printSettings,
+.printSettings label {
+  display: grid;
+  gap: 14px;
+  font-size: 14px;
+}
+.printSettings label {
+  gap: 6px;
+  font-weight: 650;
+}
+.printSettings select,
+.printSettings textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+}
+.printSettings p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.55;
+}
+.profileInks span {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.printSignals:not(:empty) {
+  padding: 9px 12px;
+  margin-top: 6px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #815513;
+  background: #fff4d4;
+}
+.printSignals.problem:not(:empty) {
+  color: #912849;
+  background: #ffebef;
+}
+#fields [hidden] {
+  display: none;
+}

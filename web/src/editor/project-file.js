@@ -1,3 +1,4 @@
+import { readPixels } from '../engines/svg-to-3d/input.js'
 import { nfcTools } from '../shared/nfc-tools.js'
 import { $, i, jump, download, toast } from '../shared/common.js'
 import { modes, settings } from '../flex/controls.js'
@@ -63,6 +64,9 @@ function generatorParams(id, input) {
         break
       case 'custom':
         ok = typeof v === 'string' && /^[.kwbrspoygtcl]{324}\/[123]{324}$/.test(v)
+        break
+      case 'artwork':
+        ok = v === '' || !!readPixels(v)
         break
       case 'image':
         // cleanImg in common.js normalizes uploads to a small inline JPEG.
