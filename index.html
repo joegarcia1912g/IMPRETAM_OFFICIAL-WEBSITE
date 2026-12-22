@@ -9,16 +9,39 @@
       content="Personaliza llaveros, macetas y letreros en 3D. Descarga STL y 3MF y cotiza tus impresiones en pesos mexicanos."
     />
     <title>Herramientas 3D gratis · IMPRETAM</title>
-    <script type="module" crossorigin src="./generated/index-jxW9NBTF.js"></script>
+    <script type="module" crossorigin src="./generated/index-BtdFYhDd.js"></script>
     <link rel="modulepreload" crossorigin href="./generated/vendor-BNdamfUl.js">
-    <link rel="stylesheet" crossorigin href="./generated/index-C2yl2737.css">
+    <link rel="stylesheet" crossorigin href="./generated/index-B2Oqu1Ki.css">
   </head>
   <body>
     <header id="bar"></header>
-    <main id="app"></main>
+    <main id="app">
+      <section id="startup" style="max-width:32rem;margin:12vh auto;padding:24px;font:16px/1.6 system-ui">
+        <strong style="color:#6637e9">IMPRETAM</strong>
+        <p id="startupStatus" role="status">Cargando el taller 3D…</p>
+        <a href="https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/">Abrir la página pública</a>
+        <noscript>Activa JavaScript para usar el visor y la tienda.</noscript>
+      </section>
+    </main>
     <footer id="foot"></footer>
     <aside id="help"></aside>
     <dialog id="dialog"></dialog>
     <div id="toast" role="status"></div>
+    <script>
+      if (location.protocol === 'file:') {
+        document.getElementById('startupStatus').textContent =
+          'Para cargar los modelos y la tienda, abre IMPRETAM en línea.'
+      } else {
+        setTimeout(function () {
+          const status = document.getElementById('startupStatus')
+          if (!status) return
+          status.textContent = 'La página tarda en responder. Revisa tu conexión y vuelve a intentarlo.'
+          const retry = document.querySelector('#startup a')
+          retry.href = location.href
+          retry.textContent = 'Volver a cargar'
+          retry.onclick = function () { location.reload(); return false }
+        }, 12000)
+      }
+    </script>
   </body>
 </html>

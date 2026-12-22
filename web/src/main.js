@@ -21,6 +21,7 @@ import { mountLearn } from './tools/learn.js'
 import { help, faq } from './app/help.js'
 const root = $('#app')
 import './tools/directory.css'
+import './tools/preview-dialog.js'
 import reviewImage from './assets/tools/revisar-stl.webp'
 import { findAnything } from './catalog/storefront.js'
 let pendingModelURL = ''
@@ -105,21 +106,12 @@ function favorites() {
   root.innerHTML = `<section class="wrap page"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a><h1>Favoritos</h1><p class="sub">Herramientas que marcaste en este navegador.</p>${rows.length ? cards(rows) : `<div class="empty">${i('Heart', 42)}<h2>Guarda tus herramientas favoritas</h2><p>Pulsa el corazón en cualquier tarjeta para encontrarla aquí.</p><a href="#apps" class="btn">Ver herramientas</a></div>`}</section>`
 }
 let cleanup
-const pagesBuild = import.meta.env.MODE === 'production'
-const workshop = 'https://impretam-taller-mx.impretam0.chatgpt.site/'
-const remote = new Set([
-  'archivos', 'carrito', 'checkout', 'pedidos', 'pedido', 'taller',
-])
 let routeVersion = 0
 async function render() {
   const version = ++routeVersion
   const [page, k, uid] = location.hash.slice(1).split('/')
   const link = pendingModelURL
   pendingModelURL = ''
-  if (pagesBuild && remote.has(page)) {
-    location.replace(workshop + location.hash)
-    return
-  }
   cleanup?.()
   cleanup = null
   $('#dialog').close()
@@ -128,11 +120,14 @@ async function render() {
   let tools
   const reviewing = page === 'revisar-stl'
   if (reviewing || ['crear', 'proyectos', 'imprime'].includes(page) || Object.hasOwn(pages, page)) {
-    root.textContent = 'Abriendo el taller…'
+    root.innerHTML = '<div class="wrap page" role="status">Abriendo el taller…</div>'
     try {
       tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
     } catch {
-      if (version === routeVersion) root.textContent = 'No se pudo cargar el taller. Recarga la página.'
+      if (version === routeVersion) {
+        root.innerHTML = '<section class="wrap page"><h1>No se pudo abrir el taller</h1><p>Comprueba tu conexión y vuelve a cargar los archivos.</p><button class="btn">Reintentar</button> <a href="#inicio">Volver al inicio</a></section>'
+        $('button', root).onclick = () => location.reload()
+      }
       return
     }
     if (version !== routeVersion) return
@@ -228,5 +223,5 @@ document.addEventListener('drop', async (e) => {
     }
   }
 })
-if (!pagesBuild) initShop()
+initShop()
 render()

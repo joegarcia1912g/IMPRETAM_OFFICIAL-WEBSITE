@@ -914,6 +914,34 @@ dialog {
   padding: 25px;
   box-shadow: 0 18px 100px #13054e33;
 }
+.printEstimate {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.printEstimate strong {
+  font: 750 20px var(--head);
+  color: var(--accent);
+}
+.printEstimate details {
+  margin: 4px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.printEstimate details summary {
+  font-size: 13px;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.printEstimate small {
+  display: block;
+  line-height: 1.55;
+}
 dialog::backdrop {
   background: #100b2e75;
   backdrop-filter: blur(4px);

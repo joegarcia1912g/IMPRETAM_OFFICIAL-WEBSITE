@@ -3,6 +3,7 @@ import { amount, cost } from '../shared/tariff.js'
 import { session, api, items, save } from './session.js'
 import { money, metric, payment, summary, mini, demo, notice, go, path, blank } from './shop-ui.js'
 import { pay } from './orders.js'
+import { quoteOnly } from './pages.js'
 
 export function checkout(body, page, r, view) {
   const rows = items()
@@ -15,8 +16,8 @@ export function checkout(body, page, r, view) {
   }
   const cart = page === 'carrito'
   let mode = read('entrega', 'recoger')
-  const ticket = crypto.randomUUID()
-  const methods = ['mp', 'stripe'].filter((p) => !r.active || session.providers[p])
+  const ticket = cart ? null : crypto.randomUUID()
+  const methods = cart ? [] : ['mp', 'stripe'].filter((p) => !r.active || session.providers[p])
   const list = rows
     .map(
       (
@@ -47,13 +48,14 @@ export function checkout(body, page, r, view) {
  <small>${r.active ? 'El pago se realiza en la página del proveedor que elijas.' : 'La prueba guarda tu elección sin abrir un cobro. Usa datos de ejemplo.'}</small>
  </div>`
  }</div>
- <aside class="soCard"><h2>Resumen del pedido</h2>
+ <aside class="soCard"><h2>${quoteOnly ? 'Cotización de referencia' : 'Resumen del pedido'}</h2>
  ${cart ? shipping : list}
  <div id="grand"></div>
- ${r.active ? '' : demo()}
- ${cart ? '' : `<p class="soFine">Al confirmar compartes los archivos y datos de este pedido con IMPRETAM. Las piezas del pedido quedarán guardadas en el historial.</p>`}
+ ${quoteOnly ? '<p class="soFine">Precios de ejemplo. Adjunta tus archivos en WhatsApp para confirmar precio y entrega. El carrito solo conserva los datos del modelo en este navegador.</p>' : r.active ? '' : demo()}
+${cart ? '' : `<p class="soFine">Al confirmar compartes los archivos y datos de este pedido con IMPRETAM. Las piezas del pedido quedarán guardadas en el historial.</p>`}
  <div class="soError" role="alert"></div>
- <button type="submit" class="btn">${cart ? 'Continuar al checkout' : r.active ? 'Continuar al pago' : 'Confirmar pedido de prueba'} ${i('ArrowRight', 17)}</button>
+ ${quoteOnly ? `<a id="quoteChat" class="btn" target="_blank" rel="noopener noreferrer">${i('MessageCircle', 17)} Cotizar por WhatsApp</a>` :
+ `<button type="submit" class="btn">${cart ? 'Continuar al checkout' : r.active ? 'Continuar al pago' : 'Confirmar pedido de prueba'} ${i('ArrowRight', 17)}</button>`}
  ${cart ? '' : path('carrito', 'Volver al carrito', 'ArrowLeft', 'textbutton')}</aside></form>`
   const form = $('form', body)
   function update() {
@@ -65,6 +67,14 @@ export function checkout(body, page, r, view) {
       form.elements.cp.disabled = form.elements.address.disabled = mode !== 'envio'
     }
     $('#grand').innerHTML = summary(rows, mode, r)
+    if (quoteOnly) {
+      const lines = rows.map(f =>
+        `${f.qty} × ${f.name} · ${metric(f)} · ${f.mat} · ${f.color}${f.nfc ? ' · NFC' : ''}`)
+      const message = ['Hola, IMPRETAM. Quiero cotizar estas impresiones.', ...lines,
+        mode === 'envio' ? 'Envío a domicilio.' : 'Recolección en el taller.',
+        '¿Me confirman el total y el plazo de fabricación?'].join('\n')
+      $('#quoteChat', body).href = 'https://wa.me/528334318725?text=' + encodeURIComponent(message)
+    }
   }
   for (const node of $$('input[name=mode]', body)) node.onchange = update
   update()
@@ -78,6 +88,7 @@ export function checkout(body, page, r, view) {
     }
   form.onsubmit = async (e) => {
     e.preventDefault()
+    if (quoteOnly) return
     if (cart) return go('checkout')
     if (form.inert) return
     const data = Object.fromEntries(new FormData(form))

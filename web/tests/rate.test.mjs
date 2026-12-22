@@ -12,6 +12,13 @@ import { shapes } from '../src/geometry/shapes.js'
 import { blocks } from '../src/geometry/blocks.js'
 import { generate } from '../src/flex/engine.js'
 import { makeModel } from '../src/flex/model.js'
+import { printEstimate, extrusionTime } from '../src/shop/estimate.js'
+
+assert.equal(extrusionTime(0), '')
+assert.equal(extrusionTime(1), '2 min')
+assert.equal(extrusionTime(16.2, 2), '1 h')
+assert.match(printEstimate(new Mesh(new BoxGeometry(10, 10, 10))), /45\.00 MXN/)
+assert.equal(printEstimate(new Mesh(new BoxGeometry(0, 10, 10))), '')
 
 const toSTL = (mesh) => stl(mesh).arrayBuffer()
 const box = (x, y, z, offset = 0) =>

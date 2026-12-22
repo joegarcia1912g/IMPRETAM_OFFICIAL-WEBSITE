@@ -14,11 +14,12 @@
 .scBar input { width:235px; padding:0; font:inherit; font-size:15px; border:0; background:transparent; color:var(--ink); outline:none }
 .scTitle { margin:18px 0 12px; gap:14px }
 .scTitle span { color:var(--muted); font-size:14px }
-.scGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px }
-@media(max-width:1150px) { .scGrid {grid-template-columns:repeat(5,minmax(0,1fr))} }
-@media(max-width:899px) { .scGrid {grid-template-columns:repeat(4,minmax(0,1fr))} }
-@media(max-width:599px) { .scGrid {grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media(max-width:469px) { .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
+.scGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px }
+.scSpotlight {margin-bottom:32px}
+@media(max-width:930px) { .scGrid {grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(min-width:661px) and (max-width:930px) { .scSpotlight .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:660px) { .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:340px) { .scGrid {grid-template-columns:minmax(0,1fr)} }
 .scCard { display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:var(--shade) }
 .scCard button, .scZoom { display:block; text-align:left; font:inherit; color:inherit; background:none; width:100%; border:0; padding:0; cursor:zoom-in }
 .scCard button:focus-visible { outline-offset:-3px }
@@ -28,12 +29,12 @@
 .scCard:hover { border-color:var(--accent) }
 .scCard button:hover img { transform:scale(1.06) }
 .scGrid :is(.scCard,.crItem) {display:flex;flex-direction:column;border-radius:14px}
-.scGrid .scPhoto, .scGrid .crPhoto {aspect-ratio:1.22;flex-shrink:0}
+.scGrid .scPhoto, .scGrid .crPhoto {aspect-ratio:1;flex-shrink:0}
 .scGrid .crPhoto img {height:100%;object-fit:contain;background:inherit}
 .scGrid .crItem:nth-child(1) .crPhoto {background:#dfeddf}
 .scGrid .crItem[data-design="Nave"] .crPhoto {background:#e7e2fc}
 .scGrid .crItem[data-design="Pixel"] .crPhoto {background:#ffebdb}
-.scGrid .scPhoto>span, .scGrid .crPhoto span {top:5px;right:5px;width:26px;height:26px}
+.scGrid .scPhoto>span, .scGrid .crPhoto span {top:8px;right:8px;width:30px;height:30px}
 .scGrid .crPhoto svg {width:16px}
 .scCard strong, .scGrid .crBody h3 {display:flex; align-items:center;gap:5px;font:600 clamp(15px,1.25vw,18px)/1.2 var(--head);margin:10px 10px 4px;letter-spacing:-.02em}
 .scColor {width:10px;height:10px;flex:none;border-radius:50%;border:1px solid #8886}
@@ -41,16 +42,25 @@
 .crBody {display:flex;flex:1;flex-direction:column}
 .scGrid .crBtns,.scGrid .scCard a {margin:auto 8px 8px;gap:5px}
 .scGrid .crBtns {grid-template-columns: .8fr 1.3fr}
-.scGrid .crBtns button, .scGrid .scCard a {display:flex;align-items:center;justify-content:center;border-radius:9px;min-height:38px;font-size:14px;font-weight:700;padding:6px 2px}
+.scGrid .crBtns button, .scGrid .scCard a {display:flex;align-items:center;justify-content:center;border-radius:9px;min-height:44px;font-size:14px;font-weight:700;padding:6px 2px}
 .scGrid .scCard a {background:var(--soft);color:var(--accent);border:0}
 .crBody .crBtns button:last-child, .crBtns button[aria-pressed=true] {background:var(--fill);color:white}
 .scGrid .scCard a:hover {color:white;background:var(--fill)}
-.soWrap p.crNote {font-size:14px;color:var(--sub)}
+.scOffer {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 10px 12px}
+.scOffer:empty {display:none}
+.scOffer b {font:650 19px/1.2 var(--head);color:var(--ink)}
+.scOffer small {color:var(--sub);font-size:13px}
+.scBuy .scOffer {margin-inline:0}
+.scBuy .btn {width:100%}
 
 .soWrap .scCredit { font-size:14px; margin-top:26px }
 .scCredit a { text-decoration:underline }
 dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
 .scViewer { display:grid; grid-template-columns:1.4fr 1fr; align-items:center; gap:16px 28px; margin-top:18px }
+.scSupply {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.scSupply .scZoom {grid-row:span 2}
+.scSupply .scDetails {align-self:end}
+.scSupply .scBuy {align-self:start}
 .scZoom { border-radius:16px; aspect-ratio:1; max-height:63dvh }
 .scZoom[aria-pressed=true] { cursor:zoom-out }
 .scZoom[aria-pressed=true] img { transform:scale(2) }
@@ -81,7 +91,14 @@ dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
 
   .scPhoto { aspect-ratio:1 }
   .scPhoto > span { width:28px; height:28px; top:4px; right:4px }
-  .scViewer { grid-template-columns:1fr; gap:10px }
+  .scViewer { grid-template-columns:minmax(0,1fr); gap:10px }
+  .scSupply {display:flex;flex-direction:column;align-items:stretch}
+  .scSupply .scZoom {order:-2}
+  .scSupply .scPager {order:-1}
+  .scSupply .scDetails, .scSupply .scBuy {align-self:stretch}
+  .scSupply .scBuy {position:sticky;bottom:-16px;background:var(--paper);border-top:1px solid var(--line);padding:12px 16px max(16px,env(safe-area-inset-bottom));margin:0 -16px -16px;z-index:1}
+  dialog:has(.scSupply) {scroll-padding-block:64px 110px;overscroll-behavior:contain}
+  dialog:has(.scSupply) .modal-head {position:sticky;top:-16px;z-index:2;padding-block:10px;background:var(--paper)}
   .scZoom { max-height:38dvh }
   .scPager { grid-row:2 }
   .scDetails strong { font-size:23px }
@@ -94,7 +111,7 @@ dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
   .scGrid .crBtns,.scGrid .scCard a {margin:auto 5px 6px;gap:3px}
   .scGrid .crBtns button {font-size:13px}
   .scCard strong,.scGrid .crBody h3,.scSpec,.scGrid .crBody p {margin-inline:7px}
-  .scGrid .crPhoto img {object-fit:cover}
+  .scGrid .scCard a, .scGrid .scCard .scChoose {font-size:13px}
 }
 @media(max-width:350px) {
   .scGrid .crBtns {grid-template-columns:1fr}
@@ -114,14 +131,13 @@ dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
 .scDetails small {display:block;color:var(--muted);font-size:14px;margin:10px 0}
 .scDetails code {font-weight:600;color:var(--ink)}
 .scDetails .scWarning {font-size:14px;color:var(--sub);line-height:1.4}
-.scDetails .btn {margin-top:10px}
 .scDetails strong {overflow-wrap:anywhere}
 .scRef {display:block;font-size:12px;line-height:1.35;color:var(--accent);font-weight:650;margin:10px 10px 0}
 .scCard .scRef + strong {margin-top:5px}
 .scGrid .scCard .scChoose {
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   background:var(--soft);color:var(--accent);font-size:14px;font-weight:700;
-  margin:auto 8px 8px;width:auto;min-height:38px;border-radius:9px;gap:5px
+  margin:auto 8px 8px;width:auto;min-height:44px;border-radius:9px;gap:5px
 }
 .scGrid .scCard .scChoose:hover {color:white;background:var(--fill)}
 .scNoPhoto {display:grid;place-items:center;background:var(--soft);cursor:default}
@@ -143,5 +159,4 @@ dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
   .scRef {font-size:11px}
   .scTitle h2 {font-size:20px}
   .scDetails strong {font-size:22px}
-  .scDetails .btn {width:100%}
 }

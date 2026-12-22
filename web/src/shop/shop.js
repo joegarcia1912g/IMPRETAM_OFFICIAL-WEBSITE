@@ -10,7 +10,7 @@ import { detail } from './orders.js'
 import { adminForm } from './admin.js'
 import './shop.css'
 
-import { pages } from './pages.js'
+import { pages, quoteOnly } from './pages.js'
 export function shop(root, page, key, tools) {
   let dead = false
   root.innerHTML = `<div class="wrap page soWrap"><a class="back" href="#inicio">${i('ArrowLeft', 16)} Inicio</a><div class="soTop"><h1>${pages[page]}</h1><nav id="shopNav"></nav></div><div id="soBody"><p>Abriendo el taller…</p></div></div>`
@@ -32,7 +32,8 @@ export function shop(root, page, key, tools) {
   }
   function fail(e) {
     if (!dead)
-      body.innerHTML = `<div class="soCard"><p>${esc(e.message)}</p><a class="btn" href="https://impretam-taller-mx.impretam0.chatgpt.site/${page}">Abrir tienda en línea</a></div>`
+      body.innerHTML = `<div class="soCard"><p>${esc(e.message)}</p><button type="button" class="btn" id="retryShop">Reintentar</button> <a class="linebtn" href="#tienda">Abrir catálogo</a></div>`
+    if (!dead) $('#retryShop', body).onclick = () => location.reload()
   }
   async function renderShop() {
     const rates = session?.rates || starter
@@ -43,7 +44,7 @@ export function shop(root, page, key, tools) {
     if (page === 'archivos') {
       body.innerHTML = `<div class="soCard soUploader">
     <label class="soDrop">${i('CloudUpload', 34)}<b>Elige o arrastra tu modelo</b><small>STL · 3MF · OBJ</small><input id="myFile" aria-label="Subir archivo 3D" type="file"></label>
-    <div><h2>Editar e imprimir</h2><p>Elige un archivo para abrirlo en el visor y ajustar su tamaño y orientación. Pulsa <b>Imprimir</b> para cotizarlo o guardar una copia en tu cuenta.</p>
+    <div><h2>Editar e imprimir</h2><p>Elige un archivo para ajustar su tamaño y orientación en el visor. Pulsa <b>Cotizar</b> para calcular un precio de referencia.</p>
     <div class="soActions"><button class="textbutton" id="soProject">${i('FolderOpen', 16)} Abrir proyecto .impretam</button></div>
     <small class="soFine">Hasta 24 MB por archivo o 32 MB para STL en el visor.</small></div></div>
     <div class="soTop"><h2>Modelos guardados</h2></div><div id="personal"></div>`
@@ -58,7 +59,9 @@ export function shop(root, page, key, tools) {
       $('#soProject').onclick = tools.pickProject
       const pane = $('#personal')
       if (!session) {
-        pane.innerHTML = '<p>Abre el sitio en línea para acceder a tus archivos guardados.</p>'
+        pane.innerHTML = quoteOnly
+          ? '<p>Puedes abrir archivos de este dispositivo. Para consultar los guardados en tu cuenta, inicia sesión en el taller.</p>' + accountLink()
+          : '<p>No pudimos conectar con tu cuenta. Vuelve a cargar la página.</p>'
         return
       }
       const files = await api('files')
@@ -121,7 +124,14 @@ export function shop(root, page, key, tools) {
         }
       return
     }
-    if (!session) throw Error('Inicia sesión en la tienda para ver el pedido.')
+    if (quoteOnly && ['carrito', 'checkout'].includes(page)) return checkout(body, 'carrito', rates, view)
+    if (quoteOnly) {
+      body.innerHTML = `<div class="soCard"><h2>Consulta tu pedido</h2>
+        <p>Si pediste por WhatsApp, consulta el estado en tu conversación con IMPRETAM. Para pedidos de tu cuenta, inicia sesión en el taller.</p>
+        <div class="soActions"><a class="btn" href="https://wa.me/528334318725" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>${accountLink()}</div></div>`
+      return
+    }
+    if (!session) throw Error('No pudimos conectar con la tienda.')
     if (page === 'carrito' || page === 'checkout') return checkout(body, page, rates, view)
     if (page === 'taller' && !session.admin)
       throw Error('Esta sección está disponible solo para IMPRETAM.')
@@ -145,7 +155,10 @@ export function shop(root, page, key, tools) {
           ),
     )
   }
-  if (page === 'tienda') {
+  function accountLink() {
+    return `<a class="linebtn" href="https://impretam-taller-mx.impretam0.chatgpt.site/${esc(location.hash)}" target="_blank" rel="noopener noreferrer">Iniciar sesión en el taller</a>`
+  }
+  if (page === 'tienda' || quoteOnly) {
     view()
   } else getSession(true).catch(() => {}).finally(view)
   return () => {

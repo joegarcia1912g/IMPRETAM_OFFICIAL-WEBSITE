@@ -6,6 +6,10 @@
 
 Consulta la [arquitectura y guía de motores](docs/engines/README.md), el [registro de licencias](THIRD_PARTY_NOTICES.txt), los [resultados y limitaciones](docs/engines/performance.md) y los [ejemplos STL y 3MF](examples/studio/README.md).
 
+## Abrir en Windows
+
+Con Node.js 24 instalado, haz doble clic en **Abrir IMPRETAM.cmd**. La primera vez necesita Internet para instalar las dependencias. Si el servidor aún no está activo, deja abierta la ventana que lo inicia. Abre [el inicio local](http://127.0.0.1:5173/#inicio) en esa misma computadora. En otra computadora usa el enlace público de arriba o inicia allí una copia del proyecto.
+
 ## Empezar en Codespaces
 
 Usa Node.js 24 y ejecuta estos comandos en la raíz del proyecto.
@@ -61,7 +65,7 @@ Trabaja en una rama por cambio. Ejecuta las pruebas y revisa la vista previa. Pa
 ## Base de datos y límites de cada entorno
 
 - **Codespaces y Node** guardan modelos, adjuntos STL, pedidos y tarifas en `.data/impretam.sqlite`. El archivo queda fuera de Git. Cada Codespace tiene su propia copia. Al eliminar el entorno se pierden los datos locales. Usa `IMPRETAM_DB` para indicar otra ruta de almacenamiento privado.
-- **GitHub Pages** abre las herramientas, los proyectos locales y el revisor STL en el navegador. Para cotizar una impresión hay que descargar el STL y abrirlo en el taller de Sites. Los pedidos usan su propia sesión. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
+- **GitHub Pages** permite diseñar y preparar una cotización sin iniciar sesión. El carrito se guarda en el navegador con precios de ejemplo. Descarga el STL o el 3MF y adjúntalo en WhatsApp para confirmar precio y plazo. Los archivos de cuenta y pedidos previos requieren una sesión en el taller de Sites. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
 - **Pruebas locales** usan una cookie de invitado de 30 días. Borrar la cookie desvincula esos pedidos del navegador. El modo local permite simular compras y carece de autenticación de administración y cobros reales. Mantén privado el servidor de pruebas.
 - **Esquema**. La [plantilla SQLite](drizzle/impretam-inicial.sqlite) contiene tarifas iniciales y cero pedidos, clientes o modelos. El arranque usa los archivos SQL por orden y registra cada migración aplicada. Para ampliar el esquema agrega el siguiente archivo numerado sin alterar migraciones aplicadas.
 - **Catálogo**. Los productos se mantienen en el módulo de catálogo. La base se usa para operaciones del taller. Las credenciales, archivos de clientes, bases de trabajo y STL de venta quedan fuera de Git.

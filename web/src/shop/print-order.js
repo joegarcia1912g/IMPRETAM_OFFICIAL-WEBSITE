@@ -1,6 +1,8 @@
 import { $, i, esc, toast, modal, download } from '../shared/common.js'
 import { analyzeSTL } from '../shared/print-rate.js'
-import { cost } from '../shared/tariff.js'
+import { cost, starter } from '../shared/tariff.js'
+import { quoteOnly } from './pages.js'
+import { extrusionTime } from './estimate.js'
 import { stl, mf } from '../export/export.js'
 import { api, getSession, items, save } from './session.js'
 import { money, metric, mini, thumbnail, demo, buying, notice, go } from './shop-ui.js'
@@ -56,28 +58,19 @@ export async function selectPrint(meta, blob, makeColorFile) {
       }
     }
   }
-  if (import.meta.env.MODE === 'production' && blob) {
-    const dialog = modal(
-      'Imprime con IMPRETAM',
-      `<p>Descarga tu STL y ábrelo en el taller para cotizar la impresión en México. El archivo no se transfiere automáticamente.</p>
-      <p class="soFine">${makeColorFile ? 'Tu diseño ya tiene colores. Comparte el 3MF con el taller para conservarlos.' : original ? 'Comparte también el archivo original con el taller para conservar los colores.' : 'El STL solo guarda la geometría.'}</p>
-      <div class="end">${colorButton}<button class="linebtn" id="saveForPrint">Descargar STL</button>
-      <a href="https://impretam-taller-mx.impretam0.chatgpt.site/#imprime" target="_blank" rel="noopener noreferrer" class="btn">Abrir taller</a></div>`,
-    )
-    attachColors(dialog)
-    $('#saveForPrint', dialog).onclick = () => download(blob, baseName + '.stl')
-    return
-  }
-  const d = modal('Pedir impresión', `<p>Calculando tu impresión…</p>`)
+  const d = modal(quoteOnly ? 'Cotizar impresión' : 'Pedir impresión', `<p id="calculatingPrint">Calculando tu impresión…</p>`)
+  const loading = $('#calculatingPrint', d)
   let r
   try {
-    r = (await getSession(true)).rates
+    r = quoteOnly ? starter : (await getSession(true)).rates
   } catch (e) {
-    d.innerHTML = `<p>${esc(e.message)}</p><div class="end"><button class="linebtn" id="leave">Volver</button><a href="https://impretam-taller-mx.impretam0.chatgpt.site/tienda" class="btn">Ir a la tienda</a></div>`
-    $('#leave', d).onclick = () => d.close()
+    if (!loading.isConnected || !d.open) return
+    loading.textContent = 'No se pudo conectar con el taller. ' + e.message
+    loading.insertAdjacentHTML('afterend', '<button class="btn" id="retryPrint">Reintentar</button>')
+    $('#retryPrint', d).onclick = () => selectPrint(meta, blob, makeColorFile)
     return
   }
-  if (!d.open) return
+  if (!d.open || !loading.isConnected) return
   const fixed = original || makeColorFile || meta.kind !== 'stl'
   const f = { ...meta, mat: meta.mat === 'PETG' ? 'PETG' : 'PLA',
     color: fixed ? 'Como el diseño' : 'Negro', qty: 1 }
@@ -85,23 +78,29 @@ export async function selectPrint(meta, blob, makeColorFile) {
   form.className = 'soPrint'
   form.innerHTML = `<div class="soHead">${mini(f)}<div><b>${esc(f.name)}</b><small>${metric(f)}</small>${f.nfc ? '<small>Con tag NFC</small>' : ''}</div></div>
  ${buying(f, r)}
- <details class="colorReview" ${original || makeColorFile ? 'open' : ''}>
+ <details class="soFine"><summary id="duration"></summary>Tiempo de extrusión para piezas macizas a 9 mm³/s. Puede variar con el relleno, los soportes y los cambios de color. El taller confirma la fecha de entrega.</details>
+ ${quoteOnly ? `<p class="soFine">Precio de ejemplo. El taller confirma el total por WhatsApp. El carrito guarda la referencia en este dispositivo, sin subir el archivo.</p>
+ <p>${original ? 'Adjunta el original en WhatsApp para conservar los colores. Para OBJ, incluye el MTL y las texturas en un ZIP.' : makeColorFile ? 'Descarga el 3MF y adjúntalo en WhatsApp para conservar los colores.' : 'Descarga el STL y adjúntalo en WhatsApp al solicitar tu cotización.'}</p>
+ ${colorButton}<button type="button" class="linebtn" id="saveForPrint">Descargar STL</button>` :
+ `<details class="colorReview" ${original || makeColorFile ? 'open' : ''}>
    <summary>${original ? 'Comparte el archivo original' : makeColorFile ? 'Envía el 3MF para conservar los colores' : 'Cómo enviar un modelo multicolor'}</summary>
-   <p>Imprimimos en México con hasta 4 colores por capa. El STL que se guarda para el pedido no conserva la distribución de colores del 3MF u OBJ. Solicita una revisión antes de pagar.</p>
-   <p>Envía el archivo original por WhatsApp. Para OBJ, incluye el MTL y las texturas en un ZIP. El archivo no se envía automáticamente.</p>
+   <p>${makeColorFile ? 'Descarga el 3MF y adjúntalo por WhatsApp.' : 'Adjunta el original por WhatsApp. Para OBJ, incluye el MTL y las texturas en un ZIP.'} El STL del pedido solo guarda la forma.</p>
    ${colorButton}
-   <a class="linebtn" href="https://wa.me/528334318725?text=${encodeURIComponent('Hola, IMPRETAM. Quiero revisar los colores de mi modelo y cotizar una impresión multicolor en México.')}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} Consultar por WhatsApp</a>
+   <a class="linebtn" href="https://wa.me/528334318725?text=${encodeURIComponent('Hola, IMPRETAM. Quiero cotizar una impresión con los colores de mi diseño.')}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp</a>
  </details>
- ${r.active ? '' : demo()}<p class="soFine">${blob ? 'Al guardar o agregar al carrito se sube una copia en STL a tu cuenta. ' : ''}El taller la recibirá cuando confirmes tu pedido. Los tonos en pantalla son aproximados.</p>
- <div class="soError" role="alert"></div><div class="end">${blob ? `<button type="button" id="soSave" class="linebtn">${i('CloudUpload', 17)} Solo guardar STL</button>` : ''}<button class="btn">${i('ShoppingCart', 17)} Agregar al carrito</button></div>`
-  $('p', d).replaceWith(form)
+ ${r.active ? '' : demo()}<p class="soFine">${blob ? 'El STL se guarda en tu cuenta. ' : ''}El taller lo recibe al confirmar tu pedido.</p>`}
+ <div class="soError" role="alert"></div><div class="end">${blob && !quoteOnly ? `<button type="button" id="soSave" class="linebtn">${i('CloudUpload', 17)} Solo guardar STL</button>` : ''}<button class="btn">${i('ShoppingCart', 17)} Agregar al carrito</button></div>`
+  loading.replaceWith(form)
+  if (quoteOnly) $('#saveForPrint', d).onclick = () => download(blob, baseName + '.stl')
   attachColors(form)
   const el = (k) => form.elements.namedItem(k)
   function update() {
     if (el('mat')) f.mat = el('mat').value
     if (el('color')) f.color = el('color').value
     f.qty = Number(el('qty').value)
-    $('#sub', d).textContent = form.checkValidity() ? money(cost(f, r)) : '—'
+    const valid = form.checkValidity()
+    $('#sub', d).textContent = valid ? money(cost(f, r)) : '—'
+    $('#duration', d).textContent = 'Extrusión estimada · ' + (valid ? extrusionTime(f.volume, f.qty) : '—')
     $('#formula', d).textContent =
       money((f.mat === 'PLA' ? r.pla : r.petg) * 100) +
       '/cm³ · Mínimo ' +
@@ -115,10 +114,10 @@ export async function selectPrint(meta, blob, makeColorFile) {
   async function confirm(add) {
     if (form.inert) return
     form.inert = true
-    $('.soError', d).textContent = blob && !done ? 'Guardando tu archivo…' : ''
+    $('.soError', d).textContent = !quoteOnly && blob && !done ? 'Guardando tu archivo…' : ''
     try {
       if (add && items().length >= 12) throw Error('Puedes pedir hasta 12 modelos distintos a la vez.')
-      if (!done) done = (await upload(blob, f)).id
+      if (!quoteOnly && !done) done = (await upload(blob, f)).id
       if (add) save([...items(), { ...f, id: done }])
       d.close()
       if (!add) {
@@ -134,7 +133,7 @@ export async function selectPrint(meta, blob, makeColorFile) {
       form.inert = false
     }
   }
-  if (blob) $('#soSave', d).onclick = () => confirm(false)
+  if (blob && !quoteOnly) $('#soSave', d).onclick = () => confirm(false)
   form.onsubmit = (e) => {
     e.preventDefault()
     confirm(true)

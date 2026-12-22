@@ -15,7 +15,7 @@ export const rolls = [
   file: 'pla-' + color.toLowerCase() + '.jpg',
   category: 'filamentos',
   spec: 'PLA · 1.75 mm',
-  info: 'Para figuras, prototipos y piezas decorativas. Confirma el tono y la presentación de la bobina con el taller.',
+  info: 'Para figuras, prototipos y piezas decorativas. La consulta incluye el tono y el diámetro del filamento.',
 }))
 
 const localPhotos = {
@@ -80,13 +80,34 @@ export function findPart(part, terms) {
   return part.variants.findIndex((v) => remaining.every((t) => v.includes(t)))
 }
 
+// A variant can override the product's price or delivery estimate.
+const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0 })
+export function productOffer(p, option) {
+  const amount = option?.priceMXN ?? p.priceMXN
+  return {
+    price: Number.isFinite(amount) && amount > 0 ? mxn.format(amount) + ' MXN' : '',
+    delivery: String(option?.deliveryTime ?? p.deliveryTime ?? '').trim(),
+  }
+}
+
+export function showcase(rows) {
+  const sold = rows.filter(p => Number.isSafeInteger(p.unitsSold) && p.unitsSold > 0)
+  if (sold.length >= 2) {
+    sold.sort((a, b) => b.unitsSold - a.unitsSold)
+    return { title: 'Más vendidos', products: sold.slice(0, 4) }
+  }
+  const picks = [rolls[0], rows.find(p => p.term === 'FAH019'), rolls[1], rows.find(p => p.term === 'FAH012')]
+  return { title: 'Productos destacados', products: picks.filter(p => p && rows.includes(p)) }
+}
+
 export function quoteLink(p, option) {
   const sku = option?.sku || p.sku
   const details = [p.spec, option?.label, sku && 'Ref. ' + sku].filter(Boolean).join(' · ')
   return (
     'https://wa.me/528334318725?text=' +
     encodeURIComponent(
-      'Hola IMPRETAM, ¿qué precio y disponibilidad tienen para ' + p.name + ' (' + details + ')?',
+      'Hola IMPRETAM, ¿me confirman el precio, la disponibilidad y el plazo de entrega de ' +
+        p.name + ' (' + details + ')?',
     )
   )
 }

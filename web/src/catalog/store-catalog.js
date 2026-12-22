@@ -4,7 +4,9 @@ import {
   sections,
   loadParts,
   partPhoto,
+  productOffer,
   quoteLink,
+  showcase,
   normalizeProduct,
   findPart,
 } from './products.js'
@@ -37,8 +39,13 @@ function onImageError(event) {
   if (area.matches('.scZoom')) area.disabled = true
 }
 
+function offerLabel(p, option) {
+  const { price, delivery } = productOffer(p, option)
+  return `${price ? `<b>${esc(price)}</b>` : ''}${delivery ? `<small>Entrega · ${esc(delivery)}</small>` : ''}`
+}
+
 function preview(rows, index, position) {
-  const d = modal('Vista de producto', '<div class="scViewer"></div>')
+  const d = modal('Vista de producto', '<div class="scViewer scSupply"></div>')
   const pane = d.querySelector('.scViewer')
   pane.addEventListener('error', onImageError, true)
   function show(delta) {
@@ -53,7 +60,7 @@ function preview(rows, index, position) {
       </select></label>`
       : ''
     pane.innerHTML = `<button class="scZoom" aria-label="Ampliar foto" aria-pressed="false">
-      <img referrerpolicy="no-referrer" src="${esc(photo(p, choice, 768))}" alt="${esc(p.name)}"><span>${i('ZoomIn', 20)}</span></button>
+      <img referrerpolicy="no-referrer" src="${esc(photo(p, choice, 1024))}" alt="${esc(p.name)}"><span>${i('ZoomIn', 20)}</span></button>
       <div class="scDetails" aria-live="polite">
       ${p.family ? `<small>${esc(p.family)}</small>` : ''}
       <strong>${esc(p.name)}</strong>
@@ -61,7 +68,11 @@ function preview(rows, index, position) {
       ${options}
       ${ref ? `<small>Referencia <code>${esc(ref)}</code></small>` : ''}
       ${p.note ? `<p class="scWarning">${esc(p.note)}</p>` : ''}
-      <a class="btn" href="${quoteLink(p, choice)}" target="_blank" rel="noopener noreferrer">Cotizar por WhatsApp</a></div>
+      </div>
+      <div class="scBuy">
+        <div class="scOffer" aria-live="polite">${offerLabel(p, choice)}</div>
+        <a class="btn" href="${quoteLink(p, choice)}" target="_blank" rel="noopener noreferrer">${i('MessageCircle', 18)} Cotizar por WhatsApp</a>
+      </div>
       ${
         rows.length > 1
           ? `<div class="scPager"><button class="icon" aria-label="Producto anterior">${i('ChevronLeft')}</button>
@@ -80,9 +91,10 @@ function preview(rows, index, position) {
         setZoom(false)
         zoom.disabled = false
         zoom.classList.remove('scNoPhoto')
-        zoom.querySelector('img').src = photo(p, option, 768)
+        zoom.querySelector('img').src = photo(p, option, 1024)
         pane.querySelector('code').textContent = option.sku
-        pane.querySelector('.scDetails a').href = quoteLink(p, option)
+        pane.querySelector('.scOffer').innerHTML = offerLabel(p, option)
+        pane.querySelector('.scBuy a').href = quoteLink(p, option)
       }
     zoom.onclick = (e) => {
       const rect = zoom.getBoundingClientRect()
@@ -121,7 +133,8 @@ const productIndex = [
 export async function searchProducts(query) {
   const terms = normalizeProduct(query).split(/\s+/)
   const hits = productIndex.filter((p) => matchesSearch(p.words, terms))
-  const parts = await loadParts()
+  // Keep locally bundled matches available if the parts chunk cannot load.
+  const parts = await loadParts().catch(() => [])
   for (const p of parts) {
     const option = findPart(p, terms)
     if (option < 0) continue
@@ -159,13 +172,14 @@ function supplyCard(p, idx, option) {
   const spec = esc(p.spec)
   const cta = choice
     ? `<button class="scChoose" data-product="${idx}" aria-label="Elegir opción de ${label}">Ver ${p.options.length} opciones ${i('ChevronRight', 16)}</button>`
-    : `<a href="${quoteLink(p)}" target="_blank" rel="noopener noreferrer" aria-label="Cotizar ${label} por WhatsApp">${i('MessageCircle', 16)} Cotizar</a>`
+    : `<a href="${quoteLink(p)}" target="_blank" rel="noopener noreferrer" aria-label="Cotizar ${label} por WhatsApp">${i('MessageCircle', 16)} ${productOffer(p).price ? 'Cotizar' : 'Consultar precio'}</a>`
   return `<article class="scCard">
       <button data-product="${idx}" aria-label="Ver ${label}, ${spec}">
         <span class="scPhoto"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(photo(p, choice))}" alt="${label}"><span>${i('ZoomIn', 16)}</span></span>
         ${ref ? `<small class="scRef">${esc(ref)}${choice ? ' · ' + esc(choice.label) : ''}</small>` : ''}
         <strong>${p.hex ? `<span class="scColor" style="background:${p.hex}"></span>` : ''}${label}</strong>
         <span class="scSpec">${spec}</span>
+        <span class="scOffer">${offerLabel(p, choice)}</span>
       </button>${cta}
     </article>`
 }
@@ -200,6 +214,7 @@ export function mountCatalog(body, key, term) {
       .join('')}</nav>
     <label>${i('Search', 19)}<input type="search" aria-label="Buscar productos" placeholder="${own ? 'Buscar llaveros' : partsOnly ? 'Pieza, modelo o código' : 'Buscar productos'}"></label></div>
     ${partsOnly ? '<div class="scFilters"></div>' : ''}
+    ${includeParts ? '<div class="scLoadError" hidden></div>' : ''}
     <section class="scResults" aria-label="Productos"><p role="status">Cargando catálogo…</p></section>
     <p class="scCredit" hidden>Fotos y referencias de <a href="https://www.mexicomakers.com.mx/collections/accesorios-y-refacciones-para-impresoras-3d-mexico-makers" target="_blank" rel="noopener noreferrer">México Makers</a>. Confirma compatibilidad, precio y disponibilidad con IMPRETAM.</p>`
   const input = body.querySelector('.scBar input')
@@ -211,7 +226,7 @@ export function mountCatalog(body, key, term) {
   const results = body.querySelector('.scResults')
   const filters = body.querySelector('.scFilters')
   const title = own
-    ? 'Creaciones IMPRETAM'
+    ? 'Galería de llaveros'
     : partsOnly
       ? 'Repuestos Bambu Lab'
       : category === 'todo'
@@ -248,14 +263,21 @@ export function mountCatalog(body, key, term) {
     const count = originals.length + rows.length
     const pages = Math.ceil(count / pageSize)
     const start = page * pageSize
-    const first = Math.max(0, start - originals.length)
+    const picks = category === 'todo' && !input.value.trim() ? showcase(rows) : { products: [] }
+    const featured = picks.products
+    const products = featured.length ? [...featured, ...rows.filter(p => !featured.includes(p))] : rows
+    const first = Math.max(featured.length, start - originals.length)
     const last = start + pageSize - originals.length
     const cards = originals.slice(start, start + pageSize)
-    if (last > 0)
-      cards.push(...rows.slice(first, last).map((p, n) => supplyCard(p, first + n, position(p))))
+    if (last > first)
+      cards.push(...products.slice(first, last).map((p, n) => supplyCard(p, first + n, position(p))))
+    const spotlight = !page && featured.length
+      ? `<section class="scSpotlight"><div class="scTitle"><h2>${picks.title}</h2></div>
+        <div class="scGrid">${featured.map((p, n) => supplyCard(p, n, position(p))).join('')}</div></section>`
+      : ''
     body.querySelector('.scCredit').hidden = !rows.length
     results.innerHTML = count
-      ? `<div class="scTitle"><h2>${title}</h2><span role="status">${count} ${count === 1 ? 'producto' : 'productos'}</span></div>
+      ? `${spotlight}<div class="scTitle"><h2>${title}</h2><span role="status">${count} ${count === 1 ? 'producto' : 'productos'}</span></div>
       <div class="scGrid">${cards.join('')}</div>
       ${
         pages > 1
@@ -264,12 +286,11 @@ export function mountCatalog(body, key, term) {
         <span>Página ${page + 1} de ${pages}</span>
         <button class="linebtn" ${page + 1 === pages ? 'disabled' : ''}>Siguiente ${i('ChevronRight', 16)}</button></nav>`
           : ''
-      }
-      ${originals.length && !page ? '<p class="crNote">Elige el archivo STL o pide el llavero impreso. Confirma precio y entrega por WhatsApp.</p>' : ''}`
+      }`
       : '<div class="soCard soEmpty"><p role="status">No hay productos con estos filtros.</p><button class="linebtn">Limpiar búsqueda</button></div>'
     results
       .querySelectorAll('[data-product]')
-      .forEach((b) => (b.onclick = () => preview(rows, Number(b.dataset.product), position)))
+      .forEach((b) => (b.onclick = () => preview(products, Number(b.dataset.product), position)))
     results.querySelectorAll('.scPages button').forEach(
       (b, j) =>
         (b.onclick = () => {
@@ -293,9 +314,13 @@ export function mountCatalog(body, key, term) {
   }
   if (!includeParts) return display([])
   loadParts().then(display, () => {
-    results.innerHTML =
+    if (partsOnly) results.innerHTML = ''
+    else display([])
+    const error = body.querySelector('.scLoadError')
+    error.hidden = false
+    error.innerHTML =
       '<p role="alert">No se pudo cargar el catálogo de repuestos.</p><button class="linebtn">Volver a intentar</button>'
-    results.querySelector('button').onclick = () =>
+    error.querySelector('button').onclick = () =>
       mountCatalog(body, key, encodeURIComponent(input.value))
   })
 }

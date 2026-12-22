@@ -209,7 +209,12 @@ export function picture(id) {
   return `<img class="pic toolRender" alt="" loading="lazy" decoding="async" width="450" height="300" src="${src}">`
 }
 export function card(a) {
-  return `<article class="tool"><a href="${a.path}"><div class="thumb">${picture(a.img)}</div><div class="tooltxt"><h3>${a.title}</h3><p>${a.desc}</p></div></a>${nfcTools.includes(a.id) ? `<a class="nfcShortcut" href="${a.path}/nfc" aria-label="Personalizar NFC en ${a.title}">NFC</a>` : ''}${fav(a.id)}</article>`
+  const preview = a.path.startsWith('#crear/') && a.id !== 'stl'
+  return `<article class="tool"><a href="${a.path}"><div class="thumb">${picture(a.img)}</div>
+    <div class="tooltxt">${preview ? '<span class="toolTag">Personalizable</span>' : ''}
+      <h3>${a.title}</h3><p>${a.desc}</p></div></a>
+    ${preview ? `<button type="button" data-preview-tool="${a.id}" aria-label="Ver ${a.title} en 3D" aria-haspopup="dialog">${i('Box', 17)} Ver en 3D</button>` : ''}
+    ${nfcTools.includes(a.id) ? `<a class="nfcShortcut" href="${a.path}/nfc" aria-label="Personalizar NFC en ${a.title}">NFC</a>` : ''}${fav(a.id)}</article>`
 }
 export const cards = (list) => '<div class="gallery">' + list.map(card).join('') + '</div>'
 export const chips = (active) =>

@@ -1,3 +1,6 @@
+// GitHub Pages only serves static files. Quotes stay in this browser.
+export const quoteOnly = import.meta.env.MODE === 'production'
+
 export const pages = {
   tienda: 'Tienda',
   archivos: 'Mis archivos 3D',

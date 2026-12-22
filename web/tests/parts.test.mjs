@@ -6,11 +6,25 @@ import {
   normalizeProduct,
   quoteLink,
   partPhoto,
+  productOffer,
+  showcase,
+  rolls,
 } from '../src/catalog/products.js'
 import { photoType, modelSearchLinks } from '../src/catalog/visual-photo.js'
 import models from '../src/catalog/model-signatures.js'
 
 const parts = await loadParts()
+assert.deepEqual(productOffer(rolls[0]), { price: '', delivery: '' })
+assert.deepEqual(productOffer({ priceMXN: 200, deliveryTime: '3 días' }, { priceMXN: 125 }), {
+  price: '$125 MXN',
+  delivery: '3 días',
+})
+const featured = showcase([...rolls, ...parts])
+assert.equal(featured.title, 'Productos destacados')
+assert.equal(new Set(featured.products).size, 4)
+const ranked = showcase([{ unitsSold: 3 }, { unitsSold: 0 }, { unitsSold: 9 }])
+assert.equal(ranked.title, 'Más vendidos')
+assert.deepEqual(ranked.products.map(p => p.unitsSold), [9, 3])
 assert.equal(await loadParts(), parts)
 const ids = new Set()
 for (const part of parts) {

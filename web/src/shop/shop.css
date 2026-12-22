@@ -390,6 +390,12 @@
 .soPrint .end {
   gap: 10px;
   flex-wrap: wrap;
+  position: sticky;
+  bottom: -25px;
+  background: var(--paper);
+  padding: 10px 0 16px;
+  border-top: 1px solid var(--line);
+  z-index: 1;
 }
 .soPrint .end button {
   flex: 1;
@@ -402,6 +408,29 @@
 }
 .soPrint .soHead {
   margin: 17px 0;
+}
+.soPrint > .linebtn,
+.soPrint .colorReview .linebtn {
+  margin: 6px 4px 0 0;
+  font-size: 13px;
+  padding-inline: 10px;
+}
+.soPrint details.soFine {
+  margin: 4px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.soPrint details.soFine summary {
+  font-size: 13px;
+  padding: 6px 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .soPrint .end .btn {
+    flex-basis: 100%;
+  }
 }
 .soError:not(:empty) {
   margin: 12px 0;

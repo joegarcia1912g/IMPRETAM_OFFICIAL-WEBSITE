@@ -1,4 +1,5 @@
 import { $, read, store } from '../shared/common.js'
+import { quoteOnly } from './pages.js'
 
 export let session
 let connecting
@@ -36,7 +37,7 @@ export function getSession(refresh = false) {
 }
 export function initShop() {
   const restoreCart = () => {
-    if (session) return updateCart()
+    if (quoteOnly || session) return updateCart()
     try {
       if (
         Object.keys(localStorage).some(
@@ -53,8 +54,8 @@ export function initShop() {
     if (!event.key || event.key.startsWith('forma.carrito.')) restoreCart()
   })
 }
-const bucket = () => 'carrito.' + session.account
-export const items = () => (session ? read(bucket(), []) : [])
+const bucket = () => 'carrito.' + (quoteOnly ? 'publico' : session.account)
+export const items = () => (quoteOnly || session ? read(bucket(), []) : [])
 const count = () => items().reduce((n, x) => n + x.qty, 0)
 export function save(rows) {
   if (!store(bucket(), rows))
