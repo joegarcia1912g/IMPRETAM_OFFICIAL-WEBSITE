@@ -1,27 +1,63 @@
 import { modal } from '../shared/common.js'
-import { BufferGeometry, BufferAttribute } from 'three'
+import { Box3, BufferGeometry, BufferAttribute, Vector3 } from 'three'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import Motor from '../flex/worker.js?worker'
+import Preview from './stl-preview.worker.js?worker'
+import { previewFaces, stlQuoteFaces } from './stl-preview.js'
+
+async function lightweight(file, faces, { signal, lowPower, progress }) {
+  signal?.throwIfAborted()
+  const worker = new Preview()
+  let cancel
+  try {
+    const data = await new Promise((resolve, reject) => {
+      cancel = () => reject(Error('Importación cancelada.'))
+      signal?.addEventListener('abort', cancel, { once: true })
+      worker.onerror = () => reject(Error('No se pudo preparar la vista ligera del STL.'))
+      worker.onmessage = ({ data }) => {
+        if (data.progress != null) progress?.(data.progress)
+        else if (data.error) reject(Error(data.error))
+        else resolve(data)
+      }
+      worker.postMessage({ file, faces, lowPower })
+    })
+    const geo = new BufferGeometry()
+    geo.setAttribute('position', new BufferAttribute(data.position, 3))
+    geo.setIndex(new BufferAttribute(data.index, 1))
+    geo.computeVertexNormals()
+    // The decimated surface can omit extrema. Frame and measure the original.
+    geo.boundingBox = new Box3().setFromCenterAndSize(new Vector3(), new Vector3(...data.size))
+    geo.userData.previewFaces = faces
+    return geo
+  } finally {
+    signal?.removeEventListener('abort', cancel)
+    worker.terminate()
+  }
+}
 
 // Keep the permissive STL viewer for surface-only files, too. The Flexi
 // engine does its own solid validation before creating any hinges.
-export async function readGeometry(file, buildItem = 'ask', active = () => true) {
+export async function readGeometry(file, buildItem = 'ask', active = () => true, options = {}) {
   const stl = /\.stl$/i.test(file.name)
-  if (!/\.(stl|3mf|obj)$/i.test(file.name) || file.size > (stl ? 32000000 : 24000000))
-    throw Error('Usa un STL de hasta 32 MB o un 3MF u OBJ de hasta 24 MB.')
+  if (!stl && (!/\.(3mf|obj)$/i.test(file.name) || file.size > 24000000))
+    throw Error('Usa un STL binario de hasta 160 MB, un STL ASCII de hasta 32 MB o un 3MF u OBJ de hasta 24 MB.')
+  if (stl) {
+    const faces = await previewFaces(file)
+    if (!active()) throw Error('Importación cancelada.')
+    if (faces) return lightweight(file, faces, options)
+  }
   const raw = await file.arrayBuffer()
   if (stl) {
-    if (raw.byteLength < 84) throw Error('El STL está incompleto.')
-    const n = new DataView(raw).getUint32(80, true)
-    if (n * 50 + 84 > raw.byteLength && !/^\s*solid/i.test(new TextDecoder().decode(raw.slice(0, 120))))
-      throw Error('El STL está incompleto.')
+    let geometry
     try {
-      const geometry = new STLLoader().parse(raw)
-      geometry.userData.painted = !!geometry.hasColors
-      return geometry
+      geometry = new STLLoader().parse(raw)
     } catch {
       throw Error('No pudimos leer el archivo STL.')
     }
+    if (geometry.attributes.position.count > stlQuoteFaces * 3)
+      throw Error('Para más de 600 000 triángulos, exporta el STL en binario.')
+    geometry.userData.painted = !!geometry.hasColors
+    return geometry
   }
   const reader = new Motor()
   let timer
@@ -45,6 +81,8 @@ export async function readGeometry(file, buildItem = 'ask', active = () => true)
       result = await process(result.file)
     }
     const count = result.meshes.reduce((n, m) => n + m.ix.length, 0)
+    if (count > stlQuoteFaces * 3)
+      throw Error('Para más de 600 000 triángulos, abre una copia en formato STL binario.')
     const arr = new Float32Array(count * 3)
     let offset = 0
     for (const { pos, ix } of result.meshes)

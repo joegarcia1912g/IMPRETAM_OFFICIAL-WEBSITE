@@ -27,19 +27,40 @@ export function layerMidpoint(height, index, modelHeight) {
   return (low + Math.min(modelHeight, index * height)) / 2
 }
 
-// Called in the worker only after inspection succeeds. Retain one binary
-// model, and compute just the requested section rather than all its layers.
-export function slicer(binary) {
+// One reference per face. An interval belongs to the smallest node that
+// covers its height range. Each cut visits one leaf and its ancestors only.
+export function slicer(binary, origin, height) {
   const source = new DataView(binary)
   const f = p => source.getFloat32(p, true)
-  const min = [Infinity, Infinity, Infinity]
-  for (let p = 96; p < binary.byteLength; p += 50)
-    for (let k = 0; k < 9; k++) min[k % 3] = Math.min(min[k % 3], f(p + 4 * k))
+  const min = origin ?? [Infinity, Infinity, Infinity]
+  if (!origin) {
+    let top = -Infinity
+    for (let p = 96; p < binary.byteLength; p += 50) {
+      for (let k = 0; k < 9; k++) min[k % 3] = Math.min(min[k % 3], f(p + 4 * k))
+      top = Math.max(top, f(p + 8), f(p + 20), f(p + 32))
+    }
+    height = top - min[2]
+  }
+  const count = source.getUint32(80, true)
+  const buckets = 512
+  const heads = new Uint32Array(buckets * 2)
+  const next = new Uint32Array(count + 1)
+  const bin = z => buckets + Math.max(0, Math.min(buckets - 1, Math.floor((z - min[2]) * buckets / height)))
+  for (let i = 1, p = 96; i <= count; i++, p += 50) {
+    const a = f(p + 8), b = f(p + 20), c = f(p + 32)
+    if (a === b && b === c) continue
+    const low = bin(Math.min(a, b, c)), high = bin(Math.max(a, b, c))
+    const node = low >>> (32 - Math.clz32(low ^ high))
+    next[i] = heads[node]
+    heads[node] = i
+  }
   return z => {
     const plane = min[2] + z
-    const edges = []
+    let edges = new Float32Array(Math.min(4096, count * 4))
+    let used = 0
     const section = new Float64Array(4)
-    for (let p = 96; p < binary.byteLength; p += 50) {
+    for (let node = bin(plane); node; node >>= 1) for (let index = heads[node]; index; index = next[index]) {
+      const p = 96 + (index - 1) * 50
       const a = f(p + 8), b = f(p + 20), c = f(p + 32)
       if (Math.min(a, b, c) > plane || Math.max(a, b, c) <= plane) continue
       let count = 0
@@ -52,9 +73,15 @@ export function slicer(binary) {
         section[count++] = f(u) + t * (f(v) - f(u)) - min[0]
         section[count++] = f(u + 4) + t * (f(v + 4) - f(u + 4)) - min[1]
       }
-      if (section[0] !== section[2] || section[1] !== section[3])
-        edges.push(section[0], section[1], section[2], section[3])
+      if (section[0] === section[2] && section[1] === section[3]) continue
+      if (used === edges.length) {
+        const grown = new Float32Array(Math.min(count * 4, used * 2))
+        grown.set(edges)
+        edges = grown
+      }
+      edges.set(section, used)
+      used += 4
     }
-    return Float32Array.from(edges)
+    return edges.subarray(0, used)
   }
 }

@@ -1,13 +1,15 @@
 import { nfcTools } from '../shared/nfc-tools.js'
 import { orderPrint } from '../shop/print-order.js'
-import { Group, Mesh, MeshStandardMaterial } from 'three'
+import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three'
 import { readGeometry, takeQueuedModel } from './model-import.js'
+import { openModelSources } from '../tools/model-link-form.js'
+import { reviewModel, takeBuildItem } from '../tools/model-transfer.js'
 import { registerEditors, takeProject, pickProject, openProject, projectOptions, packProject } from './project-file.js'
 import { createProjectAutosave, mountDrafts } from './project-autosave.js'
 import { fontPicker } from './font-picker.js'
 import { tagPanel, pocketMessage } from './nfc.js'
 import { nfcDefaults } from '../geometry/pocket.js'
-import { $, $$, esc, i, toast, iconButton, fav, store, read, modal, jump, cleanImg } from '../shared/common.js'
+import { $, $$, esc, i, toast, iconButton, fav, store, read, modal, jump, cleanImg, download } from '../shared/common.js'
 import { textModels } from '../geometry/text-models.js'
 import { shapes } from '../geometry/shapes.js'
 import { home } from '../geometry/home.js'
@@ -59,6 +61,10 @@ const scaleModel = {
   ],
   build(p) {
     if (!p.archivo) throw Error('Elige un archivo STL, 3MF u OBJ para comenzar.')
+    if (p.archivo.userData.previewFaces) {
+      const material = new MeshStandardMaterial({ color: p.color, flatShading: true, side: DoubleSide })
+      return new Group().add(new Mesh(p.archivo, material))
+    }
     const geo = p.archivo.clone()
     geo.center()
     geo.rotateX((p.X * Math.PI) / 180)
@@ -206,7 +212,8 @@ export function edit(root, id, uid, printing = false) {
   if (id === 'anfora' && !row && !imported) defaults.acabado = 'rombos'
   if (id === 'imagen' && !row && !imported) defaults.contorno = 'suavizar'
   let p = { ...defaults, ...row?.p, ...imported?.p }
-  let sourceFile, syncTarget, loadingSource = false
+  let sourceFile, syncTarget, fileController, loadingSource = false
+  const previewOnly = () => !!p.archivo?.userData?.previewFaces
   const projectName = () =>
     row?.name || p.texto || baseName.replace(/\.(stl|3mf|obj)$/i, '') || imported?.name || a.title
   const projectState = () => ({ id, p: { ...p }, source: sourceFile, name: projectName() })
@@ -260,7 +267,7 @@ export function edit(root, id, uid, printing = false) {
   let summarize, initial = p.nfc ? 4 : 0
   const buy = $('#buyModel')
   buy.onclick = () => {
-    if (!buy.disabled && live)
+    if (!buy.disabled && live && !previewOnly())
       orderPrint(live.clone(), {
         kind: id,
         name: baseName || a.title + (p.texto ? ' · ' + p.texto : ''),
@@ -283,9 +290,11 @@ export function edit(root, id, uid, printing = false) {
   })
   const lock = (value) => {
     ready = !value
-    const blocked = value || studio.report(live)
+    const blocked = value || (!previewOnly() && studio.report(live))
     exportB.disabled = blocked
-    buy.disabled = blocked
+    buy.disabled = blocked || previewOnly()
+    const review = $('#reviewOriginal', root)
+    if (review) review.disabled = value
     studio.lock(value)
     if (saveB) saveB.disabled = value
     const target = $('.sizeTarget button', root)
@@ -361,6 +370,11 @@ export function edit(root, id, uid, printing = false) {
         nfc?.update(live)
         notice.textContent = ''
         lock(false)
+        if (previewOnly()) {
+          latest = null
+          openingProject = false
+          return
+        }
         // Freeze only successfully rendered parameters, never the transient invalid form.
         latest = projectState()
         if (!openingProject && (revision > 1 || (id === 'litofania' && p.imagen && !row))) auto.changed()
@@ -391,7 +405,10 @@ export function edit(root, id, uid, printing = false) {
   async function takeFile(file, f, buildItem) {
     if (!file) return
     if (/\.impretam$/i.test(file.name)) return openProject(file)
+    if (id === 'stl' && f.type === 'file' && /\.(3mf|zip)$/i.test(file.name) && buildItem === undefined)
+      return openModelSources((chosen, item) => takeFile(chosen, f, item), [file])
     const ticket = ++inputRev
+    fileController?.abort()
     clearTimeout(timer)
     rev++
     loadingSource = true
@@ -399,7 +416,13 @@ export function edit(root, id, uid, printing = false) {
     notice.textContent = f.type === 'file' ? 'Abriendo modelo…' : 'Leyendo imagen…'
     try {
       if (f.type === 'file') {
-        const geo = await readGeometry(file, buildItem, () => !dead && ticket === inputRev)
+        fileController = new AbortController()
+        const active = () => !dead && ticket === inputRev
+        const geo = await readGeometry(file, buildItem, active, {
+          signal: fileController.signal,
+          lowPower: view.lowPower,
+          progress: n => { if (active()) notice.textContent = 'Preparando vista ligera… ' + n + ' %' },
+        })
         if (dead || ticket !== inputRev) {
           geo.dispose()
           return
@@ -416,6 +439,10 @@ export function edit(root, id, uid, printing = false) {
           latest = null
         }
         p.archivo?.dispose?.()
+        if (geo.userData.previewFaces || previewOnly()) {
+          p = { ...defaults }
+          syncTarget = undefined
+        }
         p.archivo = geo
         p.buildItem = geo.userData.buildItem
         sourceFile = file
@@ -447,6 +474,11 @@ export function edit(root, id, uid, printing = false) {
       toast(message + (live ? ' Se conserva el diseño anterior.' : ''))
     }
   }
+  function takeFiles(files, field) {
+    if (id === 'stl' && files?.length > 1)
+      return openModelSources((file, item) => takeFile(file, field, item), Array.from(files))
+    takeFile(files?.[0], field)
+  }
   function showInks(){
     if (!imageTools[id]) return
     for (let i = 0; i < 3; i++) {
@@ -455,8 +487,18 @@ export function edit(root, id, uid, printing = false) {
     }
   }
   let showDetails = false
+  const originalHint = id === 'stl' ? $('.hint span', root)?.textContent : ''
   function drawFields() {
     fields.replaceChildren()
+    const limited = previewOnly()
+    if (id === 'stl') {
+      backup.hidden = limited
+      $('#studioSettings', root).hidden = limited
+      exportB.innerHTML = i('Download', 17) + (limited ? ' Descargar original' : ' Exportar')
+      $('.hint span', root).textContent = limited
+        ? 'Vista ligera. Las medidas corresponden al STL original. Para editar o cotizar, simplifica una copia a 600 000 triángulos o menos y hasta 32 MB.'
+        : originalHint
+    }
     const advanced = document.createElement('details')
     if (isClicker) {
       advanced.className = 'buildDetails'
@@ -465,6 +507,7 @@ export function edit(root, id, uid, printing = false) {
       advanced.ontoggle = () => { showDetails = advanced.open }
     }
     for (let f of m.fields) {
+      if (limited && f.type !== 'file') continue
       if (id === 'stl' && f.key === 'color' && p.archivo?.userData?.painted) {
         const note = document.createElement('p')
         note.className = 'small'
@@ -571,7 +614,37 @@ export function edit(root, id, uid, printing = false) {
         }
       }
       if (input.type === 'file') {
-        input.onchange = () => takeFile(input.files[0], f)
+        input.onchange = () => {
+          const files = Array.from(input.files)
+          input.value = ''
+          takeFiles(files, f)
+        }
+        if (id === 'stl') {
+          input.accept = '.stl,.3mf,.obj,.zip,.impretam'
+          input.multiple = true
+          const sources = document.createElement('button')
+          sources.className = 'textbutton modelSourceButton'
+          sources.type = 'button'
+          sources.innerHTML = i('Link',16) + ' Pegar enlace o abrir ZIP'
+          sources.onclick = () => openModelSources((file, item) => takeFile(file, f, item))
+          el.append(sources)
+          const info = document.createElement('p')
+          info.className = 'small'
+          if (limited) info.textContent = p.archivo.userData.previewFaces.toLocaleString('es-MX') +
+            ' triángulos · Vista ligera del original, sin cambios de escala ni color.'
+          else if (!sourceFile) info.textContent = 'STL binario hasta 160 MB y 3 millones de triángulos. STL ASCII 32 MB, 3MF 80 MB, ZIP 180 MB y OBJ 24 MB.'
+          if (sourceFile && /\.(stl|3mf)$/i.test(sourceFile.name)) {
+            const review = document.createElement('button')
+            review.id = 'reviewOriginal'
+            review.className = 'linebtn'
+            review.type = 'button'
+            review.innerHTML = i('Scan',17) + ' Revisar impresión'
+            review.onclick = () => reviewModel(sourceFile, p.buildItem)
+            if (!limited) info.textContent = 'El revisor usa la escala y orientación originales del archivo.'
+            el.append(review)
+          }
+          if (info.textContent) el.append(info)
+        }
         continue
       }
       function mark() {
@@ -625,17 +698,18 @@ export function edit(root, id, uid, printing = false) {
   const drop = m.fields.find((f) => ['image', 'file', 'artwork'].includes(f.type))
   if (id === 'stl') {
     const file = imported?.source || takeQueuedModel()
-    if (file) takeFile(file, drop, imported ? (p.buildItem ?? -1) : undefined)
+    if (file) takeFile(file, drop, imported ? (p.buildItem ?? -1) : takeBuildItem(file))
   }
   if (drop) {
     $('.workbench').ondragover = (e) => e.preventDefault()
     $('.workbench').ondrop = (e) => {
       e.preventDefault()
-      takeFile(e.dataTransfer.files?.[0], drop)
+      takeFiles(e.dataTransfer.files, drop)
     }
   }
   $('#reset').onclick = () => {
     inputRev++
+    fileController?.abort()
     loadingSource = false
     if (imageTools[id]) baseName = ''
     p = { ...defaults, ...(p.archivo ? { archivo: p.archivo, buildItem: p.buildItem } : {}) }
@@ -715,6 +789,7 @@ export function edit(root, id, uid, printing = false) {
       }
     }
   exportB.onclick = () => {
+    if (previewOnly()) return download(sourceFile, sourceFile.name)
     const name = (row?.name || p.texto || baseName?.replace(/\.(stl|3mf|obj|svg|png|jpe?g)$/i, '') || id)
       .replace(/[^\p{L}0-9_-]/gu, '_')
       .slice(0, 50)
@@ -733,6 +808,7 @@ export function edit(root, id, uid, printing = false) {
   }
   return () => {
     auto.dispose()
+    fileController?.abort()
     dead = true
     engine.dispose()
     studio.close()

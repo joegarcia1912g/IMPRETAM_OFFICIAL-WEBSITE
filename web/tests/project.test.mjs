@@ -8,6 +8,7 @@ import { stl, mf } from '../src/export/export.js'
 const entry = resolve('./check-project-entry.js').replaceAll('\\', '/')
 const [bundle] = await build({
   configFile: false,
+  worker: { format: 'es' },
   logLevel: 'error',
   plugins: [
     {

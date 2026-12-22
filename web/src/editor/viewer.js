@@ -284,6 +284,7 @@ export function viewer(holder, id) {
   let overlay
   return {
     show,
+    lowPower: !context || navigator.deviceMemory <= 4,
     draw,
     setOverlay(fn) {
       overlay = fn

@@ -14,8 +14,11 @@ function render(canvas, [width, depth], edges) {
   if (!ctx) return
   // The two axes share one resolution cap so CSS cannot stretch a circular cut.
   const scale = Math.min(2, 1200 / canvas.clientWidth, 560 / canvas.clientHeight)
-  const w = canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale))
-  const h = canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale))
+  const w = Math.max(1, Math.round(canvas.clientWidth * scale))
+  const h = Math.max(1, Math.round(canvas.clientHeight * scale))
+  if (canvas.width !== w) canvas.width = w
+  if (canvas.height !== h) canvas.height = h
+  ctx.clearRect(0, 0, w, h)
   if (!edges.length) {
     ctx.fillStyle = '#cbd9ed'
     ctx.font = '25px system-ui'

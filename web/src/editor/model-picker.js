@@ -2,12 +2,13 @@ import { $, $$, modal, i, jump } from '../shared/common.js'
 import { pickProject, openProject } from './project-file.js'
 import { openInFlexi } from '../flex/flex.js'
 import { queueModel } from './model-import.js'
+import { modelByteLimit } from '../tools/model-link.js'
 
 export function modelPicker(file) {
   const d = modal(
     'Abrir un modelo 3D',
     `<div id="modelPicker"><p>Elige cómo quieres modificarlo.</p><div class="pickSource"><button class="linebtn pressed" data-open="stl" aria-pressed="true">${i('Scale', 17)} Escalar y girar</button><button class="linebtn" data-open="flexi" aria-pressed="false">${i('Move', 17)} Crear un flexi</button></div>
- <label class="uploader">${i('FileUp', 25)}<span>Elige o arrastra un STL, 3MF u OBJ</span><input type="file" aria-label="Abrir modelo 3D"></label><p id="fileInfo"></p>
+ <label class="uploader">${i('FileUp', 25)}<span>Elige o arrastra un STL, 3MF, ZIP u OBJ</span><input type="file" aria-label="Abrir modelo 3D"></label><p id="fileInfo"></p>
  <div class="end"><button class="textbutton" id="pickFile">${i('FolderOpen', 16)} Abrir proyecto</button><button class="btn" id="goModel" disabled></button></div></div>`,
   )
   $('#pickFile', d).onclick = () => {
@@ -22,13 +23,13 @@ export function modelPicker(file) {
       d.close()
       return openProject(file)
     }
-    const limit = target === 'stl' && file && /\.stl$/i.test(file.name) ? 32 : 24
-    const error = file && (!/\.(stl|obj|3mf)$/i.test(file.name) || file.size > limit * 1000000)
+    const limit = target === 'stl' && file ? modelByteLimit(file.name) / 1e6 : 24
+    const error = file && (!limit || !file.size || (target === 'flexi' && !/\.(stl|obj|3mf)$/i.test(file.name)) || file.size > limit * 1000000)
     info.textContent = error
-      ? 'Revisa la extensión y el tamaño del archivo. El límite es de ' + limit + ' MB.'
+      ? (limit ? 'Revisa la extensión y el tamaño del archivo. El límite es de ' + limit + ' MB.' : 'Elige un STL, 3MF, ZIP u OBJ.')
       : file
         ? file.name + ' · ' + (file.size / 1e6).toFixed(2) + ' MB'
-        : 'Los archivos se procesan en tu dispositivo. Hasta 24 MB, o 32 MB para STL en el visor.'
+        : target==='stl' ? 'STL binario hasta 160 MB, 3MF 80 MB, ZIP 180 MB y OBJ 24 MB.' : 'STL, 3MF u OBJ de hasta 24 MB.'
     next.disabled = !file || error
     next.innerHTML =
       (target === 'flexi' ? 'Abrir en Flexis ' : 'Abrir en el visor ') + i('ArrowRight', 16)

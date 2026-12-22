@@ -1,6 +1,6 @@
 // Shared by the browser and the checkout worker. Read the same binary STL in
 // both places. Geometry is in mm, the quote uses cubic and square centimetres.
-export function analyzeSTL(buffer) {
+export function analyzeSTL(buffer, maxTriangles = 600000) {
   const bad = 'Usa un STL binario completo, con al menos cuatro triángulos.'
   const open = 'La malla tiene bordes abiertos, caras repetidas o invertidas. Repárala antes de cotizar.'
   const invalid = 'No se pudo medir el volumen. Revisa la escala y la orientación de las caras.'
@@ -11,7 +11,11 @@ export function analyzeSTL(buffer) {
   else throw Error(bad)
   if (buffer.byteLength < 84) throw Error(bad)
   const n = buffer.getUint32(80, true)
-  if (n > 600000) throw Error('Simplifica el STL a un máximo de 600 000 triángulos.')
+  // Only the local inspector opts into the larger working set. The quote
+  // and checkout keep the same default, including for untrusted requests.
+  const limitFaces = maxTriangles === 3000000 ? 3000000 : 600000
+  if (n > limitFaces) throw Error('Simplifica el STL a un máximo de ' +
+    (limitFaces === 3000000 ? '3 000 000' : '600 000') + ' triángulos.')
   if (n < 4 || buffer.byteLength !== 84 + 50 * n) throw Error(bad)
 
   const read = (at) => buffer.getFloat32(at, true)

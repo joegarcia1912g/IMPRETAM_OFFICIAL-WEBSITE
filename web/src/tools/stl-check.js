@@ -2,6 +2,8 @@ import { esc, i, read, store, download } from '../shared/common.js'
 import { bedPlan, usableBed, maxBytes } from './stl-analysis.js'
 import { layerPanel } from './stl-layer-panel.js'
 import Inspector from './stl-check-worker.js?worker'
+import { mountSources } from './model-sources.js'
+import { takeBuildItem, takeReviewFile } from './model-transfer.js'
 import './stl-check.css'
 
 const format = (n) => n.toLocaleString('es-MX', { maximumFractionDigits: 3 })
@@ -97,11 +99,12 @@ function report(data, bed) {
     <div class="stlMetric"><span>Medidas X × Y × Z<b>${size}</b></span>
     ${data.volume ? `<span>Volumen sólido<b>${format(data.volume)} cm³</b></span><span>Superficie<b>${format(data.area)} cm²</b></span>` : ''}</div>
     ${!data.problem ? `<details class="stlChecks" ${fit.current && !data.inverted && data.contact && !needsSupport ? '' : 'open'}>
-      <summary>Comprobaciones de impresión</summary><ul>${results.join('')}</ul></details>
-      <button class="linebtn" data-open>${i('Box')} Abrir en el visor 3D</button>` : `<ul>${results.join('')}</ul>`}`
+      <summary>Comprobaciones de impresión</summary><ul>${results.join('')}</ul></details>` : `<ul>${results.join('')}</ul>`}
+    <button class="linebtn" data-open>${i('Box')} Abrir en el visor 3D</button>
+    ${data.triangles > 600000 ? '<p class="stlNote">Para cotizar en línea, simplifica una copia a 600 000 triángulos o menos.</p>' : ''}`
 }
 
-export function mountStlCheck(root) {
+export function mountStlCheck(root, initialFile) {
   const stored = read('stlBed', defaults)
   const savedEdge = read('stlEdge', 0)
   const initial =
@@ -115,9 +118,10 @@ export function mountStlCheck(root) {
     <h1>Revisor de STL</h1><p>Revisa la malla, explora las capas y estima el consumo. Las correcciones se hacen en una copia en tu dispositivo.</p>
     <div class="stlLayout">
       <div class="stlSetup">
-        <button class="stlDrop" data-pick>${i('FileUp', 35)}<strong>Elige o arrastra un STL</strong>
-        <span>ASCII o binario · 32 MB · Hasta 600 000 triángulos</span></button>
-        <input data-file type="file" accept=".stl" hidden>
+        <button class="stlDrop" data-pick>${i('FileUp', 35)}<strong>Elige o arrastra STL, 3MF o ZIP</strong>
+        <span>STL binario · 160 MB y 3 millones de triángulos<br>ASCII · 32 MB y 600 000 triángulos<br>3MF · 80 MB &nbsp; ZIP · 180 MB</span></button>
+        <input data-file type="file" multiple accept=".stl,.3mf,.zip" hidden>
+        <div data-model-sources></div>
         <p data-filename></p>
         <fieldset><legend>Volumen útil de tu impresora</legend>
           <p>Escribe las medidas en mm. Ajusta el ejemplo a tu máquina.</p>
@@ -178,7 +182,7 @@ export function mountStlCheck(root) {
       results.innerHTML = data
         ? report(data, bed)
         : `<div class="stlIdle">${i('Scan', 46)}<h2>¿Se puede imprimir?</h2>
-      <p>Al elegir un STL verás si la malla está cerrada, si cabe en tu impresora y qué zonas podrían necesitar soportes.</p></div>`
+      <p>Elige un modelo para comprobar si la malla está cerrada, si cabe en tu impresora y qué zonas podrían necesitar soportes.</p></div>`
   }
   function stop() {
     simulation?.close()
@@ -227,7 +231,7 @@ export function mountStlCheck(root) {
     data = file = null
     filename.textContent = source.name
     if (!/\.stl$/i.test(source.name) || !source.size || source.size > maxBytes)
-      return fail('Elige un archivo .stl con contenido y de hasta 32 MB.')
+      return fail('Elige un archivo .stl con contenido y de hasta 160 MB en binario o 32 MB en ASCII.')
     message = 'Revisando la geometría…'
     paint()
     try {
@@ -275,9 +279,10 @@ export function mountStlCheck(root) {
       }
     }
   }
+  const sources = mountSources(q('[data-model-sources]'), selected => inspect(selected), { review:true })
   pick.onclick = () => input.click()
   input.onchange = () => {
-    inspect(input.files[0])
+    if (input.files.length) sources.localFiles(input.files)
     input.value = ''
   }
   zone.ondragover = (event) => {
@@ -289,11 +294,16 @@ export function mountStlCheck(root) {
     event.preventDefault()
     event.stopPropagation()
     pick.classList.remove('drag')
-    inspect(event.dataTransfer.files[0])
+    if (event.dataTransfer.files.length) sources.localFiles(event.dataTransfer.files)
+    else {
+      const link=q('#modelURL')
+      link.value=event.dataTransfer.getData('text/plain')
+      link.form.requestSubmit()
+    }
   }
   results.onclick = async (event) => {
     const button = event.target.closest('[data-open]')
-    if (!button || !file || data?.problem) return
+    if (!button || !file) return
     button.disabled = true
     const ticket = version
     try {
@@ -306,8 +316,11 @@ export function mountStlCheck(root) {
       }
     }
   }
-  paint()
+  initialFile ??= takeReviewFile()
+  if (initialFile) sources.localFiles([initialFile],takeBuildItem(initialFile))
+  else paint()
   return () => {
+    sources.dispose()
     version++
     stop()
   }

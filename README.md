@@ -57,7 +57,7 @@ Cada pantalla mantiene su CSS junto al código. Los estilos base viven en [app/s
 
 La ruta inicial muestra todas las herramientas. Las categorías se pueden enlazar con `#apps/llaveros`, `#apps/fidgets`, `#apps/clickers`, `#apps/hogar`, `#apps/organiza`, `#apps/negocio` y `#apps/nombres`. El catálogo comercial sigue en `#tienda`.
 
-El revisor `#revisar-stl` trabaja localmente con STL binario o ASCII en milímetros, hasta 32 MB y 600 000 triángulos. Ajusta el volumen útil de tu impresora. La revisión de voladizos usa la inclinación de las caras como orientación. Confirma paredes, holguras, puentes y soportes en el laminador. Los clickers necesitan interruptores MX de placa por separado. Antes de imprimir un lote, valida el encaje y las piezas móviles en la impresora de destino.
+El [visor y el revisor](docs/revision-stl.md) admiten archivos STL binarios de hasta 160 MB y 3 millones de triángulos. El [selector de modelos](docs/abrir-modelos.md) abre archivos locales, piezas de un 3MF o ZIP y enlaces públicos compatibles. Para STL ASCII y cotización se conservan los límites de 32 MB y 600 000 triángulos. Ajusta el volumen útil de tu impresora y confirma paredes, holguras, puentes y soportes en el laminador. Los clickers necesitan interruptores MX de placa por separado. Antes de imprimir un lote, valida el encaje y las piezas móviles en la impresora de destino.
 
 ## Probar y publicar
 

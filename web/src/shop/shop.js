@@ -47,10 +47,10 @@ export function shop(root, page, key, tools) {
     }
     if (page === 'archivos') {
       body.innerHTML = `<div class="soCard soUploader">
-    <label class="soDrop">${i('CloudUpload', 34)}<b>Elige o arrastra tu modelo</b><small>STL · 3MF · OBJ</small><input id="myFile" aria-label="Subir archivo 3D" type="file"></label>
+    <label class="soDrop">${i('CloudUpload', 34)}<b>Elige o arrastra tu modelo</b><small>STL · 3MF · OBJ · ZIP</small><input id="myFile" aria-label="Subir archivo 3D" type="file" accept=".stl,.3mf,.obj,.zip,.impretam"></label>
     <div><h2>Editar e imprimir</h2><p>Elige un archivo para ajustar su tamaño y orientación en el visor. Pulsa <b>Cotizar</b> para calcular un precio de referencia.</p>
     <div class="soActions"><button class="textbutton" id="soProject">${i('FolderOpen', 16)} Abrir proyecto .impretam</button></div>
-    <small class="soFine">Hasta 24 MB por archivo o 32 MB para STL en el visor.</small></div></div>
+    <small class="soFine">Visor hasta 160 MB para STL binario, 80 MB para 3MF, 180 MB para ZIP y 24 MB para OBJ. Cotización hasta 600 000 triángulos.</small></div></div>
     <div class="soTop"><h2>Modelos guardados</h2></div><div id="personal"></div>`
       const file = $('#myFile')
       file.onchange = () => {

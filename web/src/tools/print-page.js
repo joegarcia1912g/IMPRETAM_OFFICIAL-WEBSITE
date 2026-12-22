@@ -2,18 +2,20 @@ import { $, i, jump, toast } from '../shared/common.js'
 import { queueModel } from '../editor/model-import.js'
 import { mountVisualSearch } from '../catalog/visual-search.js'
 import { modelByteLimit } from './model-link.js'
-import { mountModelLink } from './model-link-form.js'
+import { mountSources } from './model-sources.js'
+import { setBuildItem } from './model-transfer.js'
 import './printPage.css'
 
-export function startPrint(file) {
+export function startPrint(file, buildItem) {
   if (!file) return
   if (!file.size || file.size > modelByteLimit(file.name)) {
-    const message = 'Elige un archivo válido. El límite es de 32 MB para STL y 24 MB para 3MF u OBJ.'
+    const message = 'Elige un STL de hasta 160 MB, 3MF de 80 MB, ZIP de 180 MB u OBJ de 24 MB.'
     const error = $('#printError')
     if (error) error.textContent = message
     else toast(message)
     return
   }
+  setBuildItem(file,buildItem)
   queueModel(file)
   jump('#imprime/revisar')
 }
@@ -27,25 +29,13 @@ export function printPage(root) {
         <div class="printUpload">
           ${i('FileBox',48)}
           <h2>Arrastra tu modelo aquí</h2>
-          <p>STL hasta 32 MB · 3MF y OBJ hasta 24 MB</p>
-          <button class="btn" id="choosePrint">${i('FolderOpen',18)} Elegir archivo</button>
-          <input hidden type="file" id="printFile" accept=".stl,.3mf,.obj">
+          <p>STL hasta 160 MB · 3MF 80 MB · ZIP 180 MB · OBJ 24 MB</p>
+          <button class="btn" id="choosePrint">${i('FolderOpen',18)} Elegir archivos</button>
+          <input hidden multiple type="file" id="printFile" accept=".stl,.3mf,.obj,.zip">
+          <p>Visor y revisión hasta 3 millones de triángulos. Cotización automática hasta 600 000.</p>
           <p id="printError" role="alert"></p>
         </div>
-        <form class="printLink" novalidate autocomplete="off">
-          <label for="modelURL">Enlace del modelo</label>
-          <div class="linkEntry">
-            <input id="modelURL" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
-              placeholder="https://…/modelo.3mf" aria-describedby="linkHelp linkStatus">
-            <button class="btn" type="submit">Importar</button>
-          </div>
-          <p id="linkHelp">Usa un enlace directo público. Si pegas una página de MakerWorld o Bambu Lab, te guiamos para descargar el archivo.</p>
-          <p id="linkStatus" role="status"></p>
-          <div class="linkActions" hidden>
-            <a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a>
-            <button type="button" class="linebtn">Elegir archivo descargado</button>
-          </div>
-        </form>
+        <div data-model-sources></div>
         <div id="visualModelSearch"></div>
       </div>
       <div class="printSteps">
@@ -59,16 +49,11 @@ export function printPage(root) {
     <p>¿Ya guardaste tu modelo? <a href="#archivos">Abrir mis archivos STL</a></p>
   </section>`
   const input = $('#printFile')
-  const form = root.querySelector('.printLink')
-  const chooseFile = () => {
-    form.reset()
-    input.click()
-  }
-  const closeLink = mountModelLink(form, startPrint, chooseFile)
+  const sources = mountSources(root.querySelector('[data-model-sources]'),startPrint)
   mountVisualSearch(root.querySelector('#visualModelSearch'), 'models')
-  $('#choosePrint').onclick = chooseFile
+  $('#choosePrint').onclick = () => input.click()
   input.onchange = () => {
-    startPrint(input.files[0])
+    if(input.files.length) sources.localFiles(input.files)
     input.value = ''
   }
   const area = $('.printUpload')
@@ -78,8 +63,12 @@ export function printPage(root) {
     e.preventDefault()
     e.stopPropagation()
     area.classList.remove('over')
-    form.reset()
-    startPrint(e.dataTransfer.files[0])
+    if(e.dataTransfer.files.length) sources.localFiles(e.dataTransfer.files)
+    else {
+      const link=root.querySelector('#modelURL')
+      link.value=e.dataTransfer.getData('text/plain')
+      link.form.requestSubmit()
+    }
   }
-  return closeLink
+  return sources.dispose
 }

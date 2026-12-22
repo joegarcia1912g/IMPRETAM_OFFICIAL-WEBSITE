@@ -146,7 +146,7 @@ const data = [
     'Visor y editor 3D',
     'edita',
     'Mide, gira y escala archivos STL, 3MF u OBJ.',
-    'archivo modelo stl 3mf obj escala importar visor subir girar modificar',
+    'archivo modelo stl 3mf obj zip escala importar visor subir girar modificar makerworld printables enlace',
   ],
   [
     'filamento',
@@ -183,7 +183,7 @@ const additions = [
   ['estrella', 'Estrella con nombre', 'nombres hogar', 'Crea un adorno para colgar con un nombre.', 'regalos gifts names navidad star'],
   ['brocas', 'Soporte para brocas', 'organiza', 'Distribuye los huecos por filas y columnas.', 'organizador taller herramientas bits organizing'],
   ['horario', 'Horario de atención', 'negocio', 'Escribe los días y las horas de tu negocio.', 'letrero cartel local business signs abierto'],
-  ['revisar-stl', 'Revisor de STL', 'edita', 'Detecta errores en la malla y revisa si cabe en tu impresora.', 'stl verificar malla errores soportes imprimible check mesh'],
+  ['revisar-stl', 'Revisor de STL', 'edita', 'Detecta errores en la malla y revisa si cabe en tu impresora.', 'stl 3mf zip makerworld printables enlace verificar malla errores soportes imprimible check mesh'],
 ]
 const previews = import.meta.glob('../assets/tools/*.webp', { eager: true, query: '?url', import: 'default' })
 const featured = ['kitcard', 'nombre', 'imagen', 'infinito', 'clicker', 'anfora', 'vector', 'orbita', 'medalla', 'flexi', 'cables']

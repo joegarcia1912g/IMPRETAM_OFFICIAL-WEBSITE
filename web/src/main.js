@@ -219,10 +219,13 @@ document.addEventListener('drop', async (e) => {
   e.preventDefault()
   if (!e.target.closest('.workbench') && e.dataTransfer.files[0]) {
     try {
-      const file = e.dataTransfer.files[0]
+      const files = Array.from(e.dataTransfer.files)
+      const file = files[0]
       const { openProject, startPrint, openImg } = await loadWorkshop()
       if (/\.impretam$/i.test(file.name)) return openProject(file)
-      if (/\.(stl|3mf|obj)$/i.test(file.name))
+      if (files.length>1 && /\.(stl|3mf|obj|zip)$/i.test(file.name))
+        return (await import('./tools/model-link-form.js')).openModelSources(startPrint,files)
+      if (/\.(stl|3mf|obj|zip)$/i.test(file.name))
         return startPrint(file)
       openImg(await cleanImg(file))
     } catch (err) {

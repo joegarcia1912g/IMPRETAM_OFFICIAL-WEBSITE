@@ -1,4 +1,4 @@
-import { inspectSTL, normalizeSTL } from './stl-analysis.js'
+import { inspectSTL, maxTriangles, normalizeSTL } from './stl-analysis.js'
 
 const uncertain = 'La reparación es ambigua. Revisa la malla en un editor 3D.'
 const open = 'Hay bordes abiertos. Solo se completa un triángulo aislado en una superficie plana.'
@@ -13,10 +13,13 @@ function mix(x) {
 // All points are byte offsets into the immutable normalized STL. Reuse the
 // same bounded hash table for vertex IDs, duplicate faces and paired edges.
 function table(count) {
-  const slots = new Uint32Array(2 ** Math.ceil(Math.log2(6 * count)))
+  // A closed mesh has 1.5 edges per face. Refuse unrepairable soups that
+  // exhaust the bounded table instead of growing it to fit unique vertices.
+  const slots = new Uint32Array(2 ** Math.ceil(Math.log2(2 * count)))
   const mask = slots.length - 1
   return {
     clear: () => slots.fill(0),
+    queue: slots,
     intern(value, hash, same) {
       let i = mix(hash) & mask
       for (let step = 1; step <= 96; step++) {
@@ -51,7 +54,8 @@ function clean(view, read, points, index, changes) {
   let total = 0
   for (let p = 96; p < view.byteLength; p += 50) {
     const a = vertex(p), b = vertex(p + 12), c = vertex(p + 24)
-    if (!Math.hypot(...normal(read, a, b, c))) {
+    const n = normal(read, a, b, c)
+    if (!(n[0] || n[1] || n[2])) {
       changes.degenerate++
       continue
     }
@@ -118,9 +122,8 @@ function patch(points, boundary, read, count) {
   points.set(corners, count)
 }
 
-function orient(links, count) {
+function orient(links, count, queue) {
   const direction = new Int8Array(count)
-  const queue = new Uint32Array(count)
   for (let seed = 0; seed < count; seed++) {
     if (direction[seed]) continue
     queue[0] = seed
@@ -145,15 +148,10 @@ function orient(links, count) {
   return direction
 }
 
-export function repairSTL(source) {
-  const { info } = inspectSTL(source)
-  if (!info.problem && !info.inverted) throw Error('La malla ya pasa las comprobaciones.')
-  const view = new DataView(normalizeSTL(source))
-  const read = p => view.getFloat32(p, true)
+function topology(view, read, info, changes) {
   const points = new Uint32Array(3 * (info.triangles + 1))
   const links = new Int32Array(points.length)
   const index = table(info.triangles + 1)
-  const changes = { duplicates: 0, degenerate: 0, patched: 0, reversed: 0, welded: 0 }
   let count = clean(view, read, points, index, changes)
   if (count < 9) throw Error(uncertain)
   const boundary = connect(points, count, links, index)
@@ -164,17 +162,31 @@ export function repairSTL(source) {
     if (connect(points, count, links, index).length) throw Error(open)
   }
   const triangles = count / 3
-  if (triangles > 600000) throw Error('La copia supera el límite de 600 000 triángulos.')
-  const direction = orient(links, triangles)
+  if (triangles > maxTriangles) throw Error('La copia supera el límite de 3 000 000 de triángulos.')
+  return { triangles, points, direction: orient(links, triangles, index.queue) }
+}
+
+// The worker supplies the result it already computed for this exact input.
+// No topology graph is required to reverse an otherwise valid mesh.
+export function repairSTL(source, info = inspectSTL(source).info) {
+  if (!info.problem && !info.inverted) throw Error('La malla ya pasa las comprobaciones.')
+  if (info.size.some(v => v > 1000.0001)) throw Error('Revisa la escala antes de intentar la reparación.')
+  const view = new DataView(normalizeSTL(source))
+  const read = p => view.getFloat32(p, true)
+  const changes = { duplicates: 0, degenerate: 0, patched: 0, reversed: 0, welded: 0 }
+  const { triangles, points, direction } = info.problem
+    ? topology(view, read, info, changes) : { triangles: info.triangles }
   const output = new DataView(new ArrayBuffer(84 + triangles * 50))
   output.setUint32(80, triangles, true)
   function write(sign) {
     changes.reversed = 0
     for (let face = 0, p = 96; face < triangles; face++, p += 50) {
-      const e = face * 3, flip = sign * direction[face] < 0
+      const e = face * 3, flip = sign * (direction ? direction[face] : -1) < 0
       if (flip && face < triangles - changes.patched) changes.reversed++
-      const a = points[e], b = points[e + (flip ? 2 : 1)], c = points[e + (flip ? 1 : 2)]
-      const n = normal(read, a, b, c), length = Math.hypot(...n)
+      const a = points ? points[e] : p
+      const b = points ? points[e + (flip ? 2 : 1)] : p + (flip ? 24 : 12)
+      const c = points ? points[e + (flip ? 1 : 2)] : p + (flip ? 12 : 24)
+      const n = normal(read, a, b, c), length = Math.hypot(n[0], n[1], n[2])
       for (let axis = 0; axis < 3; axis++) {
         const i = axis * 4
         output.setFloat32(p + i - 12, n[axis] / length, true)
@@ -183,11 +195,12 @@ export function repairSTL(source) {
         output.setFloat32(p + i + 24, read(c + i), true)
       }
     }
-    return inspectSTL(output.buffer).info
+    return inspectSTL(output.buffer)
   }
-  let checked = write(1)
-  if (checked.inverted) checked = write(-1)
+  let result = write(1)
+  if (result.info.inverted) result = write(-1)
+  const checked = result.info
   if (checked.problem || checked.inverted || checked.size.some((v, i) => Math.abs(v - info.size[i]) > 1e-8))
     throw Error(uncertain)
-  return { binary: output.buffer, changes, info: checked }
+  return { binary: output.buffer, changes, info: checked, origin: result.origin }
 }

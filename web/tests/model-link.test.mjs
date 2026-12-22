@@ -15,8 +15,9 @@ for (const bad of [
   'https://usuario:clave@example.org/x.3mf', 'https://127.1/x.obj', 'https://[::1]/x.stl',
   'https://impresora.local/x.obj', 'https://localhost/x.stl', 'https://example.org/%ZZ.stl',
 ]) assert.throws(() => parseModelLink(bad), /HTTPS/)
-assert.equal(modelByteLimit('modelo.StL'), 32000000)
-assert.equal(modelByteLimit('modelo.3mf'), 24000000)
+assert.equal(modelByteLimit('modelo.StL'), 160000000)
+assert.equal(modelByteLimit('modelo.3mf'), 80000000)
+assert.equal(modelByteLimit('modelo.ZIP'), 180000000)
 assert.equal(modelByteLimit('modelo.OBJ'), 24000000)
 assert.equal(modelByteLimit('modelo.OBJ.html'), 0)
 
@@ -73,9 +74,9 @@ try {
   }
   let cancelled = false
   respond = () => new Response(new ReadableStream({ cancel() { cancelled = true } }), {
-    headers: { 'content-length': '32000001' },
+    headers: { 'content-length': '160000001' },
   })
-  await assert.rejects(downloadModel(direct, signal), /32 MB/)
+  await assert.rejects(downloadModel(direct, signal), /160 MB/)
   assert.ok(cancelled)
   cancelled = false
   const chunk = new Uint8Array(12000001)
@@ -83,7 +84,7 @@ try {
     start(stream) { stream.enqueue(chunk); stream.enqueue(chunk) },
     cancel() { cancelled = true },
   }), { headers: { 'content-length': '42' } })
-  await assert.rejects(downloadModel('https://example.org/test.3mf', signal), /24 MB/)
+  await assert.rejects(downloadModel('https://example.org/test.obj', signal), /24 MB/)
   assert.ok(cancelled)
 
   // Exercise the same lifecycle as the print page without contacting a site.

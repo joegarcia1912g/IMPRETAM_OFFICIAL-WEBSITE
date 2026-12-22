@@ -31,6 +31,7 @@ export default defineConfig(({ mode }) => {
     ],
     worker: {
       format: 'es',
+      rollupOptions: standalone ? { output: { inlineDynamicImports: true } } : {},
       plugins: () =>
         standalone
           ? [
@@ -38,7 +39,12 @@ export default defineConfig(({ mode }) => {
                 name: 'inline-wasm',
                 enforce: 'pre',
                 transform(code, id) {
-                  if (id.includes('/flex/worker.js') || id.includes('/parametric/cube-worker.js'))
+                  if (
+                    id.includes('/flex/worker.js') ||
+                    id.includes('/parametric/cube-worker.js') ||
+                    id.includes('/kit/worker.js') ||
+                    id.includes('/tools/model-archive-union.js')
+                  )
                     return code.replace('manifold.wasm?url', 'manifold.wasm?url&inline')
                 },
               },

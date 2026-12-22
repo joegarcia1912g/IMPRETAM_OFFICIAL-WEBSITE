@@ -12,16 +12,6 @@
 .printUpload .btn {min-height:48px;margin-top:8px;padding-inline:24px;font-size:16px}
 .printUpload p {font-size:14px}
 #printError:empty {display:none}
-.printLink {display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-.printLink label {font-size:16px;font-weight:700}
-.printLink p {font-size:14px;line-height:1.45}
-.printLink #linkStatus {color:var(--ink)}
-.printLink #linkStatus:empty {display:none}
-.linkEntry,.linkActions {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.linkEntry input {flex:1 1 160px;min-width:0;min-height:45px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;color:var(--ink);background:var(--paper)}
-.linkEntry input:focus {outline:2px solid var(--accent);outline-offset:1px}
-.linkEntry button {min-width:102px;min-height:45px}
-.linkActions a {overflow-wrap:anywhere;font-size:14px}
 .printSteps {display:grid;gap:20px}
 .printSteps>div {display:flex;align-items:flex-start;gap:14px}
 .printSteps strong {display:block;color:var(--ink);margin-bottom:3px}
@@ -30,7 +20,4 @@
   .printLayout {grid-template-columns:1fr;margin:20px 0}
   .printUpload {min-height:232px;padding:22px 12px}
   .printSteps {gap:14px}
-}
-@media(max-width:360px) {
-  .linkEntry button {width:100%}
 }

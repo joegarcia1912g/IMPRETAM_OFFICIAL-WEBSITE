@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { BoxGeometry, Group, Mesh } from 'three'
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js'
-import { inspectSTL, bedFit } from '../src/tools/stl-analysis.js'
+import { inspectSTL, bedFit, maxBytes, maxTriangles } from '../src/tools/stl-analysis.js'
+import { analyzeSTL } from '../src/shared/print-rate.js'
 import { stl } from '../src/export/export.js'
 
 const mesh = new Mesh(new BoxGeometry(10, 20, 30))
@@ -37,10 +38,14 @@ assert.throws(() => inspectSTL(encode('solid\nendsolid\n')))
 const nonFinite = box.slice()
 new DataView(nonFinite).setFloat32(96, NaN, true)
 assert.throws(() => inspectSTL(nonFinite), /coordenadas/)
+assert.equal(maxTriangles, 3000000)
+assert.equal(maxBytes, 160000000)
+assert.throws(() => inspectSTL({ byteLength: maxBytes + 1 }), /160 MB/)
 assert.throws(() => inspectSTL(new ArrayBuffer(32000001)), /32 MB/)
 const many = new ArrayBuffer(84 + 50 * 600001)
 new DataView(many).setUint32(80, 600001, true)
-assert.throws(() => inspectSTL(many), /600 000/)
+assert.match(inspectSTL(many).info.problem, /sin área/)
+assert.throws(() => analyzeSTL(many), /600 000/)
 
 const reversed = box.slice()
 const view = new DataView(reversed)

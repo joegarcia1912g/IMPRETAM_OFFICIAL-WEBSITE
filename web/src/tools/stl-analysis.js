@@ -1,10 +1,12 @@
 import { analyzeSTL } from '../shared/print-rate.js'
 
-export const maxBytes = 32000000
-const maxTriangles = 600000
+export const maxBytes = 160000000
+export const maxTriangles = 3000000
+const asciiMax = 32000000
+const asciiFaces = 600000
 const invalid =
   'El STL está incompleto o tiene un formato no válido. Vuelve a exportarlo en binario.'
-const tooMany = 'Simplifica la malla a 600 000 triángulos o menos para revisarla y cotizarla.'
+const tooMany = 'El revisor admite hasta 3 000 000 de triángulos en un STL binario.'
 
 // Normalize ASCII to the exact same float32 records used by our binary checkout check.
 // Read one token at a time so a corrupt file cannot create millions of line objects.
@@ -26,7 +28,7 @@ function asciiRecords(buffer) {
     if (!token || (expected && token.toLowerCase() !== expected)) throw Error(invalid)
     return token
   }
-  const view = new DataView(new ArrayBuffer(84 + Math.min(maxTriangles * 50, buffer.byteLength)))
+  const view = new DataView(new ArrayBuffer(84 + Math.min(asciiFaces * 50, buffer.byteLength)))
   function triple(at) {
     for (let axis = 0; axis < 3; axis++) {
       const token = requireToken()
@@ -37,7 +39,7 @@ function asciiRecords(buffer) {
   let count = 0
   while (consume(header)) {
     while (!consume(footer)) {
-      if (count === maxTriangles) throw Error(tooMany)
+      if (count === asciiFaces) throw Error('Los STL ASCII admiten hasta 600 000 triángulos. Exporta en binario.')
       const start = 84 + 50 * count++
       requireToken('facet')
       requireToken('normal')
@@ -58,7 +60,7 @@ function asciiRecords(buffer) {
 }
 
 export function normalizeSTL(buffer) {
-  if (buffer.byteLength > maxBytes) throw Error('Elige un STL de hasta 32 MB.')
+  if (buffer.byteLength > maxBytes) throw Error('Elige un STL binario de hasta 160 MB o un ASCII de hasta 32 MB.')
   // Some binary exports start with the ASCII word "solid"; trust the byte count first.
   if (buffer.byteLength >= 84) {
     const n = new DataView(buffer).getUint32(80, true)
@@ -68,6 +70,8 @@ export function normalizeSTL(buffer) {
       return buffer
     }
   }
+  if (buffer.byteLength > asciiMax)
+    throw Error('El binario está incompleto o es un STL ASCII de más de 32 MB. Exporta de nuevo en binario.')
   try {
     return asciiRecords(buffer)
   } catch (error) {
@@ -136,7 +140,7 @@ export function inspectSTL(source) {
     size: max.map((v, k) => v - min[k]),
   }
   try {
-    Object.assign(info, analyzeSTL(buffer))
+    Object.assign(info, analyzeSTL(buffer, maxTriangles))
   } catch (error) {
     info.problem =
       n < 4 ? 'Se requieren al menos cuatro caras para cerrar un sólido.' : error.message
@@ -172,5 +176,5 @@ export function inspectSTL(source) {
   info.overhang = orientation < 0 ? up : down
   info.contact = contact
   info.inverted = orientation < 0
-  return { info, binary: buffer === source ? undefined : buffer }
+  return { info, origin: min, binary: buffer === source ? undefined : buffer }
 }
