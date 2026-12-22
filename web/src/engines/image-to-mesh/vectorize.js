@@ -1,6 +1,7 @@
 import Clipper from 'clipper-lib'
 import { quantize } from '../color-quantizer/index.js'
 import { readPixels } from '../svg-to-3d/input.js'
+import { vectorRelief } from '../svg-to-3d/relief.js'
 
 // An original, editable sample. No external artwork or image requests.
 function sample(svg) {
@@ -160,6 +161,7 @@ function reduce(source, width, height, colores) {
 export function vectorize({
   svg,
   arte,
+  trazado,
   resolucion,
   colores,
   tamano,
@@ -168,6 +170,14 @@ export function vectorize({
   contorno,
 }) {
   const source = arte ? readPixels(arte) : sample(svg)
+  if (svg && source.drawing && trazado !== 'pixeles') {
+    try {
+      const result = vectorRelief(source.drawing, tamano, colores, separacion, contours)
+      if (result) return result
+    } catch {
+      // The worker still has a bounded preview if polygon clipping failed.
+    }
+  }
   const threshold = recorte === 'suave' ? 14 : recorte === 'amplio' ? 42 : 0
   const removedPixels = !svg && threshold ? clearBackground(source, threshold) : 0
   const ratio = Math.min(1, Number(resolucion) / Math.max(source.width, source.height))
@@ -217,5 +227,8 @@ export function vectorize({
     )
   const rings = layers.flatMap((l) => l.paths)
   if (rings.length > 150 || rings.reduce((n, path) => n + path.length, 0) > 5000) throw complexity()
-  return { layers, lost: lost || layers.length < palette.length, width: w, height: h, detail: step - separacion, removedPixels }
+  return {
+    layers, lost: lost || layers.length < palette.length, width: w, height: h, detail: step - separacion,
+    removedPixels, fallback: !!(svg && arte && trazado !== 'pixeles'),
+  }
 }

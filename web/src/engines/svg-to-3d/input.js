@@ -1,10 +1,24 @@
-// Store only a small RGBA raster in an editable project, never source markup.
+import { flatten, validDrawing } from './contours.js'
+
+// Store a small RGBA preview and, when available, bounded numeric outlines.
+// No SVG markup, CSS or links are ever saved in a project.
 const side = 192
 const badPixels = 'La imagen del proyecto está incompleta o tiene dimensiones no válidas.'
 
 export function readPixels(value) {
   if (typeof value !== 'string' || value.length > 8 + (side * side * 4 * 4) / 3)
     throw Error(badPixels)
+  let drawing
+  const split = value.indexOf('|v1:')
+  if (split !== -1) {
+    try {
+      drawing = JSON.parse(value.slice(split + 4))
+    } catch (cause) {
+      throw Error(badPixels, { cause })
+    }
+    if (!validDrawing(drawing)) throw Error(badPixels)
+    value = value.slice(0, split)
+  }
   const prefix = /^([1-9]\d{0,2}):([1-9]\d{0,2}):/.exec(value)
   if (!prefix) throw Error(badPixels)
   const width = Number(prefix[1]),
@@ -22,7 +36,7 @@ export function readPixels(value) {
   if (bytes.length !== count || btoa(bytes) !== payload) throw Error(badPixels)
   const rgba = new Uint8ClampedArray(count)
   for (let i = 0; i < count; i++) rgba[i] = bytes.charCodeAt(i)
-  return { width, height, rgba }
+  return drawing ? { width, height, rgba, drawing } : { width, height, rgba }
 }
 
 function encode(rgba, width, height) {
@@ -32,8 +46,8 @@ function encode(rgba, width, height) {
   return width + ':' + height + ':' + btoa(bytes)
 }
 
-function fit(width, height, vector) {
-  const scale = Math.min(vector ? Infinity : 1, side / Math.max(width, height))
+function fit(width, height, vector, limit = side) {
+  const scale = Math.min(vector ? Infinity : 1, limit / Math.max(width, height))
   return [width, height].map((n) => Math.max(1, Math.round(n * scale)))
 }
 
@@ -144,7 +158,7 @@ function attributes(source, target, root) {
     }
 }
 
-function svgBlob(buffer) {
+async function svgBlob(buffer) {
   let text
   try {
     text = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
@@ -214,28 +228,51 @@ function svgBlob(buffer) {
   }
   copy(svg, clean, 0)
   if (!clean.querySelector('path,rect,circle,ellipse,line,polygon,polyline')) throw Error(badSvg)
-  return new Blob([new XMLSerializer().serializeToString(clean)], { type: 'image/svg+xml' })
+  const xml = new XMLSerializer().serializeToString(clean)
+  const blob = new Blob([xml], { type: 'image/svg+xml' })
+  // Use the sanitized tree for both paths. Paint effects, alpha and relative
+  // units need the browser renderer. Keep the more expensive parser bounded.
+  if (xml.length > 64000 || xml.includes('%') || clean.querySelectorAll('*').length > 96)
+    return { blob }
+  try {
+    const { SVGLoader } = await import('three/examples/jsm/loaders/SVGLoader.js')
+    const { Color } = await import('three')
+    for (const el of [clean, ...clean.querySelectorAll('*')]) {
+      for (const attr of ['opacity', 'fill-opacity'])
+        if (el.hasAttribute(attr) && Number(el.getAttribute(attr)) !== 1) return { blob }
+      const fill = el.getAttribute('fill')?.toLowerCase()
+      if (fill && fill !== 'none' && !/^#(?:[a-f\d]{3}|[a-f\d]{6})$/.test(fill) &&
+          !/^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$/.test(fill) &&
+          !Object.hasOwn(Color.NAMES, fill)) return { blob }
+    }
+    return { blob, drawing: flatten(new SVGLoader().parse(xml).paths, box) }
+  } catch {
+    return { blob }
+  }
 }
 
 export async function readArtwork(file, svgBoolean) {
   if (!file?.size || file.size > (svgBoolean ? 1000000 : 12000000))
     throw Error(svgBoolean ? 'Elige un SVG de hasta 1 MB.' : 'Elige un PNG o JPEG de hasta 12 MB.')
   const buffer = await file.arrayBuffer()
-  const blob = svgBoolean ? svgBlob(buffer) : new Blob([buffer], { type: rasterType(buffer) })
+  const { blob, drawing } = svgBoolean
+    ? await svgBlob(buffer)
+    : { blob: new Blob([buffer], { type: rasterType(buffer) }) }
   const url = URL.createObjectURL(blob)
   try {
     const img = new Image()
     img.src = url
     await img.decode()
     checkSize(img.naturalWidth, img.naturalHeight)
-    const [width, height] = fit(img.naturalWidth, img.naturalHeight, svgBoolean)
+    const [width, height] = fit(img.naturalWidth, img.naturalHeight, svgBoolean, drawing ? 128 : side)
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
     const ctx = canvas.getContext('2d')
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(img, 0, 0, width, height)
-    return encode(ctx.getImageData(0, 0, width, height).data, width, height)
+    const raster = encode(ctx.getImageData(0, 0, width, height).data, width, height)
+    return drawing ? raster + '|v1:' + JSON.stringify(drawing) : raster
   } catch (cause) {
     throw Error(svgBoolean ? badSvg : badRaster, { cause })
   } finally {

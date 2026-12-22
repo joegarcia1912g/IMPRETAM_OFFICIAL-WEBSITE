@@ -120,8 +120,18 @@ export function updateArtwork(model, p) {
     }
     colors.append(button)
   }
+  const { vector, reduced, fallback } = model.userData
+  const resolution = $('#f-resolucion')?.closest('.field')
+  if (resolution) resolution.hidden = !!vector
+  const mode = vector
+    ? 'Trazado vectorial. Los huecos muestran la capa inferior o la base. ' +
+      (reduced ? 'Se agruparon colores similares. ' : '')
+    : fallback
+      ? 'Se usaron píxeles. Para mantener las curvas, vuelve a cargar un SVG sencillo con rellenos opacos y sin trazos. '
+      : p.trazado ? 'Trazado por píxeles. ' : ''
+  row.classList.toggle('artFallback', !!fallback)
   $('small', row).textContent =
-    (p.recorte && p.recorte !== 'conservar' && p.arte
+    mode + (p.recorte && p.recorte !== 'conservar' && p.arte
       ? model.userData.removedPixels
         ? 'Fondo retirado del relieve. '
         : 'No se encontró un fondo uniforme. '

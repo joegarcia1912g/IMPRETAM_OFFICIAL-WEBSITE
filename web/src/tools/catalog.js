@@ -164,6 +164,7 @@ const data = [
   ],
 ]
 const additions = [
+  ['kitcard', 'Kit Card', 'juego nombres negocio', 'Convierte un objeto en piezas que se desprenden y encajan.', 'tarjeta armable kit card maqueta montaje encaje avión tiburón dinosaurio objeto 3mf stl'],
   ['imagen', 'Llavero desde imagen', 'llaveros foto', 'Crea un llavero a color a partir de un PNG o JPG.', 'foto logo png jpeg image keychain'],
   ['infinito', 'Cubo infinito', 'fidgets juego', 'Graba un nombre o un símbolo en cada bloque.', 'cubo articulado antiestrés infinity cube nombre iniciales letras patrón corazón estrella'],
   ['vector', 'SVG a 3D', 'foto negocio', 'Crea una placa en relieve a partir de tu logotipo.', 'svg logo vector letrero 3mf'],
@@ -185,7 +186,7 @@ const additions = [
   ['revisar-stl', 'Revisor de STL', 'edita', 'Detecta errores en la malla y revisa si cabe en tu impresora.', 'stl verificar malla errores soportes imprimible check mesh'],
 ]
 const previews = import.meta.glob('../assets/tools/*.webp', { eager: true, query: '?url', import: 'default' })
-const featured = ['nombre', 'imagen', 'infinito', 'clicker', 'anfora', 'vector', 'orbita', 'medalla', 'flexi', 'cables']
+const featured = ['kitcard', 'nombre', 'imagen', 'infinito', 'clicker', 'anfora', 'vector', 'orbita', 'medalla', 'flexi', 'cables']
 const directory = [...additions, ...data]
 const ordered = [
   ...featured.map(key => directory.find(([id]) => id === key)),

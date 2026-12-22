@@ -31,7 +31,12 @@ function artwork(svg) {
   const fields = [
     { type: 'artwork', key: 'arte', label: svg ? 'Dibujo SVG' : 'Imagen', value: '', svg },
     ...(svg
-      ? []
+      ? [
+          choice('trazado', 'Trazado del SVG', {
+            auto: 'Vectorial cuando sea posible',
+            pixeles: 'Usar la imagen en píxeles',
+          }),
+        ]
       : [
           choice('recorte', 'Fondo de la imagen', {
             conservar: 'Conservar el fondo',
@@ -44,11 +49,11 @@ function artwork(svg) {
           }),
         ]),
     range('tamano', 'Lado mayor del dibujo', svg ? 80 : 48, 30, 150),
-    choice('resolucion', 'Detalle', {
+    choice('resolucion', svg ? 'Detalle si se usan píxeles' : 'Detalle', {
       media: 'Medio · 64 px',
       baja: 'Bajo · 32 px',
       alta: 'Alto · 96 px',
-      fino: 'Fino · 192 px',
+      fino: 'Fino · hasta 192 px',
     }),
     range('colores', 'Colores del dibujo', 3, 1, 3, 1, ''),
     range('espesor', 'Grosor de la base', 2, 1.2, 5, 0.2),
@@ -68,6 +73,7 @@ function artwork(svg) {
       const options = {
         svg,
         arte,
+        trazado: p.trazado,
         colores,
         tamano,
         separacion,
@@ -83,28 +89,39 @@ function artwork(svg) {
         data = { input: options, result }
         if (cache) cache.tracing = data
       }
-      const { width, height, layers, detail } = data.result
-      const extra = svg ? 0 : p.orificio + 4
-      const base = [rectangle(-extra / 2, 0, width + 5 + extra, Math.max(height + 5, extra + 1), 3)]
-      if (extra) base.push(reversed(circle(-width / 2 - 2.5 - extra / 2, 0, p.orificio / 2)))
-      const [first, ...rest] = layers.map((l, i) => ({
-        ...l,
-        name: 'Tono ' + (i + 1),
-        color: p.paleta === 'manual' ? p['tono' + i] : l.color,
-      }))
-      let model
+      function buildRelief({ width, height, layers, detail, lost, removedPixels, vector, reduced, fallback }) {
+        const extra = svg ? 0 : p.orificio + 4
+        const base = [rectangle(-extra / 2, 0, width + 5 + extra, Math.max(height + 5, extra + 1), 3)]
+        if (extra) base.push(reversed(circle(-width / 2 - 2.5 - extra / 2, 0, p.orificio / 2)))
+        const [first, ...rest] = layers.map((l, i) => ({
+          ...l,
+          name: 'Tono ' + (i + 1),
+          color: p.paleta === 'manual' ? p['tono' + i] : l.color,
+        }))
+        const model = solid(base, { ...p, tinta: first.color }, first.paths, rest)
+        const method = vector ? 'contornos vectoriales' : `detalle de ${+detail.toFixed(2)} mm`
+        Object.assign(model.userData, {
+          lost, removedPixels, detail, vector, reduced, fallback,
+          palette: layers.map(l => l.color),
+          printNote: `Dibujo ${+width.toFixed(2)} × ${+height.toFixed(2)} mm · ${method}`,
+          hiddenRelief: [first, ...rest].some(layer => layer.color.toLowerCase() === p.fondo.toLowerCase()),
+        })
+        return model
+      }
+      if (data.result.vector) {
+        try {
+          return buildRelief(data.result)
+        } catch {
+          const result = await trace({ ...options, trazado: 'pixeles' }, signal)
+          signal?.throwIfAborted()
+          data.result = { ...result, fallback: true }
+        }
+      }
       try {
-        model = solid(base, { ...p, tinta: first.color }, first.paths, rest)
+        return buildRelief(data.result)
       } catch {
         throw Error('El contorno no se pudo cerrar. Reduce el detalle o simplifica el dibujo.')
       }
-      model.userData.lost = data.result.lost
-      model.userData.removedPixels = data.result.removedPixels
-      model.userData.detail = detail
-      model.userData.palette = layers.map((l) => l.color)
-      model.userData.printNote = `Dibujo ${+width.toFixed(2)} × ${+height.toFixed(2)} mm · detalle de ${+detail.toFixed(2)} mm`
-      model.userData.hiddenRelief = [first, ...rest].some(layer => layer.color.toLowerCase() === p.fondo.toLowerCase())
-      return model
     },
   }
 }

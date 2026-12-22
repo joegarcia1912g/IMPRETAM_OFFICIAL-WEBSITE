@@ -57,7 +57,7 @@ function asciiRecords(buffer) {
   return view.buffer.slice(0, 84 + 50 * count)
 }
 
-function normalize(buffer) {
+export function normalizeSTL(buffer) {
   if (buffer.byteLength > maxBytes) throw Error('Elige un STL de hasta 32 MB.')
   // Some binary exports start with the ASCII word "solid"; trust the byte count first.
   if (buffer.byteLength >= 84) {
@@ -112,7 +112,7 @@ export function bedPlan(size, bed) {
 }
 
 export function inspectSTL(source) {
-  const buffer = normalize(source)
+  const buffer = normalizeSTL(source)
   const data = new DataView(buffer)
   const n = data.getUint32(80, true)
   const min = [Infinity, Infinity, Infinity]

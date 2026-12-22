@@ -1,5 +1,6 @@
-import { esc, i, read, store } from '../shared/common.js'
+import { esc, i, read, store, download } from '../shared/common.js'
 import { bedPlan, usableBed, maxBytes } from './stl-analysis.js'
+import { layerPanel } from './stl-layer-panel.js'
 import Inspector from './stl-check-worker.js?worker'
 import './stl-check.css'
 
@@ -66,7 +67,7 @@ function report(data, bed) {
       data.problem
         ? esc(data.problem)
         : data.inverted
-          ? 'La orientación global está invertida. Recalcula las normales hacia fuera en tu editor.'
+          ? 'La orientación global está invertida. Puedes corregir las caras en una copia.'
           : 'La malla pasa las pruebas de cierre, orientación y volumen.',
       !data.problem && !data.inverted,
     ),
@@ -95,8 +96,9 @@ function report(data, bed) {
   return `<div class="stlStatus"><small>${data.format} · ${format(data.triangles)} triángulos</small><h2>${headline}</h2></div>
     <div class="stlMetric"><span>Medidas X × Y × Z<b>${size}</b></span>
     ${data.volume ? `<span>Volumen sólido<b>${format(data.volume)} cm³</b></span><span>Superficie<b>${format(data.area)} cm²</b></span>` : ''}</div>
-    <ul>${results.join('')}</ul>
-    ${!data.problem ? `<button class="btn" data-open>${i('Box')} Abrir en el visor 3D</button>` : ''}`
+    ${!data.problem ? `<details class="stlChecks" ${fit.current && !data.inverted && data.contact && !needsSupport ? '' : 'open'}>
+      <summary>Comprobaciones de impresión</summary><ul>${results.join('')}</ul></details>
+      <button class="linebtn" data-open>${i('Box')} Abrir en el visor 3D</button>` : `<ul>${results.join('')}</ul>`}`
 }
 
 export function mountStlCheck(root) {
@@ -110,7 +112,7 @@ export function mountStlCheck(root) {
       : defaults
   root.innerHTML = `<section class="wrap stlCheck">
     <a class="back" href="#apps">${i('ArrowLeft', 16)} Herramientas</a>
-    <h1>Revisor de STL</h1><p>Comprueba la malla y el tamaño antes de imprimir. El archivo se analiza en tu dispositivo.</p>
+    <h1>Revisor de STL</h1><p>Revisa la malla, explora las capas y estima el consumo. Las correcciones se hacen en una copia en tu dispositivo.</p>
     <div class="stlLayout">
       <div class="stlSetup">
         <button class="stlDrop" data-pick>${i('FileUp', 35)}<strong>Elige o arrastra un STL</strong>
@@ -127,8 +129,10 @@ export function mountStlCheck(root) {
         <div data-sketch></div>
       </div>
       <div class="stlPanel">
+        <div class="stlRepair" role="status" hidden></div>
         <div class="stlResults" role="status"></div>
-        <p class="stlNote">Se asumen milímetros. La comparación usa seis orientaciones ortogonales. El diagrama, el contacto y los voladizos corresponden a la posición original. El archivo queda intacto. Confirma las paredes finas, las intersecciones y los soportes en tu laminador.</p>
+        <div class="stlLayers" hidden></div>
+        <p class="stlNote">Se asumen milímetros. La comparación usa seis orientaciones ortogonales. El diagrama, el contacto y los voladizos corresponden a la posición original. Confirma las paredes finas, las intersecciones y los soportes en tu laminador.</p>
       </div>
     </div>
   </section>`
@@ -141,8 +145,12 @@ export function mountStlCheck(root) {
     filename = q('[data-filename]')
   const axes = [...zone.querySelectorAll('.stlAxes input')]
   const edge = q('[data-edge]')
+  const correction = q('.stlRepair')
+  const layers = q('.stlLayers')
   let version = 0,
     worker,
+    simulation,
+    original,
     file,
     data,
     message = ''
@@ -173,18 +181,49 @@ export function mountStlCheck(root) {
       <p>Al elegir un STL verás si la malla está cerrada, si cabe en tu impresora y qué zonas podrían necesitar soportes.</p></div>`
   }
   function stop() {
+    simulation?.close()
+    simulation = null
     worker?.terminate()
     worker = null
   }
   function fail(text) {
     stop()
+    correction.hidden = true
+    correction.replaceChildren()
     message = text
     paint()
   }
-  async function inspect(source) {
+  function repair() {
+    correction.hidden = false
+    correction.innerHTML = '<strong>Intentando reparar una copia…</strong><p>Comprobando bordes, caras y orientación.</p>'
+    worker.postMessage({ action: 'repair' })
+  }
+  function showCopy(result) {
+    const { duplicates, degenerate, patched, reversed } = result.changes
+    const details = ['Normales recalculadas',
+      result.changes.welded && 'coincidencias de vértices unificadas · ' + result.changes.welded,
+      duplicates && 'duplicados eliminados · ' + duplicates,
+      degenerate && 'caras sin área eliminadas · ' + degenerate,
+      patched && 'triángulo plano reconstruido',
+      reversed && 'caras reorientadas · ' + reversed,
+    ].filter(Boolean).join(', ')
+    const name = original.name.replace(/\.stl$/i, '') + '-reparado.stl'
+    file = new File([result.binary], name, { type: 'model/stl' })
+    filename.textContent = name
+    correction.innerHTML = `<strong>${i('CircleCheck', 19)} Copia reparada y verificada</strong>
+      <p>${details}. Se conservaron las medidas exteriores. La copia contiene solo geometría. Revisa el resultado antes de imprimir.</p>
+      <button class="btn" data-download>${i('Download', 17)} Descargar copia STL</button>
+      <button class="linebtn" data-restore>${i('RotateCcw', 16)} Volver al original</button>`
+    q('[data-download]').onclick = () => download(file, name)
+    q('[data-restore]').onclick = () => inspect(original, false)
+  }
+  async function inspect(source, automatic = true) {
     if (!source) return
     stop()
     const ticket = ++version
+    original = source
+    correction.hidden = true
+    correction.replaceChildren()
     data = file = null
     filename.textContent = source.name
     if (!/\.stl$/i.test(source.name) || !source.size || source.size > maxBytes)
@@ -201,16 +240,28 @@ export function mountStlCheck(root) {
       }
       worker.onmessage = ({ data: result }) => {
         if (ticket !== version) return
+        if (result.action === 'slice') return simulation?.receive(result)
+        if (result.action === 'repair' && result.error) {
+          correction.innerHTML = `<strong>Se conservó el original</strong><p>${esc(result.error)}</p>`
+          return
+        }
         if (result.error) return fail(result.error)
-        stop()
         data = result.info
-        file = result.binary
+        if (result.action === 'repair') showCopy(result)
+        else file = result.binary
           ? new File([result.binary], source.name, { type: 'model/stl' })
           : source
         message = ''
         paint()
+        if (data.problem || data.inverted) {
+          if (automatic) return repair()
+          correction.hidden = false
+          correction.innerHTML = `<strong>Archivo original</strong>
+            <button class="linebtn" data-repair>${i('RotateCcw', 17)} Reparar una copia</button>`
+          q('[data-repair]').onclick = repair
+        } else simulation = layerPanel(layers, data, worker)
       }
-      worker.postMessage(bytes, [bytes])
+      worker.postMessage({ action: 'inspect', source: bytes }, [bytes])
     } catch {
       if (ticket === version) fail('No pudimos leer el archivo. Vuelve a elegir el STL.')
     }

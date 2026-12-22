@@ -3,7 +3,8 @@ import { placementUI, handles, wrap, clamp } from './placement.js'
 import Motor from './worker.js?worker'
 import { $, $$, i, esc, modal, toast, store, jump } from '../shared/common.js'
 import { saved } from '../editor/editor.js'
-import { takeProject, openProject, projectOptions } from '../editor/project-file.js'
+import { takeProject, openProject, projectOptions, packProject } from '../editor/project-file.js'
+import { createProjectAutosave } from '../editor/project-autosave.js'
 import { viewer } from '../editor/viewer.js'
 import { exportOptions } from '../export/export-options.js'
 import { makeModel, paint, neutral, pose } from './model.js'
@@ -70,8 +71,24 @@ export function flex(root, uid, logo) {
   const historyStack = [],
     redo = []
   const title = () => p.filename?.replace(/\.(stl|3mf|obj)$/i, '') || labels[p.sample]
+  const projectName = () => row?.name || title()
+  const projectState = () => ({ id: 'flexi', p: structuredClone(p), source: file, name: projectName() })
+  let latest
+  const auto = createProjectAutosave({
+    name: projectName,
+    snapshot: () => latest && packProject(latest),
+    canSave: () => !!latest,
+  })
+  function recordProject() {
+    if (!ready()) return
+    const current = projectState()
+    if (!latest || JSON.stringify(current.p) !== JSON.stringify(latest.p) || latest.name !== current.name) {
+      if (latest || (file && !imported) || historyStack.length) auto.changed()
+      latest = current
+    }
+  }
   function mountProjectOptions() {
-    projectOptions(() => ({ id: 'flexi', p, source: file, name: row?.name || title() }))
+    projectOptions(projectState)
   }
   const joints = () => p.mode === 'joints'
   const direct = () => joints() || p.mode === 'buddy'
@@ -104,6 +121,9 @@ export function flex(root, uid, logo) {
   document.body.classList.add('fxopen')
   root.innerHTML = shell(logo)
   const el = (s) => $(s, root)
+  const backup = document.createElement('div')
+  el('.fxhead').after(backup)
+  auto.mount(backup)
   const canvas = el('.canvas'),
     view = viewer(canvas, 'flexi'),
     stage = el('.fxview'),
@@ -454,6 +474,7 @@ export function flex(root, uid, logo) {
       }
     }
     if (firstLoad || changed || wasMulti !== multi() || (step === 1 && resized)) panel()
+    recordProject()
     if (data.radii && step === 1)
       status.innerHTML += `<p class="fxsub">Diámetros de los pasadores en mm · ${data.radii.map((r) => (2 * r).toFixed(1)).join(' / ')}</p>`
     markers()
@@ -531,7 +552,11 @@ export function flex(root, uid, logo) {
   }
   function load(mode, sample, keep = false) {
     const prev = p
-    if (!keep) file = null
+    if (!keep) {
+      auto.reset()
+      latest = null
+      file = null
+    }
     p = settings(mode, sample)
     if (keep && prev.filename) {
       Object.assign(p, {
@@ -610,6 +635,8 @@ export function flex(root, uid, logo) {
         if (task !== pending) return
         if (preview.error) return importError(preview.error)
         if (full) expand()
+        if (latest) auto.reset()
+        latest = null
         file = bytes
         p = next
         if (!reopening) row = null
@@ -777,6 +804,7 @@ export function flex(root, uid, logo) {
       p.colors[+t.dataset.color] = t.value
       paint(live, p)
       view.draw()
+      recordProject()
       return
     }
     if (!k) return
@@ -907,7 +935,10 @@ export function flex(root, uid, logo) {
       }
       if (!store('designs', [obj, ...saved().filter((x) => x.uid !== obj.uid)]))
         return toast('No hay suficiente espacio en este navegador.')
+      if (e.submitter?.value === 'copy') auto.reset()
       row = obj
+      latest = projectState()
+      auto.changed()
       d.close()
       toast('Guardado en Mis diseños')
       try {
@@ -937,6 +968,7 @@ export function flex(root, uid, logo) {
   else if (imported) begin(direct())
   else refresh(0, true)
   return () => {
+    auto.dispose()
     dead = true
     cancelInspection()
     kill()

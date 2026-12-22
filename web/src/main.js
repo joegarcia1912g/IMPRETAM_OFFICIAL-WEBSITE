@@ -125,7 +125,8 @@ async function render() {
   if (reviewing || ['crear', 'proyectos', 'imprime'].includes(page) || Object.hasOwn(pages, page)) {
     root.innerHTML = '<div class="wrap page" role="status">Abriendo el taller…</div>'
     try {
-      if (['tienda', 'carrito', 'checkout', 'mayoreo'].includes(page)) {
+      if (page === 'crear' && k === 'kitcard') tools = await import('./kit/kit.js')
+      else if (['tienda', 'carrito', 'checkout', 'mayoreo'].includes(page)) {
         ;[tools] = await Promise.all([loadWorkshop(), loadCatalogPrices()])
       } else tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
     } catch {
@@ -150,7 +151,8 @@ async function render() {
         input.form.requestSubmit()
       }
     }
-  } else if (page === 'crear' && k === 'flexi') cleanup = flex(root, uid, logo)
+  } else if (page === 'crear' && k === 'kitcard') cleanup = tools.kitCard(root)
+  else if (page === 'crear' && k === 'flexi') cleanup = flex(root, uid, logo)
   else if (page === 'crear' && target?.path.startsWith('#crear/'))
     cleanup = edit(root, k, uid)
   else if (['costos', 'ganancia', 'velocidad', 'filamento'].includes(page)) mountCosts(root, page)

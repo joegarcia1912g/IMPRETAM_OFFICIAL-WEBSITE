@@ -30,6 +30,7 @@ async function flexiSample(signal) {
 export async function sampleModel(id, signal) {
   signal.throwIfAborted()
   if (id === 'flexi') return flexiSample(signal)
+  if (id === 'kitcard') return (await import('../kit/generate.js')).previewKit(signal)
   const engine = createEngine(models[id])
   signal.addEventListener('abort', engine.dispose, { once: true })
   try {

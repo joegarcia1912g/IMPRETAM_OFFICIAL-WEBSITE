@@ -1,10 +1,21 @@
 import { inspectSTL } from './stl-analysis.js'
+import { repairSTL } from './stl-repair.js'
+import { slicer } from './stl-layers.js'
 
-self.onmessage = ({ data }) => {
+let binary, section
+self.onmessage = ({ data: { action, source, z, ticket } }) => {
   try {
-    const result = inspectSTL(data)
-    self.postMessage(result, result.binary ? [result.binary] : [])
+    if (action === 'slice') {
+      section ??= slicer(binary)
+      const edges = section(z)
+      self.postMessage({ action, edges, ticket }, [edges.buffer])
+      return
+    }
+    const result = action === 'repair' ? repairSTL(binary) : inspectSTL(source)
+    binary = result.binary ?? source
+    section = null
+    self.postMessage({ ...result, action })
   } catch (error) {
-    self.postMessage({ error: error.message })
+    self.postMessage({ action, error: error.message, ticket })
   }
 }

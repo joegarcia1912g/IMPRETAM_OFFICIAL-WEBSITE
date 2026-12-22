@@ -2,7 +2,8 @@ import { nfcTools } from '../shared/nfc-tools.js'
 import { orderPrint } from '../shop/print-order.js'
 import { Group, Mesh, MeshStandardMaterial } from 'three'
 import { readGeometry, takeQueuedModel } from './model-import.js'
-import { registerEditors, takeProject, pickProject, openProject, projectOptions } from './project-file.js'
+import { registerEditors, takeProject, pickProject, openProject, projectOptions, packProject } from './project-file.js'
+import { createProjectAutosave, mountDrafts } from './project-autosave.js'
 import { fontPicker } from './font-picker.js'
 import { tagPanel, pocketMessage } from './nfc.js'
 import { nfcDefaults } from '../geometry/pocket.js'
@@ -77,7 +78,7 @@ registerEditors({ ...models, stl: scaleModel })
 const switchTip = 'Elige un interruptor de montaje en placa con vástago en cruz. La vista armada simula el mecanismo. La cotización y los archivos incluyen solo las piezas impresas.'
 const tips = {
   imagen: 'Usa un logo de colores planos. Si tiene fondo blanco, prueba «Quitar fondo uniforme». La base se conserva. El 3MF guarda los colores.',
-  vector: 'El SVG se convierte en una cuadrícula de hasta 192 px. Convierte el texto en trazos y quita estilos, imágenes y referencias externas.',
+  vector: 'Usa rellenos planos para conservar las curvas y huecos del SVG. Convierte el texto y los trazos en contornos y quita enlaces e imágenes externas. Si el diseño es complejo se usará una imagen en píxeles.',
   anfora: 'Prueba «Sorpréndeme» para combinar patrones y colores sin cambiar tus medidas. El relieve se reduce cerca de la boca y del pie. Uso decorativo.',
   infinito: 'Escribe hasta ocho letras o números. El grabado se lee por filas desde arriba. Revisa las bisagras en el laminador antes de imprimir. Falta comprobar el movimiento en una impresión física.',
   clicker: switchTip,
@@ -165,7 +166,9 @@ export function projects(root) {
   opener.className = 'linebtn'
   opener.innerHTML = i('FolderOpen', 17) + ' Abrir proyecto'
   opener.onclick = () => pickProject()
-  $('.sub', root).after(opener)
+  const drafts = document.createElement('div')
+  $('.sub', root).after(opener, drafts)
+  mountDrafts(drafts, 'designs', openProject)
   $$('[data-del]', root).forEach(
     (el) =>
       (el.onclick = () => {
@@ -204,14 +207,11 @@ export function edit(root, id, uid, printing = false) {
   if (id === 'imagen' && !row && !imported) defaults.contorno = 'suavizar'
   let p = { ...defaults, ...row?.p, ...imported?.p }
   let sourceFile, syncTarget, loadingSource = false
+  const projectName = () =>
+    row?.name || p.texto || baseName.replace(/\.(stl|3mf|obj)$/i, '') || imported?.name || a.title
+  const projectState = () => ({ id, p: { ...p }, source: sourceFile, name: projectName() })
   function mountProjectOptions() {
-    projectOptions(() => ({
-      id,
-      p,
-      source: sourceFile,
-      name:
-        row?.name || p.texto || baseName.replace(/\.(stl|3mf|obj)$/i, '') || imported?.name || a.title,
-    }))
+    projectOptions(projectState)
   }
   if (canTag && uid === 'nfc') p.nfc = true
   if (id === 'litofania' && nextImage) p.imagen = nextImage
@@ -246,6 +246,15 @@ export function edit(root, id, uid, printing = false) {
     notice = $('#notice'),
     exportB = $('#export'),
     saveB = $('#save')
+  let latest, openingProject = !!imported
+  const auto = createProjectAutosave({
+    name: projectName,
+    snapshot: () => latest && packProject(latest),
+    canSave: () => !!latest,
+  })
+  const backup = document.createElement('div')
+  $('.settingsHead', root).after(backup)
+  auto.mount(backup)
   const panel = $('#tagPanel')
   const nfc = canTag ? tagPanel(view, () => p, refresh) : null
   let summarize, initial = p.nfc ? 4 : 0
@@ -352,6 +361,10 @@ export function edit(root, id, uid, printing = false) {
         nfc?.update(live)
         notice.textContent = ''
         lock(false)
+        // Freeze only successfully rendered parameters, never the transient invalid form.
+        latest = projectState()
+        if (!openingProject && (revision > 1 || (id === 'litofania' && p.imagen && !row))) auto.changed()
+        openingProject = false
       } catch (e) {
         if (revision === rev && !dead) {
           $('.stage', root).classList.toggle('previewError', !!live)
@@ -397,6 +410,10 @@ export function edit(root, id, uid, printing = false) {
         ) {
           geo.dispose()
           throw Error('No encontramos una malla válida en el archivo.')
+        }
+        if (sourceFile) {
+          auto.reset()
+          latest = null
         }
         p.archivo?.dispose?.()
         p.archivo = geo
@@ -685,7 +702,10 @@ export function edit(root, id, uid, printing = false) {
           pic: pic.toDataURL('image/webp', 0.8),
         }
         if (store('designs', [obj, ...saved().filter((x) => x.uid !== obj.uid)])) {
+          if (e.submitter?.value === 'copy') auto.reset()
           row = obj
+          latest = projectState()
+          auto.changed()
           d.close()
           toast('Proyecto guardado en Mis diseños')
           try {
@@ -712,6 +732,7 @@ export function edit(root, id, uid, printing = false) {
     })
   }
   return () => {
+    auto.dispose()
     dead = true
     engine.dispose()
     studio.close()

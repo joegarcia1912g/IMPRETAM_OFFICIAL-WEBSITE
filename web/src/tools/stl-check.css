@@ -200,6 +200,148 @@
   padding-top: 18px;
   border-top: 1px solid var(--line);
 }
+.stlChecks {
+  margin: 14px 0;
+}
+.stlChecks summary,
+.stlLayers summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+.stlRepair {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+}
+.stlRepair strong, .stlLayerHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stlRepair strong svg, .stlLayerHead h2 svg {
+  color: var(--accent);
+  flex: none;
+}
+.stlRepair p, .stlLayers p {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.stlRepair button {
+  margin: 12px 4px 0 0;
+}
+.stlLayers {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.stlLayerHead, .stlSlice div, .stlTransport, .stlLayers summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.stlLayerHead {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.stlLayerHead h2 {
+  font: 650 21px/1.25 var(--head);
+  letter-spacing: -0.025em;
+}
+.stlLayerHead small, .stlLayers [data-profile] {
+  color: var(--muted);
+  font-size: 12px;
+}
+.stlSlice {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: #122037;
+  background-image: linear-gradient(#b5dbff12 1px, transparent 1px),
+    linear-gradient(90deg, #b5dbff12 1px, transparent 1px),
+    radial-gradient(ellipse at 55% 20%, #234968, transparent 85%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+}
+.stlSlice canvas {
+  display: block;
+  width: 100%;
+  height: clamp(186px, 29vh, 280px);
+}
+.stlSlice div {
+  background: #0c192cbb;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #edf8ff;
+  font-variant-numeric: tabular-nums;
+}
+.stlSlice [data-z] { color: #9bffed }
+.stlTransport { margin: 10px 0 16px }
+.stlTransport button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--soft);
+  flex-shrink: 0;
+}
+.stlTransport [data-play] { background: var(--accent); color: white }
+.stlTransport button:disabled { opacity: 0.42 }
+.stlTransport input {
+  flex: 1;
+  min-width: 30px;
+  height: 36px;
+  accent-color: var(--accent);
+}
+.stlPrediction, .stlSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  font-size: 13px;
+}
+.stlPrediction {
+  color: var(--muted);
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.stlPrediction b {
+  display: block;
+  color: var(--ink);
+  font: 650 clamp(16px, 1.7vw, 20px)/1.25 var(--head);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.stlLayers summary {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-block: 10px;
+}
+.stlChecks summary::after,
+.stlLayers summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--accent);
+}
+.stlChecks[open] summary::after,
+.stlLayers details[open] summary::after { content: '−' }
+.stlSettings input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--bg);
+}
+.stlSettings input:invalid { border-color: #cf632b }
 @media (max-width: 800px) {
   .stlLayout {
     grid-template-columns: minmax(0, 1fr);

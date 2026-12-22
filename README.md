@@ -4,6 +4,10 @@
 
 ## ImpreTam Studio
 
+Prueba [Kit Card](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/#crear/kitcard) para convertir un modelo 3D en una tarjeta de piezas encajables. Hay una [guía del editor](docs/kit-card.md) y un [tiburón de ejemplo con probeta de ajuste](examples/kit-card).
+
+También puedes consultar cómo [crear un relieve con SVG](docs/svg-precision.md), [revisar y reparar un STL por capas](docs/revision-stl.md) o [continuar un proyecto en otro equipo](docs/guardado.md).
+
 Consulta la [auditoría de las 40 herramientas](docs/auditoria-herramientas.md) para ver las mejoras, las comparaciones con otros editores y las pruebas que siguen pendientes en impresora.
 
 Consulta la [arquitectura y guía de motores](docs/engines/README.md), el [registro de licencias](THIRD_PARTY_NOTICES.txt), los [resultados y limitaciones](docs/engines/performance.md) y los [ejemplos STL y 3MF](examples/studio/README.md).

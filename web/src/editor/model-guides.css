@@ -79,6 +79,11 @@
   color: var(--muted);
   line-height: 1.5;
 }
+.artGuide.artFallback small {
+  border-left: 3px solid var(--accent);
+  padding-left: 9px;
+  color: var(--ink);
+}
 .artColors {
   display: flex;
   gap: 4px;
