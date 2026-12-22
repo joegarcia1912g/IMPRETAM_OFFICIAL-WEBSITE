@@ -76,13 +76,39 @@ function normalize(buffer) {
   }
 }
 
-export function bedFit(size, bed) {
+export function usableBed(bed, edge = 0) {
   if (!Array.isArray(bed) || bed.length !== 3 || !bed.every((n) => Number.isFinite(n) && n > 0))
     throw Error('Indica las tres medidas útiles de tu impresora en milímetros.')
+  if (!Number.isFinite(edge) || edge < 0 || 2 * edge >= Math.min(bed[0], bed[1]))
+    throw Error('Reduce el margen. Debe quedar espacio útil en ambos lados de la cama.')
+  return [bed[0] - 2 * edge, bed[1] - 2 * edge, bed[2]]
+}
+
+export function bedFit(size, bed) {
+  usableBed(bed)
+  if (!Array.isArray(size) || size.length !== 3 || !size.every(n => Number.isFinite(n) && n >= 0))
+    throw Error('Revisa las tres dimensiones del modelo.')
   // Tolerate float32 rounding of exact dimensions. Rotation is only about Z.
   const fits = (x, y) => x <= bed[0] + 0.0001 && y <= bed[1] + 0.0001 && size[2] <= bed[2] + 0.0001
   const current = fits(size[0], size[1])
   return { current, rotated: !current && fits(size[1], size[0]) }
+}
+
+// The six axis permutations cover quarter-turn orientations of the bounding box.
+// Prefer a level base when several orientations fit without shrinking.
+export function bedPlan(size, bed) {
+  const fit = bedFit(size, bed)
+  const options = [[0, 1, 2], [1, 0, 2], [0, 2, 1], [2, 1, 0], [1, 2, 0], [2, 0, 1]]
+  let best
+  for (const axes of options) {
+    const dimensions = axes.map(axis => size[axis])
+    const fits = dimensions.every((length, i) => length <= bed[i] + 0.0001)
+    const factor = fits ? 1 : Math.min(...dimensions.map((length, i) => length ? bed[i] / length : Infinity))
+    if (!best || factor > best.factor) best = { axes, dimensions, factor }
+    if (fits) break
+  }
+  const scaled = best.factor * 10000
+  return { ...fit, ...best, percent: Math.floor(scaled + scaled * Number.EPSILON) / 100 }
 }
 
 export function inspectSTL(source) {

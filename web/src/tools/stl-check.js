@@ -1,5 +1,5 @@
 import { esc, i, read, store } from '../shared/common.js'
-import { bedFit, maxBytes } from './stl-analysis.js'
+import { bedPlan, usableBed, maxBytes } from './stl-analysis.js'
 import Inspector from './stl-check-worker.js?worker'
 import './stl-check.css'
 
@@ -42,7 +42,7 @@ function item(title, desc, good) {
 }
 
 function report(data, bed) {
-  const fit = bedFit(data.size, bed)
+  const fit = bedPlan(data.size, bed)
   const needsSupport = data.overhang > 0.1
   const headline = data.problem
     ? 'Revisa la malla'
@@ -52,11 +52,14 @@ function report(data, bed) {
         ? 'Revisa estos puntos antes de imprimir'
         : 'Listo para probar en el laminador'
   const size = data.size.map(format).join(' × ') + ' mm'
+  const axes = fit.axes.map(axis => 'XYZ'[axis]).join(' × ')
   const fitText = fit.current
-    ? 'Las medidas caben en el volumen indicado. Deja margen para el borde de adhesión.'
+    ? 'Las medidas caben en el volumen útil indicado.'
     : fit.rotated
       ? 'Gira 90° sobre el eje Z para que quepa. Confirma el margen en el laminador.'
-      : 'En esta posición supera la capacidad de la impresora. Prueba otra orientación, reduce la escala o divide el modelo.'
+      : fit.factor === 1
+        ? `Cabe sin reducir. Coloca los ejes originales en el orden ${axes} para obtener ${fit.dimensions.map(format).join(' × ')} mm. Vuelve a comprobar la base y los soportes.`
+        : `De los seis órdenes de ejes probados, ${axes} admite la mayor escala. ${fit.percent ? 'Usa como máximo el ' + format(fit.percent) + ' % del tamaño original' : 'La escala necesaria es inferior al 0.01 %'}. Verifica las unidades y el grosor de pared antes de reducir la pieza.`
   const results = [
     item(
       'Malla y volumen',
@@ -91,13 +94,14 @@ function report(data, bed) {
   }
   return `<div class="stlStatus"><small>${data.format} · ${format(data.triangles)} triángulos</small><h2>${headline}</h2></div>
     <div class="stlMetric"><span>Medidas X × Y × Z<b>${size}</b></span>
-    ${data.volume ? `<span>Volumen sólido<b>${format(data.volume)} cm³</b></span>` : ''}</div>
+    ${data.volume ? `<span>Volumen sólido<b>${format(data.volume)} cm³</b></span><span>Superficie<b>${format(data.area)} cm²</b></span>` : ''}</div>
     <ul>${results.join('')}</ul>
     ${!data.problem ? `<button class="btn" data-open>${i('Box')} Abrir en el visor 3D</button>` : ''}`
 }
 
 export function mountStlCheck(root) {
   const stored = read('stlBed', defaults)
+  const savedEdge = read('stlEdge', 0)
   const initial =
     Array.isArray(stored) &&
     stored.length === 3 &&
@@ -116,12 +120,15 @@ export function mountStlCheck(root) {
         <fieldset><legend>Volumen útil de tu impresora</legend>
           <p>Escribe las medidas en mm. Ajusta el ejemplo a tu máquina.</p>
           <div class="stlAxes">${units.map((label, j) => `<label>${label}<input type="number" required min="1" max="1000" step="any" value="${initial[j]}"></label>`).join('')}</div>
+          <label class="stlEdge">Margen por lado en X e Y (mm)
+            <input data-edge type="number" min="0" step="any" required value="${Number.isFinite(savedEdge) && savedEdge >= 0 && savedEdge * 2 < Math.min(initial[0], initial[1]) ? savedEdge : 0}">
+          </label>
         </fieldset>
         <div data-sketch></div>
       </div>
       <div class="stlPanel">
         <div class="stlResults" role="status"></div>
-        <p class="stlNote">El STL se interpreta en milímetros. Esta revisión no garantiza la impresión. Confirma en tu laminador las paredes finas, las intersecciones, el material y los soportes.</p>
+        <p class="stlNote">Se asumen milímetros. La comparación usa seis orientaciones ortogonales. El diagrama, el contacto y los voladizos corresponden a la posición original. El archivo queda intacto. Confirma las paredes finas, las intersecciones y los soportes en tu laminador.</p>
       </div>
     </div>
   </section>`
@@ -133,6 +140,7 @@ export function mountStlCheck(root) {
     sketch = q('[data-sketch]'),
     filename = q('[data-filename]')
   const axes = [...zone.querySelectorAll('.stlAxes input')]
+  const edge = q('[data-edge]')
   let version = 0,
     worker,
     file,
@@ -144,10 +152,19 @@ export function mountStlCheck(root) {
       results.textContent = 'Introduce tres medidas entre 1 y 1 000 mm.'
       return
     }
-    const bed = axes.map((el) => el.valueAsNumber)
+    let bed
+    try {
+      bed = usableBed(axes.map(el => el.valueAsNumber), edge.valueAsNumber)
+      edge.setAttribute('aria-invalid', 'false')
+    } catch (error) {
+      edge.setAttribute('aria-invalid', 'true')
+      sketch.replaceChildren()
+      results.textContent = error.message
+      return
+    }
     sketch.innerHTML =
       envelope(bed, data?.size) +
-      `<p>Volumen útil${data ? ' · <strong>Medidas del STL</strong>' : ''}</p>`
+      `<p>Volumen útil de ${bed.map(format).join(' × ')} mm${data ? ' · <strong>Medidas del STL</strong>' : ''}</p>`
     if (message) results.textContent = message
     else
       results.innerHTML = data
@@ -198,16 +215,15 @@ export function mountStlCheck(root) {
       if (ticket === version) fail('No pudimos leer el archivo. Vuelve a elegir el STL.')
     }
   }
-  axes.forEach((el) => {
+  for (const el of [...axes, edge]) {
     el.oninput = paint
     el.onchange = () => {
-      if (axes.every((field) => field.validity.valid))
-        store(
-          'stlBed',
-          axes.map((field) => field.valueAsNumber),
-        )
+      if (axes.every(field => field.validity.valid) && edge.getAttribute('aria-invalid') === 'false') {
+        store('stlBed', axes.map(field => field.valueAsNumber))
+        store('stlEdge', edge.valueAsNumber)
+      }
     }
-  })
+  }
   pick.onclick = () => input.click()
   input.onchange = () => {
     inspect(input.files[0])

@@ -244,7 +244,7 @@ function solid(base, params, text, accents = []) {
 }
 
 function keychain(p) {
-  const text = outline(p.texto, p.fuente, 155, +p.alto)
+  const text = outline(p.texto, p.fuente, p.anchoMax ?? 155, +p.alto)
   const right = p.aro === 'derecha'
   if (p.simbolo === 'estrella' || p.simbolo === 'corazon') {
     // Keep the ornament opposite the eyelet and join it to the same backing.
@@ -302,7 +302,8 @@ function plaque(p) {
       body.push(reversed(rectangle(-side * w * 0.353, y, w * 0.12, 2.55, 1.25)))
   }
   // Keep a clear band below the eyelet even on a 50 mm plate with a 7 mm hole.
-  const bottom = -h * 0.211
+  const region = String(p.estado ?? '').trim().toUpperCase()
+  const bottom = -h * (region ? 0.211 : 0.33)
   const top = Math.min(h * (minimal ? 0.29 : 0.181), side ? y - radius - 0.8 : Infinity)
   const serial = outline(
     p.texto.toUpperCase(),
@@ -313,7 +314,7 @@ function plaque(p) {
     (top + bottom) / 2,
     0.022,
   )
-  const state = outline(p.estado.toUpperCase(), 'barlow', w * 0.42, h * 0.135, 0, -h * 0.335, 0.04)
+  const state = region ? outline(region, 'barlow', w * 0.42, h * 0.135, 0, -h * 0.335, 0.04) : []
   if (minimal) return solid(body, p, [...state, ...serial])
   const headerY = classic ? Math.min(h * 0.346, h * 0.43 - 3) : h * 0.346
   const country = outline('MÉXICO', 'barlow', w * 0.32, h * 0.14, 0, headerY, 0.06)
@@ -353,7 +354,7 @@ function plaque(p) {
   )
 }
 function nameStand(p) {
-  const text = outline(p.texto, p.fuente, +p.ancho, 55)
+  const text = outline(p.texto, p.fuente, +p.ancho, p.altoMax ?? 55)
   const base = backing(text, +p.borde)
   const b = bounds(base)
   const foot = rectangle(
@@ -425,7 +426,7 @@ function pet(p) {
     )
     if (phone) text.push(...outline(phone, 'barlow', w * 0.72, h * 0.229, 0, -h * 0.255, 0.032))
   }
-  return solid([...merge(base), reversed(circle(0, eye, 2))], p, text)
+  return solid([...merge(base), reversed(circle(0, eye, (p.orificio ?? 4) / 2))], p, text)
 }
 function spark(x, y, size) {
   const points = []
@@ -439,8 +440,14 @@ function spark(x, y, size) {
 function bookmark(p) {
   const w = +p.largo,
     h = +p.alto
-  const base = [rectangle(0, 0, w, h, 5), reversed(circle(-w / 2 + 6.5, 0, 2.5))]
-  const text = outline(p.texto, p.fuente, w - 54, h * 0.665, -4, 0)
+  const base = [rectangle(0, 0, w, h, 5), reversed(circle(-w / 2 + 6.5, 0, (p.orificio ?? 5) / 2))]
+  const second = p.segunda?.trim()
+  const text = second
+    ? [
+        ...outline(p.texto, p.fuente, w - 54, h * 0.36, -4, h * 0.164),
+        ...outline(second, 'barlow', w - 54, h * 0.215, -4, -h * 0.192, 0.024),
+      ]
+    : outline(p.texto, p.fuente, w - 54, h * 0.665, -4, 0)
   const moon = []
   const r = Math.min(h * 0.235, 8)
   for (let i = 0; i <= 56; i++) {
@@ -461,7 +468,13 @@ function bookmark(p) {
 }
 function coaster(p) {
   const r = +p.diametro / 2
-  const text = outline(p.texto, p.fuente, r * 1.5, r * 0.591)
+  const second = p.segunda?.trim()
+  const text = second
+    ? [
+        ...outline(p.texto, p.fuente, r * 1.5, r * 0.36, 0, r * 0.14),
+        ...outline(second, 'barlow', r * 1.3, r * 0.21, 0, -r * 0.21, 0.024),
+      ]
+    : outline(p.texto, p.fuente, r * 1.5, r * 0.591)
   const motif = [circle(0, 0, r - 3), reversed(circle(0, 0, r - 4.3))]
   for (const s of [-1, 1]) {
     motif.push(spark(0, s * r * 0.591, r * 0.147))
@@ -520,7 +533,8 @@ export const textModels = {
           { value: 'corazon', label: 'Corazón' },
         ],
       },
-      measure('alto', 'Altura del texto', 24, 10, 38),
+      measure('alto', 'Altura máxima del nombre', 24, 10, 38),
+      measure('anchoMax', 'Ancho máximo del nombre', 155, 45, 180, 5),
       border,
       {
         key: 'aro', label: 'Argolla', type: 'select', value: 'izquierda',
@@ -551,7 +565,7 @@ export const textModels = {
         ],
       },
       input('texto', 'Número de placa', 'MX-2026', 11),
-      input('estado', 'Estado', 'CDMX', 15),
+      input('estado', 'Estado opcional', 'CDMX', 15),
       style('barlow'),
       measure('ancho', 'Ancho de placa', 70, 50, 120),
       {
@@ -576,7 +590,8 @@ export const textModels = {
     fields: [
       name('Mateo'),
       style('pacifico'),
-      measure('ancho', 'Ancho del texto', 135, 60, 205, 5),
+      measure('ancho', 'Ancho máximo del texto', 135, 60, 205, 5),
+      measure('altoMax', 'Altura máxima del texto', 55, 20, 70, 5),
       { ...border, value: 1.6 },
       measure('espesor', 'Fondo del soporte', 15, 9, 26),
       { ...relief, value: 2.6 },
@@ -601,6 +616,7 @@ export const textModels = {
       },
       style('poppins'),
       measure('ancho', 'Ancho de placa', 54, 40, 80),
+      measure('orificio', 'Diámetro del orificio', 4, 3, 5, 0.5),
       body,
       relief,
       ...colors('#fffaf5', '#ed1764'),
@@ -610,9 +626,11 @@ export const textModels = {
     build: bookmark,
     fields: [
       name('Luna', 22),
+      input('segunda', 'Dedicatoria opcional', '', 22),
       style('pacifico'),
       measure('largo', 'Largo', 145, 100, 195, 5),
       measure('alto', 'Ancho', 32, 25, 40),
+      measure('orificio', 'Diámetro del orificio', 5, 3, 6, 0.5),
       measure('espesor', 'Grosor de base', 1.2, 0.6, 2.4, 0.2),
       measure('relieve', 'Relieve', 0.6, 0.2, 1.4, 0.2),
       ...colors('#fff6dd', '#8653ca'),
@@ -622,6 +640,7 @@ export const textModels = {
     build: coaster,
     fields: [
       name('Ana'),
+      input('segunda', 'Segunda línea opcional', '', 18),
       style('pacifico'),
       measure('diametro', 'Diámetro', 96, 76, 130, 2),
       measure('espesor', 'Grosor', 4, 2.4, 8, 0.2),

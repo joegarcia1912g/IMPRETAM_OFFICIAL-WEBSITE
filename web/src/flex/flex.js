@@ -474,6 +474,7 @@ export function flex(root, uid, logo) {
     const ticket = ++rev
     const isRaw = !!(raw || empty() || multi() || starting)
     wait.textContent = 'Calculando…'
+    el('#fxsize').textContent = live ? 'Actualizando medidas…' : ''
     timer = setTimeout(() => {
       try {
         worker = new Motor()
@@ -491,7 +492,10 @@ export function flex(root, uid, logo) {
           }
         }
         timeout = setTimeout(
-          () => fail('El cálculo superó 60 segundos. Simplifica la malla o reduce las uniones.'),
+          () => {
+            if (!dead && ticket === rev)
+              fail('El cálculo superó 60 segundos. Simplifica la malla o reduce las uniones.')
+          },
           60000,
         )
         worker.postMessage({ params: { ...p, raw: isRaw }, file })
@@ -914,9 +918,13 @@ export function flex(root, uid, logo) {
   function exportModel() {
     if (!ready()) return
     const name = (row?.name || title()).replace(/[^\p{L}0-9_-]/gu, '_').slice(0, 52)
+    const gap = Number.isFinite(data.gap)
+      ? ' · separación mínima ' + data.gap.toFixed(2) + ' mm. Si escalas en el laminador, también cambiará esa separación.'
+      : ''
     exportOptions({
       title: 'Exportar flexi',
       info: `<p>${esc(title())} · ${el('#fxsize').textContent}</p>
+        <p class="small">${data.meshes.length} ${data.meshes.length === 1 ? 'pieza' : 'piezas'}${gap}</p>
         <p class="small">El modelo se exporta en reposo. Si imprimes en casa, revisa ${p.mode === 'spring' ? 'las espiras y los puentes' : 'la holgura y la primera capa'}. ${data.warnings.map(esc).join(' ')}</p>`,
       prefix: `IMPRETAM-${modes[p.mode][0]}-${name}`,
       model: neutral(live),

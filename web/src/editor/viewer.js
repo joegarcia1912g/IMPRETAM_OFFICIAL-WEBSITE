@@ -224,10 +224,10 @@ export function viewer(holder, id) {
       h = holder.clientHeight
     if (!w || !h) return
     const aspect = w / h
-    // Project the bounding box for the three different clicker arrangements.
-    // In the assembled view, the key can otherwise push the base out of frame.
+    // Project the box onto the active camera. Deep boxes in the 3D view can
+    // be taller than any single axis, especially on a narrow phone.
     const clicker = id === 'clicker' || id === 'teclado'
-    if (clicker) camera.updateMatrixWorld()
+    camera.updateMatrixWorld()
     const e = camera.matrixWorldInverse.elements
     const extent = (i) => Math.abs(e[i])*size.x + Math.abs(e[i+4])*size.y + Math.abs(e[i+8])*size.z
     // Leave space for the orbit controls even when a long name is rotated.
@@ -245,7 +245,11 @@ export function viewer(holder, id) {
           ? Math.max(extent(0) / aspect, extent(1), size.length() * 0.66) * (w < 490 ? 0.76 : 0.66)
         : anchor
           ? Math.max(anchor.size.x / aspect, anchor.size.y, anchor.size.x * 0.55, 25) * 0.78
-          : Math.max(size.x / aspect, size.y / Math.min(1, aspect), size.z, size.x * 0.6) * 0.73
+          : Math.max(
+              Math.max(size.x / aspect, size.y / Math.min(1, aspect), size.z, size.x * 0.6) * 0.73,
+              extent(0) / aspect * (w < 490 ? 0.72 : 0.605),
+              extent(1) * (h < 390 ? 0.76 : 0.615),
+            )
     camera.left = -half * aspect
     camera.right = half * aspect
     camera.top = half

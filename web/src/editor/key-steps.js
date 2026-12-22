@@ -3,7 +3,7 @@ import './keySteps.css'
 
 const sections = {
   casita: [
-    ['Llaves de casa', 'texto fuente'],
+    ['Llaves de casa', 'texto segunda fuente'],
     ['Argolla', 'orificio'],
     ['Medidas', 'ancho espesor relieve'],
   ],
@@ -13,13 +13,13 @@ const sections = {
     ['Medidas', 'alto espesor relieve orificio'],
   ],
   medalla: [
-    ['Premio', 'texto fuente'],
+    ['Premio', 'texto segunda fuente'],
     ['Cinta', 'cinta'],
     ['Medidas', 'diametro espesor relieve'],
   ],
   estrella: [
     ['Nombre', 'texto fuente'],
-    ['Estrella', 'radio'],
+    ['Estrella', 'radio orificio'],
     ['Relieve', 'espesor relieve'],
   ],
   placa: [
@@ -30,12 +30,12 @@ const sections = {
   nombre: [
     ['Nombre', 'texto fuente'],
     ['Detalles', 'simbolo aro orificio'],
-    ['Medidas', 'alto borde espesor relieve'],
+    ['Medidas', 'alto anchoMax borde espesor relieve'],
   ],
   mascota: [
     ['Forma', 'forma'],
     ['Datos', 'texto telefono fuente'],
-    ['Medidas', 'ancho espesor relieve'],
+    ['Medidas', 'ancho espesor relieve orificio'],
   ],
 }
 
@@ -94,9 +94,9 @@ export function keySteps(id, p, nfc, initial, panel) {
     const tag = p.nfc ? 'Ø '+p.nfcDiametro+' mm · '+(p.nfcTipo==='interno'?'Interior':'Adhesivo') : 'Sin etiqueta'
     const chosen=k=>$('#f-'+k)?.selectedOptions[0]?.text || ''
     const summary = {
-      casita: [text, 'Ø ' + p.orificio + ' mm'],
-      hotel: [p.hotel, text],
-      medalla: [text, p.cinta + ' mm'],
+      casita: [[text, p.segunda].filter(Boolean).join(' · '), 'Ø ' + p.orificio + ' mm'],
+      hotel: [p.hotel?.trim() || 'Sin alojamiento', text],
+      medalla: [[text, p.segunda].filter(Boolean).join(' · '), p.cinta + ' mm'],
       estrella: [text, p.radio + ' mm de radio'],
       placa: [[chosen('plantilla'),p.estado].filter(Boolean).join(' · '),text],
       mascota: [chosen('forma'),text],

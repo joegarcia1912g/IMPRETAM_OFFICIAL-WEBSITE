@@ -4,6 +4,8 @@
 
 ## ImpreTam Studio
 
+Consulta la [auditoría de las 40 herramientas](docs/auditoria-herramientas.md) para ver las mejoras, las comparaciones con otros editores y las pruebas que siguen pendientes en impresora.
+
 Consulta la [arquitectura y guía de motores](docs/engines/README.md), el [registro de licencias](THIRD_PARTY_NOTICES.txt), los [resultados y limitaciones](docs/engines/performance.md) y los [ejemplos STL y 3MF](examples/studio/README.md).
 
 ## Abrir en Windows

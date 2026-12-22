@@ -102,6 +102,8 @@ function artwork(svg) {
       model.userData.removedPixels = data.result.removedPixels
       model.userData.detail = detail
       model.userData.palette = layers.map((l) => l.color)
+      model.userData.printNote = `Dibujo ${+width.toFixed(2)} × ${+height.toFixed(2)} mm · detalle de ${+detail.toFixed(2)} mm`
+      model.userData.hiddenRelief = [first, ...rest].some(layer => layer.color.toLowerCase() === p.fondo.toLowerCase())
       return model
     },
   }

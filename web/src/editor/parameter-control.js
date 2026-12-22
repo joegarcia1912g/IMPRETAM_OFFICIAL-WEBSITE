@@ -30,6 +30,7 @@ export function mountParameter(el, field, value, id, onChange, { slider = false 
   const { min, max, step = 1, unit = '', key } = field
   const name = esc(field.label)
   const suffix = unit === '°' || unit === '%' ? unit : unit ? ' ' + esc(unit) : ''
+  const increment = key === 'escala' ? 1 : step
   const presets = slider ? [] : shortcuts(field)
   const choices = presets.map(
     (n) =>
@@ -42,13 +43,13 @@ export function mountParameter(el, field, value, id, onChange, { slider = false 
       <small id="${id}-limits" title="Paso de ${step}${suffix}">${min} a ${max}${suffix}</small>
     </div>
     <div class="precision">
-      <button type="button" aria-label="Reducir ${name}" title="Restar ${step}${suffix}">${i('Minus', 18)}</button>
+      <button type="button" aria-label="Reducir ${name}" title="Restar ${increment}${suffix}">${i('Minus', 18)}</button>
       <div class="exactValue">
         <input type="number" inputmode="decimal" id="${id}" min="${min}" max="${max}"
           step="${step}" aria-describedby="${id}-limits" autocomplete="off">
         ${unit ? `<label for="${id}" aria-hidden="true">${esc(unit)}</label>` : ''}
       </div>
-      <button type="button" aria-label="Aumentar ${name}" title="Sumar ${step}${suffix}">${i('Plus', 18)}</button>
+      <button type="button" aria-label="Aumentar ${name}" title="Sumar ${increment}${suffix}">${i('Plus', 18)}</button>
     </div>
     ${slider ? `<input type="range" min="${min}" max="${max}" step="${step}" aria-label="${name}" aria-describedby="${id}-limits">` : ''}
     ${choices.length ? `<div class="parameterPresets" role="group" aria-label="Valores rápidos de ${name}">${choices.join('')}</div>` : ''}`
@@ -57,9 +58,12 @@ export function mountParameter(el, field, value, id, onChange, { slider = false 
   const bar = el.querySelector('input[type=range]')
   const [less, more] = el.querySelectorAll('.precision button')
   const options = el.querySelectorAll('[data-value]')
-  let current = value
-  function display() {
-    input.value = current
+  const limits = el.querySelector('.parameterLabel small')
+  const rangeLabel = limits.textContent
+  let current = value, atFocus = value
+  input.onfocus = () => { atFocus = current }
+  function display(rewrite = true) {
+    if (rewrite) input.value = current
     if (bar) {
       bar.value = current
       bar.style.setProperty('--pct', parameterProgress(field, current))
@@ -73,18 +77,33 @@ export function mountParameter(el, field, value, id, onChange, { slider = false 
   }
 
   function commit() {
+    limits.textContent = rangeLabel
     const previous = current
     if (Number.isFinite(input.valueAsNumber)) current = parameterValue(field, input.valueAsNumber)
     display()
     if (current !== previous) onChange(current)
+  }
+  // Keep incomplete numbers editable. Preview only an exact, in-range value
+  // until blur, otherwise typing 125 in a 50–200 field first jumps to 50.
+  input.oninput = () => {
+    const number = input.valueAsNumber
+    const valid = Number.isFinite(number)
+    const next = valid ? parameterValue(field, number) : current
+    limits.textContent = !valid ? 'Escribe un número · ' + rangeLabel :
+      number !== next ? 'Se ajustará a ' + next + suffix : rangeLabel
+    if (next === number && next !== current) {
+      current = next
+      display(false)
+      onChange(current)
+    }
   }
   function choose(n) {
     input.value = parameterValue(field, n)
     input.dispatchEvent(new Event('input', { bubbles: true }))
     input.dispatchEvent(new Event('change', { bubbles: true }))
   }
-  less.onclick = () => choose(current - step)
-  more.onclick = () => choose(current + step)
+  less.onclick = () => choose(current - increment)
+  more.onclick = () => choose(current + increment)
   if (bar) {
     bar.oninput = () => {
       input.value = bar.value
@@ -98,7 +117,10 @@ export function mountParameter(el, field, value, id, onChange, { slider = false 
     const { key } = event
     if (key === 'Escape' || key === 'Enter') {
       event.preventDefault()
-      if (key === 'Escape') display()
+      if (key === 'Escape') {
+        input.value = String(atFocus)
+        limits.textContent = rangeLabel
+      }
       input.blur()
       return
     }
@@ -106,7 +128,7 @@ export function mountParameter(el, field, value, id, onChange, { slider = false 
     if (!direction) return
     event.preventDefault()
     const base = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : current
-    choose(base + direction * step)
+    choose(base + direction * increment)
   }
   display()
 }

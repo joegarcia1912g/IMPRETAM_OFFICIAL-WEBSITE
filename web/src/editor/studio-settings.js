@@ -253,13 +253,15 @@ export function studioSettings(root, definition, getParams, onChange) {
   root.innerHTML = `<div class="profileLine">
     <button type="button" id="profileChoice">${i('SlidersHorizontal', 15)} Ajustes de impresión</button>
     ${allowBatch ? '<button class="textbutton" id="variants" type="button">' + i('Layers', 15) + ' Crear lote</button>' : ''}
-    </div><div class="printSignals" role="status"></div>`
+    </div><div class="printSpec"></div><div class="printSignals" role="status"></div>`
   const choice = $('#profileChoice', root),
     batch = $('#variants', root),
-    signals = $('.printSignals', root)
+    signals = $('.printSignals', root),
+    spec = $('.printSpec', root)
   let latest, cancel
   function report(model) {
     latest = assess(model, getParams(), profile)
+    spec.textContent = model.userData.printNote || ''
     const notes = [...latest.errors, ...latest.warnings]
     signals.textContent = notes.join(' ')
     signals.classList.toggle('problem', !!latest.errors.length)
@@ -317,7 +319,19 @@ export function studioSettings(root, definition, getParams, onChange) {
     }
   return {
     report,
+    exportDetails() {
+      if (!latest) return ''
+      const colors = latest.colors.length
+      const formats = colors > 1
+        ? `${colors} colores. Elige 3MF para conservarlos o STL para la geometría sin color.`
+        : ''
+      return [spec.textContent, formats, ...latest.warnings]
+        .filter(Boolean).map(note => '<p class="small">' + esc(note) + '</p>').join('')
+    },
     lock(value) {
+      // Preserve the space while typing so nearby controls stay put.
+      signals.style.visibility = spec.style.visibility = value ? 'hidden' : ''
+      if (value) latest = null
       if (value) cancel?.()
       if (batch) batch.disabled = value
     },

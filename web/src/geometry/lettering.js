@@ -22,7 +22,17 @@ export function letteringTools({
     const defaults = Object.fromEntries(fields.map(({ key, value }) => [key, value]))
     return { fields, build: (params) => render({ ...defaults, ...params }) }
   }
-  const hole = measure('orificio', 'Diámetro de argolla', 4.5, 3, 6, 0.5)
+  const hole = measure('orificio', 'Diámetro del orificio', 4.5, 3, 6, 0.5)
+  const mounting = {
+    key: 'fijacion',
+    label: 'Fijación',
+    type: 'select',
+    value: '5',
+    options: [
+      { value: 'ninguna', label: 'Sin orificios' },
+      ...['4', '5', '6'].map(value => ({ value, label: 'Dos orificios de ' + value + ' mm' })),
+    ],
+  }
   const round = (vertices, radius) => expand([vertices.map(([x, y]) => point(x, y))], radius)
 
   function house(p) {
@@ -44,7 +54,13 @@ export function letteringTools({
       1,
     )
     base.push(reversed(circle(0, 0.255 * w, p.orificio / 2)))
-    const text = outline(p.texto, p.fuente, 0.75 * w, 0.23 * w, 0, -0.14 * w)
+    const second = p.segunda?.trim()
+    const text = second
+      ? [
+          ...outline(p.texto, p.fuente, 0.75 * w, 0.158 * w, 0, -0.079 * w),
+          ...outline(second, 'barlow', 0.73 * w, 0.1 * w, 0, -0.239 * w, 0.024),
+        ]
+      : outline(p.texto, p.fuente, 0.75 * w, 0.23 * w, 0, -0.14 * w)
     text.push(rectangle(0, 0.05 * w, 0.74 * w, 1.4, 0.6))
     return solid(base, p, text)
   }
@@ -65,11 +81,14 @@ export function letteringTools({
       2.5,
     )
     base.push(reversed(circle(0, 0.395 * h, p.orificio / 2)))
-    const text = [
-      ...outline(p.hotel, 'barlow', 0.39 * h, 0.078 * h, 0, 0.155 * h, 0.07),
-      ...outline(p.texto, p.fuente, 0.435 * h, 0.175 * h, 0, -0.04 * h),
-      spark(0, -0.275 * h, 0.065 * h),
-    ]
+    const title = p.hotel?.trim()
+    const text = title
+      ? [
+          ...outline(title, 'barlow', 0.39 * h, 0.078 * h, 0, 0.155 * h, 0.07),
+          ...outline(p.texto, p.fuente, 0.435 * h, 0.175 * h, 0, -0.04 * h),
+        ]
+      : outline(p.texto, p.fuente, 0.435 * h, 0.24 * h)
+    text.push(spark(0, -0.275 * h, 0.065 * h))
     return solid(base, p, text)
   }
 
@@ -82,8 +101,10 @@ export function letteringTools({
       circle(0, 0, r - 2.4),
       reversed(circle(0, 0, r - 3.8)),
       spark(0, 0.55 * r, 0.2 * r),
-      spark(0, -0.55 * r, 0.13 * r),
     ]
+    if (p.segunda?.trim())
+      text.push(...outline(p.segunda, 'barlow', 0.96 * r, 0.2 * r, 0, -0.55 * r, 0.025))
+    else text.push(spark(0, -0.55 * r, 0.13 * r))
     for (const side of [-1, 1]) text.push(spark(side * 0.31 * r, 0.47 * r, 0.105 * r))
     return solid(base, p, text)
   }
@@ -96,7 +117,7 @@ export function letteringTools({
       return [length * Math.cos(angle), length * Math.sin(angle)]
     })
     const base = round(vertices, 1.5)
-    base.push(reversed(circle(0, 0.72 * r, 2.2)))
+    base.push(reversed(circle(0, 0.72 * r, p.orificio / 2)))
     const text = outline(p.texto, p.fuente, r * 1.01, r * 0.32)
     for (const side of [-1, 1]) {
       text.push(spark(side * 0.31 * r, 0.32 * r, 0.075 * r))
@@ -118,20 +139,25 @@ export function letteringTools({
       [-0.5 * w, 0.13 * w],
     ]
     const base = round(sign === 1 ? points : points.reverse().map(([x, y]) => [-x, y]), 2)
-    for (const x of [-0.45, 0.32]) base.push(reversed(circle(sign * x * w, 0, 2.5)))
+    if (p.fijacion === 'ninguna')
+      return solid(base, p, outline(p.texto, p.fuente, 0.67 * w, 0.19 * w, -0.14 * sign * w))
+    for (const x of [-0.45, 0.32]) base.push(reversed(circle(sign * x * w, 0, p.fijacion / 2)))
     return solid(base, p, outline(p.texto, p.fuente, 0.605 * w, 0.19 * w, -0.095 * sign * w))
   }
 
   function hours(p) {
     const w = p.ancho
     const base = [rectangle(0, 0, w, 0.55 * w, 0.07 * w)]
+    if (p.fijacion !== 'ninguna')
+      for (const sign of [-1, 1])
+        base.push(reversed(circle(sign * 0.43 * w, 0.203 * w, p.fijacion / 2)))
+    if (!p.horas?.trim()) return solid(base, p, outline(p.texto, p.fuente, 0.76 * w, 0.32 * w))
     const text = [
       ...outline(p.texto, p.fuente, 0.73 * w, 0.137 * w, 0, 0.125 * w),
       ...outline(p.horas, 'barlow', 0.86 * w, 0.105 * w, 0, -0.116 * w),
       spark(0, 0, 0.04 * w),
     ]
     for (const sign of [-1, 1]) {
-      base.push(reversed(circle(sign * 0.43 * w, 0.203 * w, 2.5)))
       text.push(rectangle(sign * 0.244 * w, 0, 0.35 * w, 2, 0.9))
     }
     return solid(base, p, text)
@@ -141,6 +167,7 @@ export function letteringTools({
     casita: tool(
       [
         input('texto', 'Nombre o número', 'CASA 8', 10),
+        input('segunda', 'Segunda línea opcional', '', 14),
         style('poppins'),
         measure('ancho', 'Ancho total', 52, 44, 70),
         hole,
@@ -150,7 +177,7 @@ export function letteringTools({
     ),
     hotel: tool(
       [
-        input('hotel', 'Nombre del hotel o alojamiento', 'TULUM', 12),
+        input('hotel', 'Alojamiento opcional', 'TULUM', 12),
         input('texto', 'Número de habitación', '207', 5),
         style('righteous'),
         measure('alto', 'Altura total', 78, 60, 100),
@@ -162,6 +189,7 @@ export function letteringTools({
     medalla: tool(
       [
         input('texto', 'Premio o nombre', 'CAMPEÓN', 14),
+        input('segunda', 'Puesto o fecha opcional', '', 12),
         style('barlow'),
         measure('diametro', 'Diámetro', 68, 52, 92),
         measure('cinta', 'Ancho de ranura', 22, 12, 28),
@@ -174,6 +202,7 @@ export function letteringTools({
         input('texto', 'Nombre', 'Lucía', 12),
         style('pacifico'),
         measure('radio', 'Radio hasta la punta', 45, 35, 65),
+        measure('orificio', 'Diámetro del orificio', 4.4, 3, 6, 0.1),
       ],
       ['#fff9e6', '#e25587'],
       ornament,
@@ -193,6 +222,7 @@ export function letteringTools({
           ],
         },
         measure('ancho', 'Ancho total', 155, 105, 220),
+        mounting,
       ],
       ['#ffffff', '#08776b'],
       direction,
@@ -200,9 +230,10 @@ export function letteringTools({
     horario: tool(
       [
         input('texto', 'Título', 'ABIERTO', 16),
-        input('horas', 'Horario', 'Lun a sáb 9 a 18 h', 28),
+        input('horas', 'Horario opcional', 'Lun a sáb 9 a 18 h', 28),
         style('lilita'),
         measure('ancho', 'Ancho total', 170, 120, 220),
+        mounting,
       ],
       ['#ffe5ac', '#163764'],
       hours,

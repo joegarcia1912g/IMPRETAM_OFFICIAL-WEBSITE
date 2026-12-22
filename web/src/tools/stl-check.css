@@ -74,13 +74,14 @@
   gap: 10px;
   margin-top: 14px;
 }
-.stlAxes label {
+.stlAxes label, .stlEdge {
   min-width: 0;
   flex: 1;
   font-size: 13px;
   font-weight: 600;
 }
-.stlAxes input {
+.stlEdge {display:flex;align-items:center;gap:12px;margin-top:12px}
+.stlAxes input, .stlEdge input {
   display: block;
   background: var(--bg);
   color: var(--ink);
@@ -91,7 +92,8 @@
   border-radius: 10px;
   font-size: 16px;
 }
-.stlAxes input:invalid {
+.stlEdge input {width:86px;margin:0 0 0 auto}
+.stlAxes input:invalid, .stlEdge input[aria-invalid="true"] {
   border-color: #cf632b;
 }
 .stlDiagram {

@@ -397,6 +397,9 @@ function build(p = {}) {
     mesh.box(x, y, thickness, unit - 0.035, state.levels[i] * rise, bevel + 0.055, 1, bevel)
   }
   Object.values(batches).forEach((b) => b.add())
+  const used = state.pixels.filter(key => key !== '.').length
+  result.userData.emptyDrawing = !used
+  result.userData.printNote = `${used} de ${count} celdas pintadas · bloque de ${+(unit - 0.035).toFixed(2)} mm de ancho`
   return result
 }
 

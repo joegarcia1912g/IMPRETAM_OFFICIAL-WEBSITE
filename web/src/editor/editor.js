@@ -18,6 +18,7 @@ import { appBy, picture } from '../tools/catalog.js'
 import './precision.css'
 import { clickerGuide, artworkGuide, updateArtwork, cubeGuide, updateCube } from './model-guides.js'
 import { mountParameter } from './parameter-control.js'
+import { mountSizeTarget } from './size-target.js'
 import { clayColors, surfacePicker, updateVase } from './vase-controls.js'
 import { designHistory, dimensionsLabel } from './design-history.js'
 import { keySteps } from './key-steps.js'
@@ -47,7 +48,7 @@ const scaleModel = {
       value: 100,
       min: 5,
       max: 400,
-      step: 1,
+      step: 0.01,
       unit: '%',
     },
     angle('X'),
@@ -100,7 +101,10 @@ const tips = {
   bloques: 'Pinta sobre la cuadrícula. Cada color se eleva sobre la misma base.',
   florero: 'El modelo ya incluye las paredes y el fondo. Revisa el grosor en el laminador.',
   lampara: 'Solo se genera la pantalla. La base y la iluminación se consiguen por separado.',
-  stl: 'Las medidas se muestran en milímetros. El editor importa la geometría, sin materiales ni perfiles de impresión.',
+  stl: 'Elige un eje e indica la medida final en milímetros. Los otros dos ejes se ajustan en proporción. El archivo exportado contiene la geometría.',
+  organizador: 'Las medidas de cada hueco se toman entre las paredes rectas. Las esquinas redondeadas reducen el espacio en los extremos.',
+  lapicero: 'Comprueba el diámetro interior de la boca y la profundidad para que tus útiles sobresalgan.',
+  maceta: 'El diámetro útil de la boca se mide entre caras. Deja el drenaje en automático o escribe el diámetro que necesitas.',
   cortador: 'Prueba la silueta en plastilina o arcilla.',
   vaso: 'El texto queda grabado para que la superficie siga siendo plana.',
 }
@@ -199,7 +203,7 @@ export function edit(root, id, uid, printing = false) {
   if (id === 'anfora' && !row && !imported) defaults.acabado = 'rombos'
   if (id === 'imagen' && !row && !imported) defaults.contorno = 'suavizar'
   let p = { ...defaults, ...row?.p, ...imported?.p }
-  let sourceFile
+  let sourceFile, syncTarget, loadingSource = false
   function mountProjectOptions() {
     projectOptions(() => ({
       id,
@@ -234,7 +238,7 @@ export function edit(root, id, uid, printing = false) {
  </div>${iconButton('Maximize', 'Ampliar vista', 'full')}</div>
  <div class="vright">${iconButton('ZoomIn', 'Acercar', 'plus')}${iconButton('ZoomOut', 'Alejar', 'minus')}${iconButton('Scan', 'Centrar vista', 'fit')}</div>
  <div class="vbottom"><div class="measure"></div><div class="angles"><button data-view="iso">3D</button><button data-view="top">Arriba</button><button data-view="front">Frente</button></div></div>
- <div id="notice"></div></div>
+ <div id="notice" role="status"></div></div>
  <div class="instructions">${i('Hand', 16)} Arrastra para girar <span>·</span> Usa dos dedos o la rueda para acercar</div>
  <div class="hint">${i('Lightbulb', 19)}<span>${printing ? 'Verifica las medidas en milímetros. Pulsa Cotizar impresión para elegir material, color y cantidad.' : tips[id] || 'Revisa la primera capa y las dimensiones en tu laminador antes de imprimir.'}</span></div>
  </section></div></div>`
@@ -275,6 +279,10 @@ export function edit(root, id, uid, printing = false) {
     buy.disabled = blocked
     studio.lock(value)
     if (saveB) saveB.disabled = value
+    const target = $('.sizeTarget button', root)
+    if (target) target.disabled = value
+    const proof = $('.qrProof', root)
+    if (proof) proof.style.visibility = value ? 'hidden' : ''
     summarize?.()
   }
   const edits = designHistory()
@@ -291,7 +299,7 @@ export function edit(root, id, uid, printing = false) {
   function showUnits() {
     units.textContent = inches ? 'in' : 'mm'
     units.setAttribute('aria-label', inches ? 'Mostrar milímetros' : 'Mostrar pulgadas')
-    if (dimensions) {
+    if (dimensions && !$('.stage', root).classList.contains('previewError')) {
       const label = assembly ? (layoutMode === 'ready' ? '≈ ' : 'Impresión · ') : ''
       $('.measure').textContent = label + dimensionsLabel(dimensions, inches)
     }
@@ -319,6 +327,9 @@ export function edit(root, id, uid, printing = false) {
     const revision = ++rev
     clearTimeout(timer)
     lock(true)
+    if (loadingSource) return
+    notice.textContent = ''
+    $('.stage', root).classList.remove('previewError')
     timer = setTimeout(async () => {
       try {
         const model = await engine.generatePreview(p)
@@ -334,28 +345,47 @@ export function edit(root, id, uid, printing = false) {
           showUnits()
         }
         if (imageTools[id]) updateArtwork(model, p)
+        if (id === 'qr') drawQR(model.userData.qr.matrix)
+        if (id === 'stl') syncTarget?.()
         live = model
         showInks()
         nfc?.update(live)
         notice.textContent = ''
         lock(false)
       } catch (e) {
-        if (revision === rev && !dead)
+        if (revision === rev && !dead) {
+          $('.stage', root).classList.toggle('previewError', !!live)
+          if (live) $('.measure', root).textContent = 'Vista anterior'
           notice.textContent = e.message || 'Revisa los parámetros seleccionados.'
+        }
       }
     }, delay)
   }
   const fields = $('#fields')
+  function drawQR(matrix) {
+    const canvas = $('.qrProof canvas', fields)
+    const size = matrix.length + 8
+    canvas.width = canvas.height = size * 5
+    const ctx = canvas.getContext('2d')
+    ctx.scale(5, 5)
+    ctx.fillStyle = p.color
+    ctx.fillRect(0, 0, size, size)
+    ctx.fillStyle = p.tinta
+    matrix.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) if (row[x] === '1') ctx.fillRect(x + 4, y + 4, 1, 1)
+    })
+  }
   async function takeFile(file, f, buildItem) {
     if (!file) return
     if (/\.impretam$/i.test(file.name)) return openProject(file)
     const ticket = ++inputRev
+    clearTimeout(timer)
+    rev++
+    loadingSource = true
+    lock(true)
+    notice.textContent = f.type === 'file' ? 'Abriendo modelo…' : 'Leyendo imagen…'
     try {
       if (f.type === 'file') {
-        clearTimeout(timer)
-        rev++
-        lock(true)
-        notice.textContent = 'Abriendo modelo…'
         const geo = await readGeometry(file, buildItem, () => !dead && ticket === inputRev)
         if (dead || ticket !== inputRev) {
           geo.dispose()
@@ -364,8 +394,10 @@ export function edit(root, id, uid, printing = false) {
         if (
           !geo.attributes.position?.count ||
           geo.attributes.position.array.some((x) => !Number.isFinite(x))
-        )
+        ) {
+          geo.dispose()
           throw Error('No encontramos una malla válida en el archivo.')
+        }
         p.archivo?.dispose?.()
         p.archivo = geo
         p.buildItem = geo.userData.buildItem
@@ -382,17 +414,20 @@ export function edit(root, id, uid, printing = false) {
         }
       }
       if (!dead) {
+        loadingSource = false
         edits.reset(p)
         drawFields()
         refresh(0)
       }
     } catch (e) {
       if (dead || ticket !== inputRev) return
-      if (f.type === 'file') {
-        notice.textContent = live ? '' : e.message
-        lock(!live)
-      }
-      toast(e.message ?? 'No se pudo abrir el archivo.')
+      loadingSource = false
+      const message = e.message || 'No se pudo abrir el archivo.'
+      const input = $('input[type=file]', fields)
+      if (input) input.value = ''
+      if (f.type === 'file' && !p.archivo) notice.textContent = message
+      else refresh(0)
+      toast(message + (live ? ' Se conserva el diseño anterior.' : ''))
     }
   }
   function showInks(){
@@ -454,11 +489,18 @@ export function edit(root, id, uid, printing = false) {
         continue
       }
       if (f.type === 'range') {
+        if (f.key === 'desague') el.hidden = p.drenaje !== 'si'
         mountParameter(el, f, val, k, (value) => {
           p[f.key] = value
           if (f.key === 'colores') showInks()
           refresh(isVase ? 0 : undefined)
-        }, { slider: isVase })
+        }, { slider: isVase || f.key === 'contraste' })
+        if (id === 'stl' && f.key === 'escala')
+          syncTarget = mountSizeTarget(el, () => dimensions, () => p.escala, value => {
+            const input = $('#' + k, el)
+            input.value = value
+            input.dispatchEvent(new Event('change'))
+          })
         continue
       }
       let html = `<label for="${k}">${f.label}</label>`
@@ -476,6 +518,11 @@ export function edit(root, id, uid, printing = false) {
         html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abrir STL, 3MF u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
       }
       el.innerHTML = html
+      if (id === 'qr' && f.key === 'texto')
+        el.insertAdjacentHTML('beforeend', `<details class="qrProof">
+          <summary>Probar el QR con tu celular</summary>
+          <canvas role="img" aria-label="Código QR del diseño actual"></canvas>
+          <p>Escanea y confirma el contenido. Repite la prueba con la pieza impresa.</p></details>`)
       if (f.type === 'artwork') artworkGuide(el, val)
       if (id === 'infinito' && f.key === 'texto') cubeGuide(el,view)
       const input = $('#' + k, el)
@@ -526,6 +573,7 @@ export function edit(root, id, uid, printing = false) {
       mark()
       input.oninput = () => {
         p[f.key] = input.value
+        if (f.key === 'drenaje') $('[data-field="desague"]', fields).hidden = input.value !== 'si'
         if (f.key === 'paleta' && p.paleta === 'manual' && live?.userData.palette) {
           const inks = live.userData.palette
           if (inks.every((_, j) => p['tono' + j] === defaults['tono' + j])) {
@@ -571,6 +619,7 @@ export function edit(root, id, uid, printing = false) {
   }
   $('#reset').onclick = () => {
     inputRev++
+    loadingSource = false
     if (imageTools[id]) baseName = ''
     p = { ...defaults, ...(p.archivo ? { archivo: p.archivo, buildItem: p.buildItem } : {}) }
     drawFields()
@@ -656,7 +705,7 @@ export function edit(root, id, uid, printing = false) {
     exportOptions({
       title: 'Exportar diseño',
       onQuote: () => buy.click(),
-      info: `<p>${a.title} · ${assembly ? 'Piezas para imprimir · ' + dimensionsLabel(layoutSize, inches) : $('.measure').textContent}</p>${note}`,
+      info: `<p>${a.title} · ${assembly ? 'Piezas para imprimir · ' + dimensionsLabel(layoutSize, inches) : $('.measure').textContent}</p>${note}${studio.exportDetails()}`,
       prefix: name && name !== id ? `IMPRETAM-${id}-${name}` : `IMPRETAM-${id}`,
       model: live.clone(),
       onProject: mountProjectOptions,

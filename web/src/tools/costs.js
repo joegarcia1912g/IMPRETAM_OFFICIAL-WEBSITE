@@ -15,12 +15,15 @@ import {
   Ruler,
 } from 'lucide'
 import './costs.css'
+import { cents, calculateCost, calculateProfit, calculateSpeed, calculateFilament } from './print-calculations.js'
+export { calculateCost, calculateProfit, calculateSpeed, calculateFilament }
 
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })
 const decimal = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 })
 const mxn = (n) => money.format(n)
 const num = (n) => decimal.format(n)
-const cents = (n) => Math.round((n + Number.EPSILON) * 100) / 100
+const precise = (n) => n > 0 && n < 0.01 ? '&lt; 0.01' : num(n)
+const safeSpeed = (limit) => precise(limit < 0.01 ? limit : Math.floor(limit * 100) / 100)
 const pieces = (n) => num(n) + (n === 1 ? ' pieza' : ' piezas')
 const icon = (glyph, size = 18) =>
   createElement(glyph, {
@@ -29,51 +32,6 @@ const icon = (glyph, size = 18) =>
     'stroke-width': 1.9,
     'aria-hidden': 'true',
   }).outerHTML
-
-// Keep estimates unrounded until the final line items. The quote must agree
-// with unit price × quantity, even for a large order.
-export function calculateCost(v) {
-  const duration = v.hours + v.minutes / 60
-  const material = (v.grams / 1000) * v.kgPrice
-  const power = ((duration * v.watts) / 1000) * v.kwh
-  const wear = duration * v.wearRate
-  const cost = material + power + wear + v.extras
-  const price = cents(cost * (1 + v.markup / 100))
-  return { material, power, wear, cost, price, total: cents(price * v.qty) }
-}
-
-export function calculateProfit(v) {
-  const revenue = v.sale * v.qty
-  const production = (v.unitCost + v.packing) * v.qty
-  const commission = (revenue * v.fee) / 100
-  const profit = cents(revenue - production - commission - v.shipping - v.other)
-  const margin = revenue > 0 ? (profit / revenue) * 100 : null
-  const floor = (production + v.shipping + v.other) / (v.qty * (1 - v.fee / 100))
-  return {
-    revenue,
-    production,
-    commission,
-    profit,
-    margin,
-    minimum: Math.ceil(floor * 100 - 1e-8) / 100,
-  }
-}
-
-// Simple rectangular approximation of the bead cross-section.
-export function calculateSpeed(v) {
-  const area = v.width * v.layer
-  const flow = v.target * area
-  return { flow, limit: v.maxFlow / area, load: (flow / v.maxFlow) * 100 }
-}
-
-export function calculateFilament(v) {
-  const net = v.weight - v.spool
-  // A filament cross section of 1 mm² has a volume of 1 cm³ per meter.
-  const massPerMeter = Math.PI * (v.diameter / 2) ** 2 * v.density
-  const meters = net / massPerMeter
-  const count = Math.floor(net / v.piece + 1e-10)
-  return { net, massPerMeter, meters, count, leftover: Math.max(0, net - count * v.piece) }
-}
 
 const field = (key, label, unit, value, max = 100000, min = 0, integer = false) => ({
   key,
@@ -94,6 +52,8 @@ const tabs = {
     fields: [
       field('grams', 'Filamento por pieza', 'g', 65),
       field('kgPrice', 'Precio del filamento', '$/kg', 350),
+      field('waste', 'Merma adicional', '%', 0, 1000),
+      field('setup', 'Preparación del pedido', '$/pedido', 0),
       field('hours', 'Horas de impresión', 'h', 3, 5000, 0, true),
       field('minutes', 'Minutos adicionales', 'min', 30, 59, 0, true),
       field('watts', 'Potencia promedio', 'W', 120),
@@ -103,7 +63,7 @@ const tabs = {
       field('markup', 'Recargo sobre costo', '%', 40, 10000),
       quantity,
     ],
-    note: 'Los valores iniciales son ejemplos. Ajusta la tarifa con tu recibo de luz y suma el empaque a los extras si lo necesitas.',
+    note: 'La preparación se cobra una vez por pedido. La merma aumenta solo los gramos de material. Déjala en cero si el laminador ya incluye todo el consumo.',
   },
   ganancia: {
     label: 'Ganancia',
@@ -115,6 +75,7 @@ const tabs = {
       field('unitCost', 'Costo de producción', '$/pza', 58, 1e7),
       field('packing', 'Empaque adicional', '$/pza', 5),
       field('fee', 'Comisión sobre venta', '%', 12, 99.99),
+      field('goal', 'Margen objetivo', '%', 20, 99.99),
       field('shipping', 'Envío a tu cargo', '$/pedido', 0),
       field('other', 'Otros gastos', '$/pedido', 0),
       quantity,
@@ -132,7 +93,7 @@ const tabs = {
       field('maxFlow', 'Flujo volumétrico máx.', 'mm³/s', 12, 1000, 0.01),
       field('target', 'Velocidad deseada', 'mm/s', 100, 10000, 0.01),
     ],
-    note: 'Es una aproximación con sección rectangular. El resultado depende también de la temperatura, el material y los límites mecánicos de la impresora.',
+    note: 'Se estima una línea apoyada sobre la capa anterior con extremos redondos. Para puentes y movimientos cortos, revisa el resultado en el laminador.',
   },
   filamento: {
     label: 'Filamento',
@@ -146,6 +107,8 @@ const tabs = {
       field('density', 'Densidad del material', 'g/cm³', 1.24, 20, 0.01),
       field('piece', 'Consumo por pieza', 'g', 65, 100000, 0.01),
       field('kgPrice', 'Precio del filamento', '$/kg', 350),
+      field('reserve', 'Reserva sin utilizar', 'g', 0),
+      quantity,
     ],
     note: 'Si conoces el peso neto, deja el carrete vacío en cero. La densidad inicial es un ejemplo de PLA. Usa el valor indicado por tu fabricante.',
   },
@@ -197,13 +160,16 @@ function costSummary(v) {
     quote,
     html: `${result('Total estimado para ' + pieces(v.qty), mxn(c.total), 'MXN')}
       <h3>Desglose por pieza</h3>
-      ${line('Filamento', c.material)}
+      ${line('Filamento · ' + precise(c.grams) + ' g', c.material)}
       ${line('Electricidad', c.power)}
       ${line('Desgaste de máquina', c.wear)}
       ${line('Mano de obra y extras', v.extras)}
+      ${line('Preparación por pieza', c.setup)}
       ${line('Costo de producción', c.cost, 'mx-subtotal')}
       ${line('Recargo (' + num(v.markup) + ' %)', (c.cost * v.markup) / 100)}
       ${line('Precio por pieza', c.price, 'mx-subtotal mx-emphasis')}
+      ${row('Material para el pedido', precise(c.grams * v.qty) + ' g')}
+      ${row('Consumo eléctrico del pedido', precise(c.energy * v.qty) + ' kWh')}
       <div class="mx-actions">
         <button class="mx-btn mx-main" type="button" data-copy>${icon(Copy, 16)} Copiar cotización</button>
         <button class="mx-btn" type="button" data-download>${icon(Download, 16)} Descargar</button>
@@ -223,36 +189,46 @@ function profitSummary(v) {
     ${line('Envío y otros gastos', v.shipping + v.other)}
     ${row('Margen sobre ventas', c.margin === null ? '—' : num(c.margin) + ' %', 'mx-subtotal')}
     ${line('Ganancia por pieza', c.profit / v.qty)}
-    ${line('Precio mínimo por pieza', c.minimum, 'mx-subtotal mx-emphasis')}
-    <p class="mx-hint">El precio mínimo cubre los gastos indicados. El cálculo es antes de impuestos.</p>`,
+    ${c.minimum == null ? row('Precio mínimo por pieza', 'Fuera de rango') : line('Precio mínimo por pieza', c.minimum, 'mx-subtotal')}
+    ${c.targetPrice === null
+      ? `<p class="mx-hint mx-warning">${v.fee + v.goal >= 100
+        ? 'La comisión y el margen objetivo deben sumar menos del 100 %.'
+        : 'El importe del pedido supera el rango de cálculo. Revisa el precio y la cantidad.'}</p>`
+      : line('Precio para un margen de ' + num(v.goal) + ' %', c.targetPrice, 'mx-subtotal mx-emphasis')}
+    <p class="mx-hint">El precio mínimo cubre los gastos indicados. El objetivo se calcula por pieza sobre el precio de venta, antes de impuestos.</p>`,
   }
 }
 function speedSummary(v) {
   const c = calculateSpeed(v)
   const over = c.load > 100 + 1e-8
   return {
-    html: `${result('Velocidad teórica máxima', num(Math.floor(c.limit * 100) / 100), 'mm/s')}
+    html: `${result('Límite por flujo volumétrico', safeSpeed(c.limit), 'mm/s')}
     <h3>Flujo a ${num(v.target)} mm/s</h3>
-    ${row('Flujo requerido', num(c.flow) + ' mm³/s')}
+    ${row('Flujo requerido', precise(c.flow) + ' mm³/s')}
     ${row('Flujo máximo', num(v.maxFlow) + ' mm³/s')}
     ${row('Uso de capacidad', num(c.load) + ' %', 'mx-subtotal')}
     <div class="mx-meter ${over ? 'mx-over' : ''}"><div style="width:${Math.min(c.load, 100)}%"></div></div>
+    ${row('Límite con sección rectangular', safeSpeed(c.rectangularLimit) + ' mm/s')}
     <p class="mx-hint mx-with-icon ${over ? 'mx-warning' : ''}">${icon(over ? CircleAlert : Check, 17)}
-      ${over ? 'La velocidad deseada supera el límite de flujo. Reduce la velocidad, el ancho de línea o la altura de capa.' : 'El flujo requerido está dentro del máximo indicado.'}
+      ${over ? 'La velocidad deseada supera el flujo disponible. Reduce la velocidad y revisa la vista previa.' : 'El flujo requerido está dentro del máximo indicado. Confirma los límites mecánicos de tu impresora.'}
     </p>`,
   }
 }
 function filamentSummary(v) {
   const c = calculateFilament(v)
   return {
-    html: `${result('Longitud disponible', num(c.meters), 'm')}
+    html: `${result('Longitud disponible', precise(c.meters), 'm')}
     <h3>Rendimiento del rollo</h3>
     ${row('Filamento neto', num(c.net) + ' g')}
-    ${row('Peso por metro', num(c.massPerMeter) + ' g/m')}
+    ${row('Después de reservar', precise(c.available) + ' g')}
+    ${row('Peso por metro', precise(c.massPerMeter) + ' g/m')}
     ${line('Costo por metro', (c.massPerMeter * v.kgPrice) / 1000)}
-    ${row('Consumo por pieza', num(v.piece / c.massPerMeter) + ' m')}
+    ${row('Consumo por pieza', precise(v.piece / c.massPerMeter) + ' m')}
     ${row('Piezas completas', num(c.count), 'mx-subtotal mx-emphasis')}
-    ${row('Filamento sobrante', num(c.leftover) + ' g')}
+    ${row('Resto al imprimir el máximo', precise(c.leftover) + ' g')}
+    ${row('Pedido de ' + pieces(v.qty), precise(c.order) + ' g', 'mx-subtotal')}
+    <p class="mx-hint mx-with-icon ${c.missing ? 'mx-warning' : ''}">${icon(c.missing ? CircleAlert : Check,17)}
+      ${c.missing ? 'Faltan ' + precise(c.missing) + ' g para completar el pedido.' : 'Hay suficiente material para este pedido.'}</p>
     <p class="mx-hint">Usa el peso de la pieza con sus soportes y purgas para una estimación más precisa.</p>`,
   }
 }
@@ -354,9 +330,17 @@ export function mountCosts(root, initial = 'costos') {
         output.innerHTML = `<p class="mx-hint mx-with-icon mx-warning">${icon(CircleAlert)}${issue}</p>`
         return
       }
+      let summary
+      try {
+        summary = summaries[tab](candidate)
+      } catch (error) {
+        output.innerHTML = `<p class="mx-hint mx-with-icon mx-warning">${icon(CircleAlert)}<span></span></p>`
+        output.querySelector('span').textContent = error.message
+        return
+      }
       Object.assign(values, candidate)
       persist(tab, values)
-      const { html, quote } = summaries[tab](values)
+      const { html, quote } = summary
       output.innerHTML = html
       output.querySelector('[data-copy]')?.addEventListener('click', () => copyQuote(quote, output))
       output.querySelector('[data-download]')?.addEventListener('click', () => saveQuote(quote))

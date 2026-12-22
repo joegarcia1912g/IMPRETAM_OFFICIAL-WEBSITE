@@ -42,7 +42,8 @@ function orbit(p) {
     })
     const inside = track.map(([z, step]) => {
       const r = j === 0 ? inner : inner + step + p.holgura / 2
-      return g.loop(circle(r + (z ? 0 : 0.25), 0, 0, n), z)
+      // Keep the nominal radial gap as the neighboring polygon turns.
+      return g.loop(circle((r + (z ? 0 : 0.25)) / Math.cos(Math.PI / n), 0, 0, n), z)
     })
     const groove = (r, z) => g.loop(circle(r, 0, 0, n), z)
     const middle = (inner + outer) / 2
@@ -68,10 +69,11 @@ function slider(p) {
     frame.loop(rounded(p.largo - bevel * 2, p.ancho - bevel * 2, r + 4 - bevel), z)
   const outer = [outline(0, 0.45), outline(0.6, 0), outline(6.6, 0), outline(7.2, 0.45)]
   const slot = track.map(([z, step]) => {
-    const radius = r + step + (z ? 0 : 0.25)
+    // Tangent semicircles leave the full clearance even at the two travel stops.
+    const radius = (r + step + (z ? 0 : 0.25)) / Math.cos(Math.PI / 96)
     const arc = (side) =>
-      Array.from({ length: 49 }, (_, i) => {
-        const a = Math.PI * (i / 48 - 0.5)
+      Array.from({ length: 48 }, (_, i) => {
+        const a = Math.PI * ((i + 0.5) / 48 - 0.5)
         return [side * (travel / 2 + radius * Math.cos(a)), side * radius * Math.sin(a)]
       })
     return frame.loop([...arc(1), ...arc(-1)], z)
@@ -137,7 +139,7 @@ function plate(p, centers, keyring, y) {
   const baseHoles = [window('low')]
   const rimHoles = [rim]
   if (keyring) {
-    const bore = circle(p.orificio / 2, -12 - extra / 2, y, 40)
+    const bore = circle(p.orificio / (2 * Math.cos(Math.PI / 40)), -12 - extra / 2, y, 40)
     baseHoles.push(g.loop(bore, 0))
     rimHoles.push(g.loop(bore, p.alto))
     g.strip(rimHoles.at(-1), baseHoles.at(-1))
@@ -194,7 +196,7 @@ function clicker(keyring) {
   return model(
     [
       keyring
-        ? range('orificio', 'Orificio para la argolla', 5, 4, 8)
+        ? range('orificio', 'Orificio para la argolla', 5, 4, 8, 0.5)
         : range('teclas', 'Número de teclas', 3, 2, 5, 1, ''),
       choice(
         'forma',
@@ -224,12 +226,12 @@ const clearance = () => range('holgura', 'Holgura lateral', 0.45, 0.3, 0.7, 0.05
 export const toys = {
   orbita: model(
     [
-      range('diametro', 'Diámetro exterior', 72, 60, 98),
+      range('diametro', 'Diámetro nominal exterior', 72, 60, 98),
       range('aros', 'Número de aros', 4, 3, 5, 1, ''),
       range('ondas', 'Ondas exteriores', 24, 12, 32, 1, ''),
       clearance(),
-      color('#6638e9', 'primario', 'Primer aro'),
-      color('#ff9138', 'secundario', 'Segundo aro'),
+      color('#6638e9', 'primario', 'Aros 1 y 4'),
+      color('#ff9138', 'secundario', 'Aros 2 y 5'),
       color('#f3659a', 'acento', 'Tercer aro'),
     ],
     orbit,

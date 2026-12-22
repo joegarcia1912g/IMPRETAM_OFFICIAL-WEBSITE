@@ -177,7 +177,12 @@ export function vectorize({
   const w = source.width * scale,
     h = source.height * scale
   const step = Math.min(w / width, h / height)
-  if (step - separacion < 0.15) throw Error('Aumenta el tamaño del dibujo o reduce la separación.')
+  if (step - separacion < 0.15 - 1e-8) {
+    const minimum = Math.ceil((separacion + 0.15) * tamano / step - 1e-8)
+    throw Error(minimum <= 150
+      ? `Aumenta el tamaño del dibujo a ${minimum} mm o más, o baja el detalle o la separación.`
+      : 'El dibujo es muy estrecho. Reduce el detalle o la separación, o recorta la imagen.')
+  }
   const { palette, indices, lost } = reduce(source, width, height, colores)
   if (removedPixels && !palette.length)
     throw Error('El recorte quitaría toda la imagen. Elige «Conservar el fondo».')
@@ -212,5 +217,5 @@ export function vectorize({
     )
   const rings = layers.flatMap((l) => l.paths)
   if (rings.length > 150 || rings.reduce((n, path) => n + path.length, 0) > 5000) throw complexity()
-  return { layers, lost, width: w, height: h, detail: step - separacion, removedPixels }
+  return { layers, lost: lost || layers.length < palette.length, width: w, height: h, detail: step - separacion, removedPixels }
 }

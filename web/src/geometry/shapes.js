@@ -32,7 +32,8 @@ const model = (fields, make) => ({
       fields.map((f) => [
         f.key,
         f.type === 'range'
-          ? min(f.max, max(f.min, Number.isFinite(+params[f.key]) ? +params[f.key] : f.value))
+          ? min(f.max, max(f.min, Number.isFinite(+params[f.key])
+            ? (f.step >= 1 ? Math.round(+params[f.key]) : +params[f.key]) : f.value))
           : (params[f.key] ?? f.value),
       ]),
     )
@@ -43,6 +44,22 @@ const group = (...meshes) => {
   const result = new THREE.Group()
   if (meshes.length) result.add(...meshes)
   return result
+}
+
+const mm = value => +value.toFixed(2)
+// Diameter of the largest centered circle at this opening, including flat
+// sides and grooves. The diameter between opposite vertices can overstate it.
+function opening(mesh, ring) {
+  const pos = mesh.geometry.attributes.position
+  let radius = Infinity
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length]
+    const x = pos.getX(a), y = pos.getY(a)
+    const dx = pos.getX(b) - x, dy = pos.getY(b) - y
+    const t = max(0, min(1, -(x * dx + y * dy) / (dx * dx + dy * dy)))
+    radius = min(radius, Math.hypot(x + t * dx, y + t * dy))
+  }
+  return mm(2 * radius)
 }
 
 // Circuits are ordered counter-clockwise as seen from above. A strip runs
@@ -150,7 +167,13 @@ function vessel(p, kind) {
     g.fan(inner[0], 0, 0, base)
   }
   const name = vase ? 'Florero' : lamp ? 'Pantalla' : 'Lapicero'
-  return group(g.finish(name, p.color, { flatShading: false, roughness: 0.52 }))
+  const mesh = g.finish(name, p.color, { flatShading: false, roughness: 0.52 })
+  const result = group(mesh)
+  const top = opening(mesh, inner[stepCount])
+  result.userData.printNote = lamp
+    ? `Aberturas interiores · arriba Ø ${top} mm · abajo Ø ${opening(mesh, inner[0])} mm`
+    : `Boca interior Ø ${top} mm · profundidad ${mm(H - base)} mm`
+  return result
 }
 
 function planter(p) {
@@ -188,8 +211,10 @@ function planter(p) {
   g.strip(edge, top)
   g.strip(top, lip)
   g.strip(lip, rings.at(-1))
+  let drain = 0
   if (p.drenaje === 'si') {
-    const r = min(5, R * 0.145)
+    const r = p.desague ? p.desague / (2 * cos(Math.PI / n)) : min(5, R * 0.145)
+    drain = mm(2 * r * cos(Math.PI / n))
     const hole = circuit(r, 0, base),
       exit = circuit(r, 0, 0)
     g.strip(rings[0], hole)
@@ -199,7 +224,11 @@ function planter(p) {
     g.fan(first, 0, 0, 0, true)
     g.fan(rings[0], 0, 0, base)
   }
-  return group(g.finish('Maceta', p.color))
+  const mesh = g.finish('Maceta', p.color)
+  const result = group(mesh)
+  result.userData.printNote = 'Boca interior Ø ' + opening(mesh, lip) + ' mm · ' +
+    (drain ? 'drenaje Ø ' + drain + ' mm' : 'sin drenaje')
+  return result
 }
 
 function rounded(w, h, r, x = 0, y = 0, n = 8) {
@@ -248,7 +277,9 @@ function organizer(p) {
       g.fan(floor, x, y, t)
     }
   g.cap(d, holes)
-  return group(g.finish('Organizador', p.color))
+  const result = group(g.finish('Organizador', p.color))
+  result.userData.printNote = `${p.columnas * p.filas} ${holes.length === 1 ? 'hueco' : 'huecos'} de ${mm(w)} × ${mm(h)} mm · profundidad ${mm(H - t)} mm`
+  return result
 }
 
 // Sweep continuous contours for a rounded, raised gripping flange and
@@ -282,21 +313,25 @@ function cutter(p) {
     )
   const rings = [
     loop(0, 0),
-    loop(0, t + 3.1),
-    loop(2, t + 3.1),
-    loop(2.55, t + 2.55),
+    loop(0, t + p.agarre),
+    loop(2, t + p.agarre),
+    loop(2.55, t + p.agarre - 0.55),
     loop(2.55, t),
     loop(H - 2, t),
-    loop(H, 0.78),
+    loop(H, p.filo),
     loop(H, 0),
   ]
   rings.forEach((a, i) => g.strip(a, rings[(i + 1) % rings.length]))
-  return group(g.finish('Cortador', p.color))
+  const result = group(g.finish('Cortador', p.color))
+  const span = values => mm(max(...values) - min(...values))
+  result.userData.printNote = `Corte interior ${span(path.map(([r,a]) => r * cos(a)))} × ${span(path.map(([r,a]) => r * sin(a)))} mm · filo ${p.filo} mm`
+  return result
 }
 
 function qrPlate(p) {
   const code = qrcode(0, 'M')
-  const s = (String(p.texto).trim() || 'México').normalize('NFC')
+  const s = String(p.texto).trim().normalize('NFC')
+  if (!s) throw Error('Escribe un enlace o texto para generar el código QR.')
   // qrcode-generator's built-in converter masks each code unit to one byte.
   code.addData(String.fromCharCode(...new TextEncoder().encode(s)), 'Byte')
   code.make()
@@ -378,7 +413,18 @@ function qrPlate(p) {
         modules.face(a, d, b)
       })
     }
-  return group(g.finish('Base', p.color), modules.finish('Código QR', p.tinta))
+  const result = group(g.finish('Base', p.color), modules.finish('Código QR', p.tinta))
+  const light = hex => {
+    const {r,g,b} = new THREE.Color(hex)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  result.userData.qr = {
+    matrix: list(N, y => list(N, x => code.isDark(y,x) ? '1' : '0').join('')),
+    contrast: (light(p.color) + 0.05) / (light(p.tinta) + 0.05),
+    module: u,
+  }
+  result.userData.printNote = `${N} × ${N} módulos de ${mm(u)} mm · margen ${mm(4 * u)} mm`
+  return result
 }
 
 // A local example is used until a photo is selected. Values are brightness
@@ -449,7 +495,7 @@ async function lithophane(p) {
     list(nx + 1, (i) => {
       const x = i / nx,
         y = j / ny,
-        val = intensity(x, y)
+        val = min(1, max(0, (intensity(x, y) - 0.5) * (p.contraste / 100) + 0.5))
       const thick = p.minimo + (p.maximo - p.minimo) * (p.invertir === 'si' ? val : 1 - val)
       return g.vertex(W * (x - 0.5), D * (y - 0.5), thick)
     }),
@@ -498,7 +544,9 @@ async function lithophane(p) {
     }
   mesh.geometry.setAttribute('color', new THREE.BufferAttribute(shading, 3))
   mesh.material.vertexColors = true
-  return group(mesh)
+  const result = group(mesh)
+  result.userData.printNote = `Foto ${mm(W)} × ${mm(D)} mm · marco de ${p.marco} mm por lado`
+  return result
 }
 
 export const shapes = {
@@ -522,6 +570,7 @@ export const shapes = {
       range('lados', 'Lados', 10, 6, 18, 1, ''),
       range('filas', 'Filas de facetas', 4, 2, 8, 1, ''),
       choice('drenaje', 'Orificio de drenaje', { si: 'Con orificio', no: 'Sin orificio' }),
+      range('desague', 'Diámetro de drenaje · 0 automático', 0, 0, 18, 0.5),
       wall(2.4),
       color('#8cd8b9'),
     ],
@@ -535,6 +584,7 @@ export const shapes = {
       range('minimo', 'Espesor mínimo', 0.8, 0.6, 1.4, 0.1),
       range('maximo', 'Espesor máximo', 3.2, 2, 5, 0.2),
       range('detalle', 'Resolución', 140, 80, 260, 20, 'px'),
+      range('contraste', 'Contraste de la foto', 100, 25, 200, 5, '%'),
       choice('invertir', 'Tonos', { no: 'Normal', si: 'Invertir' }),
       color('#fff3dd'),
     ],
@@ -568,6 +618,8 @@ export const shapes = {
       range('tamano', 'Diámetro de referencia', 75, 40, 150),
       range('alto', 'Altura', 16, 10, 30),
       range('pared', 'Grosor de pared', 1.6, 1.2, 2.4, 0.2),
+      range('filo', 'Grosor del filo', 0.78, 0.4, 1.2, 0.02),
+      range('agarre', 'Ancho del agarre', 3.1, 1, 6, 0.1),
       color('#f57294'),
     ],
     cutter,

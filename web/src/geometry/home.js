@@ -8,6 +8,16 @@ const arc = (x, y, radius, from, to, n = 32) =>
     return [x + radius * cos(angle), y + radius * sin(angle)]
   })
 
+// A bore is measured between the flats of its mesh, not between its vertices.
+// Half a step keeps the sides tangent where a semicircle meets a straight slot.
+function innerArc(x, y, radius, sides, half = false) {
+  const delta = PI / sides
+  const r = radius / cos(delta)
+  return half
+    ? arc(x, y, r, -delta, -PI + delta, sides / 2 - 1)
+    : arc(x, y, r, delta, 2 * PI - delta, sides - 1)
+}
+
 // Extrude a simple outline. Cap both ends using the exact same rim vertices.
 function solid(path, height, name, shade) {
   const g = meshBuilder()
@@ -97,7 +107,7 @@ function comb(p) {
     path.push(
       [x + r + 0.8, halfDepth],
       [x + r, halfDepth - 0.8],
-      ...arc(x, y, r, 0, -PI),
+      ...innerArc(x, y, r, 64, true),
       [x - r, halfDepth - 0.8],
       [x - r - 0.8, halfDepth],
     )
@@ -126,7 +136,7 @@ function rack(p) {
     for (let col = 0; col < p.columnas; col++) {
       const x = (col - (p.columnas - 1) / 2) * pitch
       const y = (row - (p.filas - 1) / 2) * pitch
-      const ring = (radius, z) => g.loop(arc(x, y, radius, 0, 2 * PI, 48).slice(0, -1), z)
+      const ring = (radius, z) => g.loop(innerArc(x, y, radius, 48), z)
       const lip = ring(r + 0.7, p.alto)
       const neck = ring(r, p.alto - 0.7)
       const floor = ring(r, 2.4)
@@ -149,16 +159,16 @@ export const home = {
       range('patas', 'Altura recta', 28, 10, 60),
       range('fondo', 'Profundidad', 18, 10, 30),
       range('holgura', 'Separación entre arcos', 1.2, 0.6, 3, 0.2),
-      color('#e67458', 'interior', 'Primer color'),
-      color('#f6c77e', 'centro', 'Segundo color'),
-      color('#4dafa6', 'exterior', 'Tercer color'),
+      color('#e67458', 'interior', 'Arcos 1 y 4'),
+      color('#f6c77e', 'centro', 'Arcos 2 y 5'),
+      color('#4dafa6', 'exterior', 'Arcos 3 y 6'),
     ],
     rainbow,
   ),
   joyero: model(
     [
-      range('diametro', 'Diámetro de la bandeja', 104, 70, 170),
-      range('alto', 'Altura del cono', 66, 36, 95),
+      range('diametro', 'Diámetro nominal de la bandeja', 104, 70, 170),
+      range('alto', 'Altura total hasta la punta', 66, 36, 95),
       range('borde', 'Altura del borde', 13, 9, 24),
       count('petalos', 'Pétalos', 12, 5, 18),
       color('#dc89a7'),
@@ -168,7 +178,7 @@ export const home = {
   cables: model(
     [
       count('cables', 'Número de cables', 5, 2, 12),
-      range('diametro', 'Diámetro del cable', 4, 2, 10, 0.5),
+      range('diametro', 'Diámetro del cable', 4, 2, 10, 0.1),
       range('juego', 'Holgura total', 0.6, 0.2, 1.2, 0.1),
       range('espacio', 'Separación entre ranuras', 5, 3, 10),
       range('base', 'Margen para fijar', 12, 7, 22),
@@ -181,7 +191,7 @@ export const home = {
     [
       count('columnas', 'Columnas', 6, 2, 9),
       count('filas', 'Filas', 3, 1, 5),
-      range('diametro', 'Diámetro interior', 7, 4, 16, 0.2),
+      range('diametro', 'Diámetro útil del orificio', 7, 4, 16, 0.05),
       range('alto', 'Altura', 16, 8, 42),
       color('#6075c9'),
     ],

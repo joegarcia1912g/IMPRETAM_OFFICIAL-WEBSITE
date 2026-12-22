@@ -87,6 +87,30 @@
   border: 1px solid var(--line);
   border-radius: 50%;
 }
+.printSpec:not(:empty) {
+  margin-top:10px;
+  color:var(--accent);
+  line-height:1.5;
+  font-size:13px;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+}
+.sizeTarget {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:end;
+  margin-top:14px;
+}
+.editor .sizeTarget label {display:grid; gap:5px; flex:1 1 92px; min-width:0; font-size:12px; margin:0}
+.editor .sizeTarget :is(input,select) {min-width:0;width:100%;font-size:16px;height:42px;padding:7px;margin:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.editor .sizeTarget .linebtn {height:42px;padding:8px 12px}
+.sizeTarget small,.qrProof p {flex-basis:100%;font-size:12px;line-height:1.5;color:var(--muted)}
+.qrProof {margin-top:12px;font-size:13px;text-align:center}
+.qrProof summary {cursor:pointer;font-weight:650;text-align:left;color:var(--accent)}
+.qrProof canvas {display:block;width:min(100%,232px);height:auto;image-rendering:pixelated;margin:12px auto}
+.editor .stage.previewError .canvas {opacity:.38}
+.editor #notice {width:min(87%,400px);overflow-wrap:anywhere;pointer-events:none}
 .printSignals:not(:empty) {
   padding: 9px 12px;
   margin-top: 6px;

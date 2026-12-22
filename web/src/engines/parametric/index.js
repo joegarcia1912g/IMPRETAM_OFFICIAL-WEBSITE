@@ -25,7 +25,8 @@ function tool(fields, render) {
           if (!Number.isFinite(value) || value < f.min || value > f.max)
             throw Error('Revisa la medida de ' + f.label.toLowerCase() + '.')
         } else if (f.type === 'text') {
-          normalizeName(value)
+          params[f.key] = normalizeName(value).trimEnd()
+          continue
         } else if (f.type === 'select') {
           if (!f.options.some((option) => option.value === value))
             throw Error('Elige un patrón válido.')
@@ -166,6 +167,10 @@ async function geometry(params, signal) {
 // Recoloring an unchanged cube only requires two new materials. Retain one
 // calculation and isolate its buffers from edits to a preview or export.
 async function infinity({ color, bisagras, ...params }, { cache = {}, signal }) {
+  // These settings have no visible effect when every block is occupied or
+  // there is no engraving. Avoid another solid boolean job for either case.
+  if (/^\S{8}$/.test(params.texto)) params.patron = 'liso'
+  if (!params.texto && params.patron === 'liso') params.profundidad = 0.6
   const key = JSON.stringify(params)
   if (cache.cube?.key !== key) {
     const parts = await geometry(params, signal)
@@ -198,8 +203,8 @@ export const parametric = {
       range('relieve', 'Relieve máximo', 3, 0.4, 3.6, 0.1),
       range('alto', 'Altura', 145, 90, 215),
       range('diametro', 'Diámetro exterior', 88, 65, 120),
-      range('cuello', 'Diámetro de cuello', 34, 24, 50),
-      range('boca', 'Diámetro de boca', 48, 26, 65),
+      range('cuello', 'Diámetro exterior del cuello', 34, 24, 50),
+      range('boca', 'Diámetro exterior de la boca', 48, 26, 65),
       range('pared', 'Pared radial y fondo', 2, 1.2, 4, 0.2),
       color('color', 'Color', '#db7961'),
     ],

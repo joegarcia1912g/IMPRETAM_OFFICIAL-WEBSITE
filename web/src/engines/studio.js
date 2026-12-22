@@ -108,6 +108,17 @@ export function assess(model, params, { printer = 'ams', nozzle = 0.4 } = {}) {
   if (printer === 'a1' && colors.size > 1)
     warnings.push('Para un solo filamento, usa STL o unifica los colores.')
   if (model.userData.nfc?.valid === false) errors.push('Revisa la posición de la etiqueta NFC.')
+  if (model.userData.qr) {
+    const { contrast, module } = model.userData.qr
+    if (contrast < 3) warnings.push('El QR puede ser difícil de leer. Elige una base clara y un código oscuro.')
+    if (module < 2 * nozzle) warnings.push('El QR es muy fino. Aumenta el ancho de la placa o acorta el texto.')
+  }
+  if (model.userData.hiddenRelief)
+    warnings.push('Un tono del dibujo coincide con la base. Cambia el color de la base para que resalte.')
+  if (model.userData.emptyDrawing)
+    warnings.push('Solo queda la base. Pinta algún bloque o elige una plantilla para añadir relieve.')
+  if (params.archivo?.userData?.painted)
+    warnings.push('La exportación simplifica el color. Conserva el archivo original para compartir sus materiales.')
   if (params.pared < nozzle * 2 || params.espesor < nozzle * 2)
     warnings.push('El grosor es menor a dos diámetros de boquilla.')
   if (model.userData.lost)
