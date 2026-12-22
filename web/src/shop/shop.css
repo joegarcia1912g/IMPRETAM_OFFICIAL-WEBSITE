@@ -680,12 +680,7 @@
   border-radius: 12px;
   background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
-.soWrap .wholesale {max-width:860px;margin:18px auto;padding:clamp(16px,3vw,32px)}
-.soWrap .wholesale p {margin:12px 0;font-size:15px}
-.wholesale code {display:block;overflow-wrap:anywhere;user-select:all;margin-top:12px}
 .wholesaleGoals {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:20px 0}
 .wholesaleGoals article {padding:20px;background:var(--soft);border-radius:16px;font-size:14px}
 .wholesaleGoals strong {display:block;color:var(--accent);font:700 25px var(--head);margin:4px 0}
 .wholesaleGoals progress {display:block;width:100%;accent-color:var(--accent);margin-top:12px}
-.wholesale .soActions {margin-top:20px}
-.wholesale .soActions .btn {white-space:normal;text-align:center;height:auto;padding:12px}

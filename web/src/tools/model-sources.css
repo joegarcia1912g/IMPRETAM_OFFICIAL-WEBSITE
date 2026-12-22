@@ -25,6 +25,22 @@
 .modelSources #linkStatus:empty,.modelSources .sourceMessage:empty,.modelSources .sourceHelp:empty {display:none}
 .modelSources #linkStatus,.modelSources .sourceMessage {color:var(--ink)}
 .modelSources .sourceFolder,.modelSources .sourceChoose,.modelSources .sourceMessage {margin-top:10px}
+.modelSources .sourceFolder summary {font:inherit;cursor:pointer;color:var(--sub);font-weight:600}
+.modelSources .sourceFolder p {margin-top:8px}
+.sourceAssist {margin:12px 0;display:grid;gap:8px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:15px}
+.sourceAssist label {display:grid;gap:6px;font-size:13px;font-weight:600}
+.sourceAssist input {width:100%;min-height:39px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:6px 11px;font-size:16px}
+.modelSources .sourceAssist .btn {font-size:14px;min-height:44px;padding:8px 10px;height:auto;white-space:normal;color:white;text-align:center}
+.sourceAssist [aria-disabled] {opacity:.5}
+.sourceAssist small {font-size:12px;color:var(--sub)}
+.sourceBlocked .linkActions {justify-content:space-between}
+.sourceBlocked .linkActions a {font-size:13px}
+.modelSources .sourceFolder .textbutton {padding:8px 0}
+.modelSources .sourceScope {width:calc(100% - 8px);margin:6px 4px 10px;min-height:42px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper);font:inherit;font-weight:600;padding:7px 9px}
+.modelSources .sourcePlate .sourceOpen span {display:grid;place-items:center;width:54px;height:54px;padding:0;overflow:hidden}
+.modelSources .sourcePlate .sourceOpen span img {width:52px;height:52px;object-fit:contain}
+.modelSources .sourcePlate .sourceOpen span svg {grid-column:1;grid-row:1}
+.stlCheck [data-switch-plate][hidden] {display:none}
 .modelSources .sourceChoose {width:100%}
 .sourceMessage a,.sourceMessage button {margin-left:6px}
 .modelSources .sourceResults {margin-top:14px;border-radius:15px;border:1px solid var(--line);background:var(--paper);padding:6px;min-width:0}

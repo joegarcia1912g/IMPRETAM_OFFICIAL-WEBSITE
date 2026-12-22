@@ -128,6 +128,108 @@ const broken = await cubes(1, cube.replace(/<triangle [^>]+\/>/, ''))
 assert.equal(broken.byteLength, 84 + 50 * 22)
 assert.throws(() => analyzeSTL(broken), /bordes abiertos/)
 
+// Two repeated resources, one in a separate production document, interleaved
+// in build order. The second plate is offset by hundreds of mm and rotated.
+const pair =
+  '<object id="9"><components>' +
+  '<component p:path="/3D/Objects/detail.model" objectid="1"/>' +
+  '<component p:path="/3D/Objects/detail.model" objectid="1" transform="1 0 0 0 1 0 0 0 1 2 0 0"/>' +
+  '</components></object>'
+const plateModel = model(
+  cube + pair,
+  '<item objectid="9" transform="1 0 0 0 1 0 0 0 1 10 4 0"/>' +
+    '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 15 4 0"/>' +
+    '<item objectid="9" transform="0 1 0 -1 0 0 0 0 1 400 400 0"/>' +
+    '<item objectid="1" transform="1 0 0 0 1 0 0 0 1 399 405 0"/>',
+)
+const instance = (object, index) =>
+  '<model_instance><metadata key="object_id" value="' +
+  object +
+  '"/>' +
+  (index === undefined ? '' : '<metadata key="instance_id" value="' + index + '"/>') +
+  '<metadata key="identify_id" value="1234"/></model_instance>'
+const plate = (n, name, refs) =>
+  '<plate><metadata key="plater_id" value="' +
+  n +
+  '"/>' +
+  '<metadata key="plater_name" value="' +
+  name +
+  '"/>' +
+  refs +
+  '</plate>'
+const project = (settings, previews = {}) =>
+  listModelArchive(
+    packet('Placas.3mf', {
+      '3D/3dmodel.model': plateModel,
+      '3D/Objects/detail.model': model(cube, ''),
+      'Metadata/model_settings.config':
+        '<config><object id="9"><metadata key="name" value="Par"/></object>' +
+        settings +
+        '<assemble><assemble_item object_id="1" instance_id="1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/></assemble></config>',
+      ...previews,
+    }),
+  )
+const first = plate(1, 'Cuerpo &amp; base', instance(1, 0) + instance(9, 0))
+const second = plate(4, 'Tapa', instance(9, 1) + instance(1, 1)).replaceAll('plater_', 'plate_')
+const pixel = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  'base64',
+)
+const corrupt = Buffer.from(pixel)
+corrupt[43] ^= 1
+const [whole, base, lid, ...pieces] = await project(second + first, {
+  'Metadata/plate_1_small.png': corrupt,
+  'Metadata/plate_1.png': pixel,
+  'Metadata/plate_4_small.png': '<svg/>',
+  'Metadata/plate_4.png': new Uint8Array(400001),
+  'Metadata/plate_2.png': pixel,
+})
+assert.deepEqual(whole.plates, [1, 4])
+assert.equal(whole.buildItem, -1)
+assert.deepEqual(analyzeSTL(await open(whole)).size, [390, 402, 1])
+assert.deepEqual(
+  [base, lid].map((p) => [p.plate, p.isPlate, p.plates, p.buildItem]),
+  [
+    [1, true, [1], undefined],
+    [4, true, [4], undefined],
+  ],
+)
+assert.match(base.name, /Placa 1.*Cuerpo & base/)
+assert.match(lid.name, /Placa 4.*Tapa/)
+assert.equal(base.preview.type, 'image/png')
+assert.deepEqual(Buffer.from(await base.preview.arrayBuffer()), pixel)
+assert.equal(lid.preview, undefined)
+assert.deepEqual(analyzeSTL(await open(base)).size, [6, 1, 1])
+assert.deepEqual(analyzeSTL(await open(lid)).size, [1, 6, 1])
+assert.deepEqual(
+  pieces.map((p) => p.plates),
+  [[1], [1], [4], [4], [1], [1], [4], [4]],
+)
+assert.deepEqual(
+  pieces.slice(0, 4).map((p) => p.buildItem),
+  [0, 1, 2, 3],
+)
+assert.equal(
+  (await project(first)).some((p) => p.isPlate),
+  false,
+)
+for (const bad of [
+  first + plate(2, 'Conflicto', instance(1, 0)),
+  first + plate(1, 'Duplicada', instance(1, 1)),
+  first + '<plate>',
+  plate(1, 'Ambigua', instance(1)) + plate(2, 'Fuera', instance(9, 3)),
+]) {
+  const rows = await project(bad)
+  assert.ok(rows.every((p) => !p.isPlate && !p.plates.length))
+  assert.deepEqual(analyzeSTL(await open(rows[0])).size, [390, 402, 1])
+}
+const partial = await project(first + plate(2, 'Incompleta', instance(9, 1) + instance(500, 0)))
+assert.deepEqual(
+  partial.filter((p) => p.isPlate).map((p) => p.plate),
+  [1],
+)
+assert.deepEqual(partial.find((p) => p.buildItem === 2).plates, [])
+
 const shark = new File(
   [readFileSync(new URL('../../examples/kit-card/tiburon.3mf', import.meta.url))],
   'tiburon.3mf',
@@ -204,6 +306,4 @@ for (const [field, value] of [
   if (value > 24e6) await assert.rejects(list, /24 MB/)
   else await assert.rejects((await list)[0].open(), /ZIP/)
 }
-console.log(
-  '✓ ZIP y 3MF locales, instancias, transformaciones, Bambu Studio, STL binario y límites',
-)
+console.log('✓ ZIP y 3MF, transformaciones, placas Bambu y Orca, miniaturas, STL binario y límites')

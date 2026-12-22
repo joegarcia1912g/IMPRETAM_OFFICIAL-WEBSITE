@@ -3,7 +3,7 @@ import { bedPlan, usableBed, maxBytes } from './stl-analysis.js'
 import { layerPanel } from './stl-layer-panel.js'
 import Inspector from './stl-check-worker.js?worker'
 import { mountSources } from './model-sources.js'
-import { takeBuildItem, takeReviewFile } from './model-transfer.js'
+import { sourceProject, takeBuildItem, takeReviewFile } from './model-transfer.js'
 import './stl-check.css'
 
 const format = (n) => n.toLocaleString('es-MX', { maximumFractionDigits: 3 })
@@ -123,6 +123,7 @@ export function mountStlCheck(root, initialFile) {
         <input data-file type="file" multiple accept=".stl,.3mf,.zip" hidden>
         <div data-model-sources></div>
         <p data-filename></p>
+        <button type="button" class="textbutton" data-switch-plate hidden>${i('Layers',16)} Cambiar placa o pieza</button>
         <fieldset><legend>Volumen útil de tu impresora</legend>
           <p>Escribe las medidas en mm. Ajusta el ejemplo a tu máquina.</p>
           <div class="stlAxes">${units.map((label, j) => `<label>${label}<input type="number" required min="1" max="1000" step="any" value="${initial[j]}"></label>`).join('')}</div>
@@ -230,6 +231,10 @@ export function mountStlCheck(root, initialFile) {
     correction.replaceChildren()
     data = file = null
     filename.textContent = source.name
+    const project=sourceProject(source)
+    const switchPlate=q('[data-switch-plate]')
+    switchPlate.hidden=!project
+    switchPlate.onclick=project ? ()=>sources.localFiles([project]) : null
     if (!/\.stl$/i.test(source.name) || !source.size || source.size > maxBytes)
       return fail('Elige un archivo .stl con contenido y de hasta 160 MB en binario o 32 MB en ASCII.')
     message = 'Revisando la geometría…'

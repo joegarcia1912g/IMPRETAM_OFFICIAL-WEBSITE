@@ -2,6 +2,22 @@
 
 El taller revisa el historial de compras pagadas de cada cliente. Alcanzar los requisitos permite solicitar la revisión. Solo una aprobación del taller da acceso a los precios de mayoreo.
 
+## Cotizar una compra o empezar a revender
+
+En [Mayoreo](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/#mayoreo) el cliente puede cotizar su primer pedido o solicitar una cuenta. El formulario prepara una vista previa. El envío ocurre cuando el cliente confirma en WhatsApp. La página pública no crea cuentas ni modifica el historial.
+
+En [Paquetes de reventa](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBSITE/#mayoreo/reventa) se ofrecen tres puntos de partida editables.
+
+| Paquete | Surtido propuesto | Presupuesto de referencia |
+| --- | --- | ---: |
+| Primeras ventas | 4 llaveros impresos de cada diseño, 12 en total | $1,000 MXN |
+| Tienda maker | 2 bobinas de cada uno de los 4 colores de PLA Pro | $3,000 MXN |
+| Surtido mixto | 30 llaveros impresos y 10 bobinas de PLA Pro | $6,000 MXN |
+
+Los montos son presupuestos sugeridos. El taller confirma precio, disponibilidad y envío. El presupuesto elegido no cambia los precios del catálogo, concede descuentos ni acredita una venta. El cliente puede ajustar cantidades y presupuesto antes de cotizar. Para conservar esa información en el mensaje debe usar **Cotizar mi paquete**. El carrito solo guarda productos y cantidades y los suma a las líneas existentes. Se excluyen los archivos digitales.
+
+Para cambiar los paquetes de partida, edita `packs` en `web/src/shop/reseller-packs.js` y actualiza las pruebas de composición en `web/tests/reseller.test.mjs`. Los precios de cada producto se siguen administrando por separado. Si falta algún precio, se solicita cotización para el conjunto. El taller debe validar las existencias y las condiciones de reventa antes de confirmar el pedido.
+
 ## Cómo identificar al cliente
 
 1. El cliente abre la sección [Mayoreo de la tienda local](http://127.0.0.1:5173/#mayoreo) en el mismo navegador donde comprará. Si la tienda usa otra dirección, añade `#mayoreo` a esa dirección.

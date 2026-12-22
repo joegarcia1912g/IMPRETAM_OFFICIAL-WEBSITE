@@ -1,5 +1,5 @@
 import { downloadModel, parseModelLink } from './model-link.js'
-import { projectFiles, filesPage } from './model-project.js'
+import { automaticFile, projectFiles, filesPage } from './model-project.js'
 
 export function mountModelLink(form, startPrint, chooseFile, options = {}) {
   const input = form.querySelector('input')
@@ -25,9 +25,9 @@ export function mountModelLink(form, startPrint, chooseFile, options = {}) {
     source.textContent = 'Abrir ' + (link.project || link.host) + ' ↗'
     actions.hidden = false
     if (link.project) {
-      const where = link.project === 'MakerWorld' ? 'Elige el perfil y descarga el 3MF o los archivos originales.' :
-        'En Archivos, descarga las piezas o el ZIP del modelo.'
-      status.textContent = 'El sitio no expuso una descarga directa. ' + where + ' Después arrastra la descarga aquí.'
+      const id = new URL(link.href).hash.match(/^#profileId-(\d{1,14})$/i)?.[1]
+      status.textContent = link.project + ' no permitió importar' + (id ? ' el perfil ' + id : ' el modelo') +
+        ' directamente. Podemos revisar el enlace por ti.'
     }
     options.manual?.(link)
   }
@@ -55,7 +55,7 @@ export function mountModelLink(form, startPrint, chooseFile, options = {}) {
     if (!link.format && !listing) return manual(link, 'Este enlace lleva a una página.')
     const controller = new AbortController()
     pending = controller
-    const timeout = setTimeout(() => controller.abort(), listing ? 9000 : 180000)
+    let timeout = setTimeout(() => controller.abort(), listing ? 9000 : 180000)
     submit.textContent = 'Cancelar'
     status.textContent = listing ? 'Buscando archivos en ' + link.project + '…' : 'Descargando ' + link.format.toUpperCase() + '…'
     let file
@@ -63,11 +63,19 @@ export function mountModelLink(form, startPrint, chooseFile, options = {}) {
       if (listing) {
         const files = await projectFiles(link, controller.signal)
         if (pending !== controller) return
-        reset()
-        if (!files.length) return manual(link)
-        return options.project(files,link)
+        const match=automaticFile(link,files)
+        if (!match || (options.review && match.format==='obj')) {
+          reset()
+          if (!files.length) return manual(link)
+          return options.project(files,link)
+        }
+        clearTimeout(timeout)
+        timeout=setTimeout(()=>controller.abort(),180000)
+        status.textContent='Abriendo '+match.name+'…'
+        file=await match.open(controller.signal)
+      } else {
+        file = await downloadModel(link.href, controller.signal)
       }
-      file = await downloadModel(link.href, controller.signal)
     } catch (error) {
       if (pending !== controller) return
       const reason = controller.signal.aborted ? 'La descarga tardó demasiado.' : error.message

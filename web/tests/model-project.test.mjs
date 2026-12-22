@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { zipSync } from 'fflate'
 import { parseModelLink, downloadModel } from '../src/tools/model-link.js'
-import { filesPage, publicFiles, projectFiles } from '../src/tools/model-project.js'
+import { automaticFile, filesPage, publicFiles, projectFiles, requestProject } from '../src/tools/model-project.js'
 import { followFolder } from '../src/tools/model-folder.js'
 
 const maker = parseModelLink('https://makerworld.com/es/models/321-carro#profileId-42')
@@ -9,6 +9,19 @@ const print = parseModelLink('https://www.printables.com/es/model/101-ruedas/col
 assert.equal(maker.project, 'MakerWorld')
 assert.equal(print.project, 'Printables')
 assert.equal(filesPage(maker), maker.href)
+const versions=publicFiles(maker,
+  '<a data-profile-id="41" href="/primero.3mf">A</a><a href="/segundo.3mf" data-profile-id="42">B</a>')
+assert.equal(automaticFile(maker,versions).name,'segundo.3mf')
+assert.equal(automaticFile(maker,[versions[0]]),undefined)
+assert.equal(automaticFile(print,versions),undefined)
+assert.equal(automaticFile(print,[versions[0]]),versions[0])
+const linkWithQuery={href:maker.href.replace('#','?private=abc#')}
+const request=new URL(requestProject(linkWithQuery,'1, 3-4')).searchParams.get('text')
+assert(request.includes('#profileId-42'))
+assert(request.includes('1, 3-4'))
+assert(!request.includes('private'))
+assert.throws(()=>requestProject(linkWithQuery,'<a>'))
+assert.throws(()=>requestProject({href:'https://example.org/models/5'}))
 assert.equal(filesPage(print), 'https://www.printables.com/es/model/101-ruedas/files')
 for (const site of ['makerworld.com.example.com','otros.makerworld.com','example.com','makerworld.com:8090'])
   assert.equal(parseModelLink('https://'+site+'/models/321-carro').project, undefined)

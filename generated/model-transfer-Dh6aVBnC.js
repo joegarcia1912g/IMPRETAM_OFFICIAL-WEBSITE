@@ -1,1 +1,0 @@
-import{x as s}from"./index-Cpf9zvwp.js";const n=new WeakMap;let i;function r(e,t){Number.isInteger(t)&&n.set(e,t)}function o(e){const t=n.get(e);return n.delete(e),t}function u(e,t){r(e,t),i=e,s("#revisar-stl")}function c(){const e=i;return i=void 0,e}export{c as a,u as r,r as s,o as t};

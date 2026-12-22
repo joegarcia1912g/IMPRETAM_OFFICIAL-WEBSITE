@@ -2,6 +2,13 @@ import { jump } from '../shared/common.js'
 
 // A one-shot handoff between routes. Never put model bytes or private links in the hash.
 const items = new WeakMap()
+const projects = new WeakMap()
+export function rememberProject(file, archive) {
+  if (archive) projects.set(file, archive)
+}
+export function sourceProject(file) {
+  return projects.get(file)
+}
 let review
 export function setBuildItem(file, item) {
   if (Number.isInteger(item)) items.set(file, item)

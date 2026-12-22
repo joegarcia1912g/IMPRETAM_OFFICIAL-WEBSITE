@@ -8,13 +8,21 @@ Hay tres entradas al mismo selector en IMPRETAM.
 
 ## Enlaces de MakerWorld y Printables
 
-Pega el enlace HTTPS y pulsa **Importar**. En las páginas de proyecto reconocidas se buscan enlaces públicos a modelos en el HTML y los datos publicados por la página. Si el sitio permite leer la lista, elige uno de los archivos. Solo se solicita el contenido del archivo seleccionado. Para enlaces directos con extensión compatible se descarga el archivo en memoria y se valida el contenido.
+Pega el enlace HTTPS y pulsa **Importar**. En las páginas de proyecto reconocidas se buscan enlaces públicos a modelos en el HTML y los datos publicados por la página. Si hay una descarga inequívoca se abre automáticamente. Para un enlace con un perfil de MakerWorld específico, se requiere que la descarga esté asociada a ese perfil. Cuando hay varias opciones, se muestra la lista para elegir. Los enlaces directos con extensión compatible se descargan en memoria y se valida el contenido.
 
 El navegador puede bloquear el acceso entre sitios, incluso para un modelo gratuito. También hay descargas que requieren iniciar sesión, aceptar condiciones o elegir un perfil. IMPRETAM no usa tus cookies de esos sitios ni inicia sesión en tu nombre.
 
-1. Pulsa **Abrir MakerWorld** y selecciona el perfil y su 3MF o los archivos originales. En **Printables** el enlace conduce a la sección de archivos.
-2. Descarga el modelo desde el sitio de origen. En IMPRETAM pulsa **Elegir descarga** o arrastra los archivos. Puedes incluir un ZIP cerrado.
-3. En navegadores que ofrecen **Detectar descargas en una carpeta**, elige una carpeta de proyecto antes de descargar y guarda ahí los archivos. Durante diez minutos el selector busca archivos nuevos o actualizados en ese nivel de la carpeta. No abre automáticamente su contenido. Puedes detenerlo en cualquier momento. Si el navegador restringe la carpeta Descargas, elige una subcarpeta propia o usa el selector normal.
+Si el sitio impide la descarga directa, hay varias opciones.
+
+- **Pedir revisión por WhatsApp** prepara una solicitud con el enlace público y el perfil elegido, sin los parámetros de seguimiento. Puedes dejar el campo vacío para pedir todas las placas o indicar los números concretos. El taller deberá comprobar el acceso y las condiciones del modelo. Este paso no descarga el archivo ni confirma un precio o pedido.
+- **Abrir automáticamente el 3MF al descargarlo** aparece en navegadores compatibles. Elige una subcarpeta del proyecto antes de descargar y guarda ahí los archivos desde el sitio de origen. Durante diez minutos el selector busca cambios en ese nivel de la carpeta. Abre el primer 3MF nuevo o actualizado y presenta una lista para otros archivos. Puedes detenerlo en cualquier momento.
+- **Abrir descarga** permite elegir el archivo o arrastrarlo desde el equipo. Puedes incluir un ZIP cerrado.
+
+## Placas de impresión
+
+Cuando el 3MF contiene las asignaciones de Bambu Studio u OrcaSlicer, el selector muestra primero las placas completas y sus miniaturas disponibles. Elige una placa en el menú para ver también las piezas que le pertenecen. La vista de proyecto completo permite acceder a objetos sin asignación fiable. Las placas se convierten a STL sin color respetando la orientación de impresión. Las medidas de una placa excluyen la distancia hasta las demás.
+
+Para pasar a otra placa del mismo archivo usa **Cambiar placa o pieza** en el visor o revisor. El navegador mantiene la referencia al 3MF durante la selección. Si recargas la página o abres un proyecto guardado a partir de una sola pieza STL, puede ser necesario volver a elegir el original.
 
 ## Paquetes con varios modelos
 

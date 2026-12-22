@@ -8,6 +8,7 @@ const routes = [
   ...sections.map(([id,label,desc,icon])=>['tienda/'+id,label,icon,desc]),
   ['tienda','Catálogo completo','Store','productos tienda'],
   ['mayoreo','Programa de mayoreo','Boxes','mayoristas distribuidores compras por volumen'],
+  ['mayoreo/reventa','Paquetes para revender','Store','reventa revendedores emprendimiento emprende emprendedor surtido mayorista mayoreo'],
   ['proyectos','Mis diseños','FolderOpen','mis proyectos'],
   ['archivos','Mis archivos STL','FileBox','guardados'],
   ['pedidos','Mis pedidos','ClipboardList','ordenes compras'],
@@ -68,7 +69,7 @@ export function findAnything() {
 export function siteFooter(logo) {
   return `<div class="wrap itFoot"><div>${logo}<p>Taller de impresión 3D · México</p>
     <a href="https://wa.me/528334318725" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp del taller</a></div>
-    <div><strong>Tienda</strong>${sections.map(([id,label])=>`<a href="#tienda/${id}">${label}</a>`).join('')}<a href="#mayoreo">Programa de mayoreo</a></div>
+    <div><strong>Tienda</strong>${sections.map(([id,label])=>`<a href="#tienda/${id}">${label}</a>`).join('')}<a href="#mayoreo">Programa de mayoreo</a><a href="#mayoreo/reventa">Paquetes para revender</a></div>
     <div><strong>Mi espacio</strong><a href="#proyectos">Mis diseños</a><a href="#archivos">Mis archivos STL</a><a href="#pedidos">Mis pedidos</a><a href="#favoritos">Favoritos</a></div>
     <div><strong>Recursos</strong><a href="#apps">Herramientas</a><a href="#revisar-stl">Revisar STL</a><a href="#aprende">Academia 3D</a><a href="#preguntas">Preguntas frecuentes</a><button id="notices">Créditos</button></div>
   </div>`

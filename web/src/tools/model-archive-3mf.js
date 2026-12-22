@@ -1,6 +1,7 @@
 import { Matrix4, Vector3 } from 'three'
 import { analyzeSTL } from '../shared/print-rate.js'
 import { scan, invalid } from './model-archive-xml.js'
+import { addPreviews, matchPlates, readSettings } from './model-archive-plates.js'
 
 const units = new Map([
   ['micron', 0.001],
@@ -71,31 +72,6 @@ function reference(a, path, unit) {
   return { path: a.path ? pathKey(a.path, path) : path, id: integer(a.objectid), matrix }
 }
 
-// Bambu often keeps display names outside the mesh XML.
-async function readNames(file, entries) {
-  const names = new Map()
-  const entry = entries.get('metadata/model_settings.config')
-  if (!entry || entry.bytes > 2e6) return names
-  let object, part
-  try {
-    await scan(file, entry, (tag, a, parent) => {
-      if (tag === 'object') object = a.id
-      if (tag === 'part') part = a.id
-      if (
-        tag === 'metadata' &&
-        a.key === 'name' &&
-        names.size < 4096 &&
-        (parent === 'object' || parent === 'part')
-      )
-        names.set(parent === 'object' ? object : object + '/' + part, label(a.value))
-    })
-  } catch {
-    // Damaged optional slicer settings do not invalidate a printable mesh.
-    names.clear()
-  }
-  return names
-}
-
 export async function list3MF(file, entries) {
   let root = '3d/3dmodel.model'
   const rel = entries.get('_rels/.rels')
@@ -105,7 +81,7 @@ export async function list3MF(file, entries) {
       if (tag === 'relationship' && a.type?.endsWith('/3dmodel')) root = pathKey(a.target)
     })
   } else if (!entries.has(root)) root = [...entries.keys()].find((key) => key.endsWith('.model'))
-  const names = await readNames(file, entries)
+  const { names, plates } = await readSettings(file, entries, label)
   const docs = new Map()
   let bytes = 0,
     resources = 0,
@@ -177,17 +153,19 @@ export async function list3MF(file, entries) {
     return obj
   }
   for (const [i, ref] of build.entries()) {
-    const group = { id: ref.id, index: i, parts: new Map() }
+    const group = { id: ref.id, path: ref.path, index: i, parts: new Map() }
     const obj = await expand(ref, new Matrix4(), group)
     group.name = obj.name || names.get(String(obj.id)) || 'Objeto ' + (i + 1)
     groups.push(group)
   }
 
+  const matched = matchPlates(plates, groups)
   const options = [],
     emitted = new Set(),
     used = new Set()
-  function offer(name, parts, buildItem) {
-    const signature = [...parts.keys()].sort().join('|')
+  function offer(name, parts, memberships, buildItem, plate) {
+    const signature =
+      (plate ? 'plate' : 'part') + memberships.join(',') + ':' + [...parts.keys()].sort().join('|')
     if (emitted.has(signature)) return
     emitted.add(signature)
     const placements = [...parts.values()]
@@ -201,23 +179,45 @@ export async function list3MF(file, entries) {
       name: filename,
       format: 'stl',
       bytes: 84 + 50 * count,
+      plates: memberships,
       selection: { filename, placements, count },
+    }
+    if (plate) {
+      item.plate = plate
+      item.isPlate = true
     }
     if (buildItem !== undefined) item.buildItem = buildItem
     options.push(item)
   }
-  if (groups.length > 1 && all.size > 1) offer('Conjunto completo', all, -1)
+  if (groups.length > 1 && all.size > 1)
+    offer(
+      'Conjunto completo',
+      all,
+      matched.map((p) => p.number),
+      -1,
+    )
+  if (plates.length > 1) {
+    for (const p of matched) {
+      const title = 'Placa ' + p.number + (p.name ? ' · ' + p.name : '')
+      offer(title, p.parts, [p.number], undefined, p.number)
+    }
+  }
   for (const group of groups) {
     const prefix = groups.length === 1 && group.parts.size > 1 ? 'Conjunto completo · ' : ''
-    offer(prefix + group.name, group.parts, group.index)
+    offer(prefix + group.name, group.parts, group.plate ? [group.plate] : [], group.index)
   }
   for (const group of groups) {
     if (group.parts.size < 2) continue
     for (const [key, part] of group.parts)
-      offer(group.name + ' · ' + part.name, new Map([[key, part]]))
+      offer(
+        group.name + ' · ' + part.name,
+        new Map([[key, part]]),
+        group.plate ? [group.plate] : [],
+      )
   }
   if (!options.length)
     throw Error('Los objetos superan 3 millones de triángulos o 6 millones de vértices.')
+  await addPreviews(file, entries, options)
   return options
 }
 

@@ -65,6 +65,12 @@ const crcTable = Uint32Array.from({ length: 256 }, (_, c) => {
   return c
 })
 
+export function crc32(bytes, previous = 0) {
+  let crc = ~previous
+  for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ bytes[i]) & 255]
+  return ~crc >>> 0
+}
+
 // Cap the output of each push as well as the total. Trusting only the
 // declared length permits a malformed DEFLATE stream to exhaust memory.
 export async function readEntry(file, entry, consume) {
@@ -80,11 +86,11 @@ export async function readEntry(file, entry, consume) {
   const start = offset + 30 + header.getUint16(26, true) + header.getUint16(28, true)
   if (start + compressed > entry.end || (method === 0 && compressed !== bytes)) invalid()
   let total = 0,
-    crc = -1
+    crc = 0
   function accept(part) {
     total += part.length
     if (total > bytes) invalid()
-    for (let i = 0; i < part.length; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ part[i]) & 255]
+    crc = crc32(part, crc)
     consume(part)
   }
   const inflate = method === 8 && new Inflate(accept)
@@ -99,5 +105,5 @@ export async function readEntry(file, entry, consume) {
         inflate.push(part, n + i + part.length === compressed)
       }
   }
-  if (total !== bytes || ~crc >>> 0 !== entry.crc) invalid()
+  if (total !== bytes || crc !== entry.crc) invalid()
 }

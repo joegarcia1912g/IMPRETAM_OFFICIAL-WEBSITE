@@ -3,7 +3,7 @@ import { orderPrint } from '../shop/print-order.js'
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three'
 import { readGeometry, takeQueuedModel } from './model-import.js'
 import { openModelSources } from '../tools/model-link-form.js'
-import { reviewModel, takeBuildItem } from '../tools/model-transfer.js'
+import { reviewModel, takeBuildItem, sourceProject } from '../tools/model-transfer.js'
 import { registerEditors, takeProject, pickProject, openProject, projectOptions, packProject } from './project-file.js'
 import { createProjectAutosave, mountDrafts } from './project-autosave.js'
 import { fontPicker } from './font-picker.js'
@@ -628,6 +628,15 @@ export function edit(root, id, uid, printing = false) {
           sources.innerHTML = i('Link',16) + ' Pegar enlace o abrir ZIP'
           sources.onclick = () => openModelSources((file, item) => takeFile(file, f, item))
           el.append(sources)
+          const project = sourceProject(sourceFile)
+          if (project) {
+            const switchPart = document.createElement('button')
+            switchPart.className = 'textbutton modelSourceButton'
+            switchPart.type = 'button'
+            switchPart.innerHTML = i('Layers',16) + ' Cambiar placa o pieza'
+            switchPart.onclick = () => openModelSources((file,item) => takeFile(file,f,item), [project])
+            el.append(switchPart)
+          }
           const info = document.createElement('p')
           info.className = 'small'
           if (limited) info.textContent = p.archivo.userData.previewFaces.toLocaleString('es-MX') +

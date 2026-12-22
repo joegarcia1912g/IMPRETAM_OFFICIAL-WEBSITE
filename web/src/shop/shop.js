@@ -13,6 +13,11 @@ import './shop.css'
 
 import { pages, quoteOnly } from './pages.js'
 export function shop(root, page, key, tools) {
+  if (page === 'mayoreo') {
+    root.innerHTML = '<div class="wrap page soWrap"><div id="soBody"></div></div>'
+    mountWholesale($('#soBody', root), key)
+    return
+  }
   let dead = false
   root.innerHTML = `<div class="wrap page soWrap"><a class="back" href="#inicio">${i('ArrowLeft', 16)} Inicio</a><div class="soTop"><h1>${pages[page]}</h1><nav id="shopNav"></nav></div><div id="soBody"><p>Abriendo el taller…</p></div></div>`
   const body = $('#soBody')
@@ -20,6 +25,7 @@ export function shop(root, page, key, tools) {
     if (dead) return
     const routes = [
       ['tienda', 'Catálogo', 'Store'],
+      ...(page === 'tienda' ? [['mayoreo/reventa', 'Emprende', 'Store']] : []),
       ['mayoreo', 'Mayoreo', 'Boxes'],
       ['archivos', 'Mis archivos', 'FileUp'],
       ['carrito', 'Carrito', 'ShoppingCart'],
@@ -40,7 +46,6 @@ export function shop(root, page, key, tools) {
   }
   async function renderShop() {
     const rates = session?.rates || starter
-    if (page === 'mayoreo') return mountWholesale(body)
     if (page === 'tienda') {
       mountCatalog(body, key, tools.term)
       return
@@ -167,7 +172,7 @@ export function shop(root, page, key, tools) {
   function accountLink() {
     return `<a class="linebtn" href="https://impretam-taller-mx.impretam0.chatgpt.site/${esc(location.hash)}" target="_blank" rel="noopener noreferrer">Iniciar sesión en el taller</a>`
   }
-  if (page === 'tienda' || page === 'mayoreo' || quoteOnly) {
+  if (page === 'tienda' || quoteOnly) {
     view()
   } else getSession(true).catch(() => {}).finally(view)
   return () => {
