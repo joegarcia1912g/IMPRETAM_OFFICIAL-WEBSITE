@@ -253,6 +253,7 @@ export function edit(root, id, uid, printing = false) {
         name: baseName || a.title + (p.texto ? ' · ' + p.texto : ''),
         nfc: !!p.nfc,
         finish: [
+          p.archivo?.userData?.painted ? 'Color del archivo original' : '',
           p.telefono,
           p.estado,
           p.fuente,
@@ -412,6 +413,13 @@ export function edit(root, id, uid, printing = false) {
       advanced.ontoggle = () => { showDetails = advanced.open }
     }
     for (let f of m.fields) {
+      if (id === 'stl' && f.key === 'color' && p.archivo?.userData?.painted) {
+        const note = document.createElement('p')
+        note.className = 'small'
+        note.textContent = 'La vista previa solo muestra la forma. Comparte el archivo original con el taller para conservar los colores.'
+        fields.append(note)
+        continue
+      }
       let el = document.createElement('div')
       el.className = 'field'
       el.dataset.field = f.key

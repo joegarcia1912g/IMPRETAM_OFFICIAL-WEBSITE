@@ -71,7 +71,7 @@ function split(M, body) {
   }
   return outside
 }
-export function loadBodies(M, buffer, filename = '', item = -1) {
+export function loadBodies(M, buffer, filename = '', item = -1, info = {}) {
   if (!buffer || buffer.byteLength < 4 || buffer.byteLength > 24000000)
     throw Error('Carga un archivo STL, 3MF u OBJ de hasta 24 MB.')
   const build = (vertices, faces) => {
@@ -97,7 +97,7 @@ export function loadBodies(M, buffer, filename = '', item = -1) {
     (!filename && !isZip && /^\s*v\s+[-+.\d]/m.test(new TextDecoder().decode(buffer.slice(0, 4096))))
   if (!isZip && !isOBJ && buffer.byteLength < 84)
     throw Error('El STL está incompleto. Exporta de nuevo el modelo.')
-  const objects = (isZip ? read3MF : isOBJ ? readOBJ : readSTL)(buffer, makeSolid, item)
+  const objects = (isZip ? read3MF : isOBJ ? readOBJ : readSTL)(buffer, makeSolid, item, info)
   const chunks = []
   for (const obj of objects) {
     chunks.push(...split(M, obj))

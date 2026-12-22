@@ -64,7 +64,7 @@ function orderDesign(d,kind) {
     qty.closest('label').hidden = digital
     dialog.querySelector('[data-info]').textContent = digital
       ? 'Archivo digital para imprimir por tu cuenta. No incluye la pieza física. Consulta las condiciones de uso y venta de impresiones.'
-      : 'Imprimimos tu llavero en el taller. Elige cuántos necesitas y acuerda el color y la entrega por WhatsApp.'
+      : 'Tu llavero se imprime con los colores de la foto. Solo elige cuántos necesitas.'
     const n = qty.valueAsNumber
     const valid = digital || (qty.validity.valid && Number.isSafeInteger(n))
     dialog.querySelector('.crError').hidden = valid
@@ -72,7 +72,7 @@ function orderDesign(d,kind) {
     if (!valid) return link.removeAttribute('href')
     const msg = digital
       ? `Quiero comprar el archivo STL del llavero ${d.name}. ¿Me confirman el precio, la entrega digital y las condiciones para vender piezas impresas?`
-      : `Quiero pedir ${n} ${n === 1 ? 'pieza impresa' : 'piezas impresas'} del llavero ${d.name}. ¿Me confirman el total, los colores y el plazo de entrega?`
+      : `Quiero pedir ${n} ${n === 1 ? 'pieza impresa' : 'piezas impresas'} del llavero ${d.name}, con los colores de la foto. ¿Me confirman el total y el plazo de entrega?`
     link.href = 'https://wa.me/528334318725?text=' + encodeURIComponent('Hola, IMPRETAM. ' + msg)
   }
   variants.forEach(b=>b.onclick=()=>{kind=b.dataset.kind;update()})

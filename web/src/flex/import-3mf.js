@@ -150,7 +150,7 @@ function reference(a, path, unit) {
   }
   return { path: a.path ? pathKey(a.path, path) : path, id: integer(a.objectid), matrix }
 }
-export function read3MF(buffer, makeSolid, item = -1) {
+export function read3MF(buffer, makeSolid, item = -1, info = {}) {
   const files = archive(buffer)
   let root = '3d/3dmodel.model'
   if (files.has('_rels/.rels')) {
@@ -181,7 +181,7 @@ export function read3MF(buffer, makeSolid, item = -1) {
           if (++resources > 2000) tooLarge()
           const id = integer(a.id)
           if (object || objects.has(id)) bad()
-          object = { pts: [], faces: [], children: [] }
+          object = { pts: [], faces: [], children: [], painted: a.pid != null && a.pindex != null }
           objects.set(id, object)
           break
         }
@@ -192,6 +192,7 @@ export function read3MF(buffer, makeSolid, item = -1) {
           break
         case 'triangle':
           if (!object) bad()
+          if (a.paint_color || a.mmu_segmentation || a.p1 != null) object.painted = true
           if (++triangles > maxTriangles) tooLarge('El 3MF supera 1 200 000 triángulos.')
           object.faces.push(integer(a.v1), integer(a.v2), integer(a.v3))
           break
@@ -225,6 +226,7 @@ export function read3MF(buffer, makeSolid, item = -1) {
     if (++copies > 2000 || transforms.length > 32) tooLarge()
     const obj = parse(ref.path).objects.get(ref.id)
     if (!obj || ancestors.has(obj) || ancestors.size > 32) bad()
+    if (obj.painted) info.painted = true
     ancestors.add(obj)
     const stack = ref.matrix ? [ref.matrix, ...transforms] : transforms
     if (obj.children.length) {

@@ -21,7 +21,8 @@ function center(b, { min, max } = b.boundingBox()) {
   return b.translate(-(max[0] + min[0]) / 2, -(max[1] + min[1]) / 2, -min[2])
 }
 export function generate(M, p, file) {
-  const imported = file ? loadBodies(M, file, p.filename, p.buildItem) : []
+  const info = {}
+  const imported = file ? loadBodies(M, file, p.filename, p.buildItem, info) : []
   const bodies = imported.length || 1,
     bodySizes = imported.map(dimensions)
   const all = bodies > 1 && (p.body === undefined || p.body === -1)
@@ -103,5 +104,5 @@ export function generate(M, p, file) {
       p.raw && file ? a.getMesh() : new M.Manifold(a.simplify(0.001).getMesh()).simplify(0.001).getMesh()
     return { pos: m.vertProperties.slice(), ix: m.triVerts.slice() }
   })
-  return { meshes, warnings, positions, gap, actual, bodies, bodySizes, ...other }
+  return { ...info, meshes, warnings, positions, gap, actual, bodies, bodySizes, ...other }
 }

@@ -103,6 +103,13 @@ function test() {
         '</object></resources></model>',
     ),
   }
+  for (const painted of [false, true]) {
+    const attrs = painted ? 'pid="5" pindex="0"' : ''
+    const archive = packet('<model><resources><object id="1" ' + attrs + '>' +
+      box(3, 3, 2) + '</object></resources><build><item objectid="1"/></build></model>')
+    const result = generate(M, { ...p, raw: true, filename: 'test.3mf' }, archive)
+    assert.equal(!!result.painted, painted)
+  }
   // Count instanced faces without allocating a million-triangle solid.
   const repeated = copies => packet('<model><resources><object id="1"><mesh><vertices>' +
     '<vertex x="0" y="0" z="0"/>'.repeat(3) + '</vertices><triangles>' +

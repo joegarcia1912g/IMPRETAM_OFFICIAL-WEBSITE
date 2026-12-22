@@ -640,3 +640,14 @@
 .colorReview {font-size:14px;line-height:1.45;padding:12px;background:var(--soft);border-radius:12px}
 .colorReview summary {cursor:pointer;font-weight:650;color:var(--accent)}
 .colorReview p {margin:10px 0}
+
+.designFinish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}

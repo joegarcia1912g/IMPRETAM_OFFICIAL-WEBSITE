@@ -41,6 +41,7 @@ export async function orderPrint(model, meta) {
   }
 }
 export async function selectPrint(meta, blob, makeColorFile) {
+  const original = meta.finish?.startsWith('Color del archivo original')
   const colorButton = makeColorFile
     ? '<button class="linebtn" id="savePrintColors" type="button">Descargar 3MF a color</button>'
     : ''
@@ -59,7 +60,7 @@ export async function selectPrint(meta, blob, makeColorFile) {
     const dialog = modal(
       'Imprime con IMPRETAM',
       `<p>Descarga tu STL y ábrelo en el taller para cotizar la impresión en México. El archivo no se transfiere automáticamente.</p>
-      <p class="soFine">Para varios colores, conserva también el 3MF. El STL solo guarda la geometría.</p>
+      <p class="soFine">${makeColorFile ? 'Tu diseño ya tiene colores. Comparte el 3MF con el taller para conservarlos.' : original ? 'Comparte también el archivo original con el taller para conservar los colores.' : 'El STL solo guarda la geometría.'}</p>
       <div class="end">${colorButton}<button class="linebtn" id="saveForPrint">Descargar STL</button>
       <a href="https://impretam-taller-mx.impretam0.chatgpt.site/#imprime" target="_blank" rel="noopener noreferrer" class="btn">Abrir taller</a></div>`,
     )
@@ -77,15 +78,17 @@ export async function selectPrint(meta, blob, makeColorFile) {
     return
   }
   if (!d.open) return
-  const f = { ...meta, mat: 'PLA', color: meta.kind === 'stl' ? 'Negro' : 'Como el diseño', qty: 1 }
+  const fixed = original || makeColorFile || meta.kind !== 'stl'
+  const f = { ...meta, mat: meta.mat === 'PETG' ? 'PETG' : 'PLA',
+    color: fixed ? 'Como el diseño' : 'Negro', qty: 1 }
   const form = document.createElement('form')
   form.className = 'soPrint'
   form.innerHTML = `<div class="soHead">${mini(f)}<div><b>${esc(f.name)}</b><small>${metric(f)}</small>${f.nfc ? '<small>Con tag NFC</small>' : ''}</div></div>
  ${buying(f, r)}
- <details class="colorReview" ${makeColorFile ? 'open' : ''}>
-   <summary>¿Quieres imprimir en varios colores?</summary>
+ <details class="colorReview" ${original || makeColorFile ? 'open' : ''}>
+   <summary>${original ? 'Comparte el archivo original' : makeColorFile ? 'Envía el 3MF para conservar los colores' : 'Cómo enviar un modelo multicolor'}</summary>
    <p>Imprimimos en México con hasta 4 colores por capa. El STL que se guarda para el pedido no conserva la distribución de colores del 3MF u OBJ. Solicita una revisión antes de pagar.</p>
-   <p>Adjunta el 3MF original o un ZIP con el OBJ, su MTL y las texturas en WhatsApp. El archivo no se envía automáticamente.</p>
+   <p>Envía el archivo original por WhatsApp. Para OBJ, incluye el MTL y las texturas en un ZIP. El archivo no se envía automáticamente.</p>
    ${colorButton}
    <a class="linebtn" href="https://wa.me/528334318725?text=${encodeURIComponent('Hola, IMPRETAM. Quiero revisar los colores de mi modelo y cotizar una impresión multicolor en México.')}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} Consultar por WhatsApp</a>
  </details>
@@ -95,8 +98,8 @@ export async function selectPrint(meta, blob, makeColorFile) {
   attachColors(form)
   const el = (k) => form.elements.namedItem(k)
   function update() {
-    f.mat = el('mat').value
-    f.color = el('color').value
+    if (el('mat')) f.mat = el('mat').value
+    if (el('color')) f.color = el('color').value
     f.qty = Number(el('qty').value)
     $('#sub', d).textContent = form.checkValidity() ? money(cost(f, r)) : '—'
     $('#formula', d).textContent =

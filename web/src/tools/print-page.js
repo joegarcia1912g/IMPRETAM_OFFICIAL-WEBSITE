@@ -51,7 +51,7 @@ export function printPage(root) {
       <div class="printSteps">
         <h2>Cómo pedir tu impresión</h2>
         <div>${i('Scan',22)}<p><strong>Revisa tu modelo</strong>Comprueba el tamaño y la orientación en el visor 3D.</p></div>
-        <div>${i('Layers',22)}<p><strong>Configura tu pieza</strong>Elige material, color y cantidad para ver el costo.</p></div>
+        <div>${i('Layers',22)}<p><strong>Configura tu pieza</strong>Indica la cantidad. Si el modelo no tiene color, elige también el acabado.</p></div>
         <div>${i('Package',22)}<p><strong>Elige la entrega</strong>Selecciona envío o recolección al finalizar tu pedido.</p></div>
       </div>
     </div>

@@ -10,7 +10,7 @@ const entries = [
   ],
   [
     '¿Cómo pido una impresión?',
-    'En Imprime tu modelo, elige tu archivo y revisa las medidas. Pulsa Cotizar impresión, elige material, color y cantidad y agrega la pieza al carrito. En el checkout elige la entrega. Mientras el sitio indique Modo de prueba, usa datos ficticios. Los pedidos de prueba no generan cobros ni pasan a producción.',
+    'En Imprime tu modelo, elige tu archivo y revisa las medidas. Pulsa Cotizar impresión, indica la cantidad, completa las opciones disponibles y agrega la pieza al carrito. En el checkout elige la entrega. Mientras el sitio indique Modo de prueba, usa datos ficticios. Los pedidos de prueba no generan cobros ni pasan a producción.',
     'imprime',
     'Imprime tu modelo',
     'tienda carrito checkout vender compra comprar pago cobro pedido pedidos precios envio comprar',

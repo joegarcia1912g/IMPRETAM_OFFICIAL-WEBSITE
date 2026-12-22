@@ -42,7 +42,7 @@ export function checkout(body, page, r, view) {
      : `<div class="soCard"><h2>¿Quién recibe?</h2><div class="soTwo"><label>Nombre<input name="buyer" required autocomplete="name" maxlength="70" placeholder="Nombre completo"></label><label>Celular<input type="tel" name="phone" required inputmode="tel" maxlength="22" autocomplete="tel" placeholder="10 dígitos"></label></div>
  <h3>Entrega</h3>${shipping}
  <div id="address"><label>Código postal<input inputmode="numeric" name="cp" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code"></label><label>Dirección de entrega<textarea name="address" placeholder="Calle, número, colonia, ciudad y estado" autocomplete="street-address" maxlength="220"></textarea></label></div>
- <label>Indicaciones opcionales<textarea maxlength="300" name="note" placeholder="Colores, acabado o detalles de entrega"></textarea></label>
+ <label>Indicaciones opcionales<textarea maxlength="300" name="note" placeholder="Detalles de entrega"></textarea></label>
  <h3>Forma de pago</h3><div class="soTwo">${methods.map((p, j) => `<label class="soOption"><input type="radio" name="provider" value="${p}" ${!j ? 'checked' : ''}>${i('CreditCard', 18)} ${payment(p)}</label>`).join('')}</div>
  <small>${r.active ? 'El pago se realiza en la página del proveedor que elijas.' : 'La prueba guarda tu elección sin abrir un cobro. Usa datos de ejemplo.'}</small>
  </div>`

@@ -16,7 +16,9 @@ export async function readGeometry(file, buildItem = 'ask', active = () => true)
     if (n * 50 + 84 > raw.byteLength && !/^\s*solid/i.test(new TextDecoder().decode(raw.slice(0, 120))))
       throw Error('El STL está incompleto.')
     try {
-      return new STLLoader().parse(raw)
+      const geometry = new STLLoader().parse(raw)
+      geometry.userData.painted = !!geometry.hasColors
+      return geometry
     } catch {
       throw Error('No pudimos leer el archivo STL.')
     }
@@ -52,6 +54,7 @@ export async function readGeometry(file, buildItem = 'ask', active = () => true)
         arr[offset++] = pos[3 * k + 2]
       }
     const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(arr, 3))
+    geometry.userData.painted = !!result.painted
     if (/\.3mf$/i.test(file.name)) geometry.userData.buildItem = buildItem === 'ask' ? -1 : buildItem
     return geometry
   } finally {

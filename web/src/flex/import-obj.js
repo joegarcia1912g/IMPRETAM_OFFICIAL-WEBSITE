@@ -2,13 +2,14 @@ import { ShapeUtils, Vector2 } from 'three'
 
 // Only geometry from this file is used. OBJ material, texture and external
 // references are irrelevant to cutting a solid and are never loaded.
-export function readOBJ(buffer, makeSolid) {
+export function readOBJ(buffer, makeSolid, _item, info = {}) {
   let source
   try {
     source = new TextDecoder('utf-8', { fatal: true }).decode(buffer)
   } catch {
     throw Error('El OBJ debe ser un archivo de texto. También puedes exportarlo como STL.')
   }
+  if (/^[ \t]*usemtl[ \t]+(?!off\b|none\b)\S/im.test(source)) info.painted = true
   const vertices = [],
     triangles = []
   const bad = (line) => {

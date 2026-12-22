@@ -42,8 +42,8 @@ const printColors = f => colors.filter(color => f.kind !== 'stl' || color !== 'C
   .map(color => `<label><input type="radio" name="color" value="${esc(color)}" ${f.color === color ? 'checked' : ''} required>
   <span><b style="background:${filament[color] || 'conic-gradient(#ff8a24,#8852cd,#2977dc,#218757,#ff8a24)'}"></b>${esc(color)}</span></label>`).join('')
 export const buying = (f, r) => `<div class="soForm">
- <label>Material<select name="mat">${option(['PLA', 'PETG'], f.mat)}</select></label>
- <fieldset class="filaments"><legend>Color de impresión</legend><div>${printColors(f)}</div></fieldset>
+ ${f.color === 'Como el diseño' ? `<div class="designFinish"><strong>Colores del diseño</strong><small>Material incluido · ${esc(f.mat)}</small></div>` : `<label>Material<select name="mat">${option(['PLA', 'PETG'], f.mat)}</select></label>
+ <fieldset class="filaments"><legend>Color de impresión</legend><div>${printColors(f)}</div></fieldset>`}
  <div class="soTwo"><label>Cantidad<input name="qty" type="number" inputmode="numeric" value="${f.qty}" min="1" max="50" required></label><div class="soLinePrice"><small>Subtotal MXN</small><strong id="sub">${money(cost(f, r))}</strong></div></div>
  <small id="formula"></small></div>`
 export const notice = (d, e) => {
