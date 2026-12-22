@@ -3,15 +3,18 @@
 .crPhoto img {display:block; width:100%; aspect-ratio:1.08; object-fit:cover; transition:transform .2s}
 .crPhoto:hover img {transform:scale(1.045)}
 .crPhoto span {position:absolute; top:12px; right:12px; display:grid; place-items:center; background:white; color:#542ac5; width:36px; height:36px; border-radius:50%}
+.soWrap:has(.scBar [href="#tienda/creaciones"][aria-current]) {
+  max-width:812px
+}
 .scGrid:has(> .crItem):not(:has(> .scCard)) {
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(14px,2vw,26px)
+  gap:16px
 }
-.scGrid .crItem .crPhoto {aspect-ratio:1}
+.scGrid:has(> .crItem):not(:has(> .scCard)) .crPhoto {height:auto;aspect-ratio:1}
 .scGrid .crItem .crPhoto img {object-fit:contain}
-.scGrid .crItem .crBody {padding:clamp(12px,1.25vw,18px)}
-.scGrid .crItem .crBody h3 {margin:10px 0 4px; font-size:clamp(17px,1.6vw,22px)}
-.scGrid .crItem .crBody p {margin:0 0 14px; font-size:14px}
+.scGrid .crItem .crBody {padding:11px}
+.scGrid .crItem .crBody h3 {margin:7px 0 3px; font-size:17px}
+.scGrid .crItem .crBody p {margin:0 0 8px; font-size:13px}
 .crReady {
   display:flex; align-items:center; gap:4px; color:var(--accent);
   font:700 12px/1.25 Jakarta,sans-serif;
@@ -49,10 +52,9 @@ dialog:has(.crOrder) .modal-head {position:sticky; top:-1px; z-index:2; backgrou
 .crOrder .scZoom {display:block; margin:auto; width:min(100%,55dvh)}
 .crOrder .scZoom img {object-fit:contain}
 .crOptions p {font-size:15px}
-@media(max-width:760px) {
-  .scGrid:has(> .crItem):not(:has(> .scCard)) {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media(max-width:660px) {
+  .scGrid:has(> .crItem):not(:has(> .scCard)) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .scGrid:has(> .crItem):not(:has(> .scCard)) .crPhoto {height:clamp(116px,36vw,162px);aspect-ratio:auto}
   .crOrder.scViewer {grid-template-columns:minmax(0,1fr); gap:14px; margin-top:10px}
   .crOrder .scZoom {width:min(100%,33dvh)}
   .crGallery {grid-row:auto}
@@ -67,8 +69,10 @@ dialog:has(.crOrder) .modal-head {position:sticky; top:-1px; z-index:2; backgrou
   .scGrid .crItem .crBtns button:last-child {grid-row:1}
 }
 @media(max-width:480px) {
-  .scGrid:has(> .crItem):not(:has(> .scCard)) {grid-template-columns:1fr}
-  .scGrid:has(> .crItem):not(:has(> .scCard)) .crBtns {grid-template-columns:2fr 1fr}
+  .scGrid .crItem .crBody {padding:8px}
+  .scGrid .crItem .crBody h3 {font-size:16px}
+  .scGrid .crItem .crBody p {font-size:12px}
+  .scGrid .crReady {font-size:10px}
   .crOptions p {margin:10px 0; font-size:15px}
   .crBtns button {font-size:14px}
   .crOrder .scZoom {width:min(100%,29dvh)}

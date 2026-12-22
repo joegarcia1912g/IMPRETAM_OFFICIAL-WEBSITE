@@ -27,21 +27,15 @@ body:has(.itFront) #help .chat {position:fixed;right:4%;bottom:78px}
 .itActions :is(.btn,.linebtn) {font-size:15px;min-height:48px;padding-inline:22px;border-radius:12px}
 .itActions .linebtn {background:#ffffffcf;color:#28203f;border-color:#d6cfee}
 .itActions .linebtn:hover {background:white;border-color:#6537ec}
-.itSection {margin-top:clamp(30px,3vw,48px)}
-.itHead {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
-.itHead h2,.scTitle h2 {font-size:clamp(22px,2vw,30px);letter-spacing:-.035em}
-.itHead a {font-size:14px;font-weight:700;color:var(--accent)}
-.itHead a:hover,.itFoot a:hover,.itFoot button:hover {text-decoration:underline;color:var(--accent)}
-.itShelves,.itQuick,.itFront .gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.scTitle h2 {font-size:clamp(22px,2vw,30px);letter-spacing:-.035em}
+.itFoot a:hover,.itFoot button:hover {text-decoration:underline;color:var(--accent)}
+.itQuick,.itFront .gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .itFront .gallery {grid-template-columns:repeat(4,minmax(0,1fr))}
 .itFront .gallery .tool {display:block;border-radius:17px;box-shadow:none}
-.itShelves a,.itQuick a {display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
-.itShelves img {width:clamp(76px,7.2vw,102px);aspect-ratio:1;object-fit:cover;border-radius:12px;background:white}
-.itShelves strong,.itQuick strong {display:block;font:620 21px/1.2 var(--head);letter-spacing:-.025em;color:var(--ink)}
-.itShelves small,.itQuick span {display:block;font-size:14px;color:var(--muted);line-height:1.5}
-.itShelves small {margin-top:5px}
-.itShelves svg {margin-left:auto;color:var(--muted)}
-.itShelves a:hover, .itQuick a:hover {border-color:var(--accent);transform:translateY(-2px)}
+.itQuick a {display:flex;align-items:center;gap:16px;padding:14px 18px 14px 14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.itQuick strong {display:block;font:620 21px/1.2 var(--head);letter-spacing:-.025em;color:var(--ink)}
+.itQuick span {display:block;font-size:14px;color:var(--muted);line-height:1.5}
+.itQuick a:hover {border-color:var(--accent);transform:translateY(-2px)}
 .itQuick {padding-top:24px;border-top:1px solid var(--line)}
 .itQuick a {align-items:start;background:none;border-color:transparent;padding:14px}
 .itQuick strong {font-size:18px;margin-bottom:6px}
@@ -68,16 +62,14 @@ dialog:has(.itSearch) {width:min(580px,94vw);padding:22px}
 .soWrap:has(.scBar) .soTop h1 {font-size:clamp(28px,3vw,40px)}
 .scCard,.crItem {box-shadow:none;border-radius:17px}
 .scBar nav a {font-size:15px}
-.scBar label {flex:1;max-width:390px}
+.scBar label {flex:1;min-width:220px;max-width:390px}
 .scBar label input {flex:1;min-width:0}
 .crBody .crBtns button:first-child,.scCard a {background:var(--paper);border:1px solid var(--line)}
 .crBody .crBtns button:first-child:hover {background:var(--soft)}
 @media(max-width:1150px) {
   #bar .nav {gap:20px}
   #bar #links {gap:15px}
-  .itShelves a {gap:11px;padding:10px}
-  .itShelves strong {font-size:19px}
-  .itShelves,.itFront .gallery,.itQuick {gap:12px}
+  .itFront .gallery,.itQuick {gap:12px}
   .itCopy {padding:34px 0 34px 32px}
   .itActions :is(.btn,.linebtn) {padding-inline:15px}
 }
@@ -93,10 +85,6 @@ dialog:has(.itSearch) {width:min(580px,94vw);padding:22px}
   .itCopy p {margin:14px 0 20px}
   .itActions {gap:8px}
   .itActions :is(.btn,.linebtn) {min-height:44px;font-size:14px;padding-inline:12px}
-  .itShelves a {align-items:flex-start;flex-direction:column;position:relative;padding:12px;gap:10px}
-  .itShelves img {width:84px}
-  .itShelves svg {position:absolute;top:18px;right:12px}
-  .itShelves small {display:none}
   .itFoot {grid-template-columns:1.3fr 1fr 1fr;gap:24px}
   .itFoot>div:first-child {grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center}
   .itQuick a {flex-direction:column;gap:10px;padding:8px}
@@ -127,13 +115,6 @@ dialog:has(.itSearch) {width:min(580px,94vw);padding:22px}
   .itCopy p {margin:12px auto 16px;font-size:15px;line-height:1.52}
   .itActions {justify-content:center}
   .itActions :is(.btn,.linebtn) {padding-inline:14px}
-  .itSection {margin-top:25px}
-  .itHead {margin-bottom:14px}
-  .itShelves {gap:8px}
-  .itShelves a {padding:10px 4px 13px;align-items:center;border-radius:14px}
-  .itShelves strong {font-size:clamp(14px,3.6vw,18px);letter-spacing:-.02em}
-  .itShelves img {width:min(82px,21vw)}
-  .itShelves svg {display:none}
   .itFoot {grid-template-columns:1fr 1fr}
   .itFoot>div:first-child {flex-direction:column;align-items:flex-start}
   .itFoot>div:last-child {grid-column:1/-1}
@@ -149,5 +130,4 @@ dialog:has(.itSearch) {width:min(580px,94vw);padding:22px}
 @media(max-width:365px) {
   #bar .brand span {display:none}
   .itActions :is(.btn,.linebtn) {padding-inline:8px;font-size:13px}
-  .itShelves strong {font-size:13px}
 }

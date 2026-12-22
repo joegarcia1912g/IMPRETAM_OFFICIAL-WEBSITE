@@ -1,4 +1,3 @@
-import cover from '../assets/taller.webp'
 import {
   rolls,
   sections,
@@ -150,19 +149,20 @@ export async function searchProducts(query) {
   return hits
 }
 
-function categoryShelves() {
-  const categoryImage = (id) =>
-    id === 'repuestos'
-      ? images['../assets/store/hotend-x1.webp']
-      : (productIndex.find((p) => p.category === id)?.img ?? cover)
-  return `<section class="itSection"><div class="itHead"><h2>Compra por categoría</h2></div>
-      <div class="itShelves">${sections
-        .map(
-          ([id, label, desc]) => `
-      <a href="#tienda/${id}"><img src="${categoryImage(id)}" alt=""><span><strong>${label}</strong><small>${desc}</small></span>${i('ChevronRight', 20)}</a>`,
-        )
-        .join('')}</div>
-    </section>`
+export function shopShortcut() {
+  const links = [
+    ['filamentos', 'Filamentos', 'Bobinas de PLA', photo(rolls[0])],
+    ['repuestos', 'Herramientas', 'Repuestos y accesorios', images['../assets/store/hotend-x1.webp']],
+    ['creaciones', 'Diseños', 'Llaveros y archivos STL', designs[0].img],
+  ]
+  return `<nav class="shopShortcut" aria-label="Accesos a la tienda">
+    <a class="shopIntro" href="#tienda"><strong>¿Buscas algo más?</strong>
+      <span>Ver toda la tienda ${i('ArrowRight', 16)}</span></a>
+    ${links.map(([id, label, desc, image]) => `<a class="shopCategory" href="#tienda/${id}">
+      <img src="${image}" width="56" height="56" alt="">
+      <span><strong>${label}</strong><small>${desc}</small></span>${i('ChevronRight', 17)}
+    </a>`).join('')}
+  </nav>`
 }
 
 function supplyCard(p, idx, option) {
@@ -205,8 +205,7 @@ export function mountCatalog(body, key, term) {
   const own = category === 'creaciones'
   const partsOnly = category === 'repuestos'
   const includeParts = category === 'todo' || partsOnly
-  body.innerHTML = `${category === 'todo' && !term ? categoryShelves() : ''}
-    <div class="scBar"><nav aria-label="Categorías del catálogo">${categories
+  body.innerHTML = `<div class="scBar"><nav aria-label="Categorías del catálogo">${categories
       .map(
         ([id, label, icon]) =>
           `<a href="#tienda${id === 'todo' ? '' : '/' + id}" ${id === category ? 'aria-current="page"' : ''}>${i(icon, 18)}${label}</a>`,
@@ -241,8 +240,6 @@ export function mountCatalog(body, key, term) {
     input.focus()
   }
   function draw(page = 0) {
-    const shelves = body.querySelector('.itSection')
-    if (shelves) shelves.hidden = !!input.value.trim()
     const terms = normalizeProduct(input.value.trim()).split(/\s+/)
     const model = filters?.querySelector('#scModel')?.value
     const family = filters?.querySelector('#scFamily')?.value

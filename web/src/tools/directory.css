@@ -1,5 +1,5 @@
 .page.directory {
-  padding-top: clamp(24px, 3vw, 44px);
+  padding-top: clamp(18px, 2vw, 30px);
 }
 .directoryHead {
   display: grid;
@@ -87,8 +87,80 @@
 .dark .reviewShortcut {
   background: linear-gradient(100deg, #c7d8f8, #bbdbee);
 }
+.shopShortcut {
+  display: grid;
+  grid-template-columns: .9fr repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(112deg, #e7dfff, #f2efff 58%, #eee9ff);
+  color: #26164f;
+}
+.dark .shopShortcut {
+  background: linear-gradient(112deg, #39295e, #24203c);
+  color: var(--ink);
+}
+.shopIntro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding-left: clamp(6px, 1vw, 18px);
+}
+.shopIntro strong {
+  font: 680 clamp(19px, 1.65vw, 24px)/1.1 var(--head);
+  letter-spacing: -.03em;
+}
+.shopIntro span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5831c6;
+}
+.dark .shopIntro span { color: #d2bcff }
+.shopIntro:hover span { text-decoration: underline }
+.shopCategory {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 13px;
+}
+.shopCategory:hover { border-color: var(--accent) }
+.shopCategory img { border-radius: 9px; object-fit: contain; background: white }
+.shopCategory strong { font: 650 18px/1.2 var(--head) }
+.shopCategory small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px }
+.shopCategory svg { color: var(--accent); margin-left: auto; flex: none }
+@media (min-width: 1200px) {
+  .directory .gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 15px }
+  .directory .tooltxt { padding: 12px }
+  .directory .tooltxt h3 { font-size: 17px }
+}
+@media (max-width: 1020px) {
+  .shopShortcut { gap: 8px; padding: 10px }
+  .shopCategory { gap: 8px; padding: 7px }
+  .shopCategory img { width: 44px; height: 44px }
+  .shopCategory strong { font-size: 16px }
+  .shopCategory svg { display: none }
+}
+@media (max-width: 760px) {
+  .shopShortcut { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 12px; border-radius: 16px }
+  .shopIntro { grid-column: 1/-1; flex-direction: row; justify-content: space-between; align-items: center; padding: 2px 3px }
+  .shopIntro strong { font-size: 17px }
+  .shopIntro span { font-size: 12px; gap: 3px }
+  .shopCategory { justify-content: center; flex-direction: column; gap: 4px; padding: 6px 0 }
+  .shopCategory strong { font-size: clamp(12px,3.45vw,16px) }
+  .shopCategory small { display: none }
+}
 .directory .chips {
-  margin: 30px 0 0;
+  margin: 20px 0 0;
   max-width: none;
   justify-content: flex-start;
 }
@@ -97,7 +169,7 @@
   flex-shrink: 0;
 }
 .directory .title-row {
-  margin: 28px 0 17px;
+  margin: 20px 0 14px;
 }
 .toolRender {
   object-fit: cover;
@@ -225,7 +297,7 @@
   display: flex;
   flex-direction: column;
 }
-@media (max-width: 600px) {
+@media (max-width: 1550px) {
   body:has(.directory) #help {
     position: absolute;
   }

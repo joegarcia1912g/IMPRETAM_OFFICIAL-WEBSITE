@@ -24,6 +24,7 @@ import './tools/directory.css'
 import './tools/preview-dialog.js'
 import reviewImage from './assets/tools/revisar-stl.webp'
 import { findAnything } from './catalog/storefront.js'
+import { shopShortcut } from './catalog/store-catalog.js'
 let pendingModelURL = ''
 function searchBox() {
   return `<div class="finder"><form class="search" role="search">${i('Search', 23)}
@@ -90,6 +91,7 @@ function catalog(cat, q) {
         <img src="${reviewImage}" alt="" width="450" height="300">
       </a>
     </div>
+    ${!location.hash || location.hash === '#inicio' ? shopShortcut() : ''}
     <div class="chips" role="group" aria-label="Categorías de herramientas">${chips(category)}</div>
     <div id="content"></div>
   </section>`

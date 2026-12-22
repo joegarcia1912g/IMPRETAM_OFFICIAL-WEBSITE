@@ -14,12 +14,11 @@
 .scBar input { width:235px; padding:0; font:inherit; font-size:15px; border:0; background:transparent; color:var(--ink); outline:none }
 .scTitle { margin:18px 0 12px; gap:14px }
 .scTitle span { color:var(--muted); font-size:14px }
-.scGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px }
-.scSpotlight {margin-bottom:32px}
-@media(max-width:930px) { .scGrid {grid-template-columns:repeat(3,minmax(0,1fr))} }
-@media(min-width:661px) and (max-width:930px) { .scSpotlight .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media(max-width:660px) { .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media(max-width:340px) { .scGrid {grid-template-columns:minmax(0,1fr)} }
+.scGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(182px,100%),1fr)); gap:14px }
+.scSpotlight {margin-bottom:24px}
+.scSpotlight .scGrid {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1060px) { .scSpotlight .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:600px) { .scGrid {grid-template-columns:repeat(2,minmax(0,1fr))} }
 .scCard { display:flex; flex-direction:column; background:var(--paper); border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:var(--shade) }
 .scCard button, .scZoom { display:block; text-align:left; font:inherit; color:inherit; background:none; width:100%; border:0; padding:0; cursor:zoom-in }
 .scCard button:focus-visible { outline-offset:-3px }
@@ -29,14 +28,15 @@
 .scCard:hover { border-color:var(--accent) }
 .scCard button:hover img { transform:scale(1.06) }
 .scGrid :is(.scCard,.crItem) {display:flex;flex-direction:column;border-radius:14px}
-.scGrid .scPhoto, .scGrid .crPhoto {aspect-ratio:1;flex-shrink:0}
+.scGrid .scPhoto, .scGrid .crPhoto {height:clamp(118px,12vw,160px);aspect-ratio:auto;flex-shrink:0}
+.scGrid .scPhoto img {padding:6px}
 .scGrid .crPhoto img {height:100%;object-fit:contain;background:inherit}
 .scGrid .crItem:nth-child(1) .crPhoto {background:#dfeddf}
 .scGrid .crItem[data-design="Nave"] .crPhoto {background:#e7e2fc}
 .scGrid .crItem[data-design="Pixel"] .crPhoto {background:#ffebdb}
 .scGrid .scPhoto>span, .scGrid .crPhoto span {top:8px;right:8px;width:30px;height:30px}
 .scGrid .crPhoto svg {width:16px}
-.scCard strong, .scGrid .crBody h3 {display:flex; align-items:center;gap:5px;font:600 clamp(15px,1.25vw,18px)/1.2 var(--head);margin:10px 10px 4px;letter-spacing:-.02em}
+.scCard strong, .scGrid .crBody h3 {display:flex; align-items:center;gap:5px;font:600 16px/1.2 var(--head);margin:10px 10px 4px;letter-spacing:-.02em;overflow-wrap:anywhere}
 .scColor {width:10px;height:10px;flex:none;border-radius:50%;border:1px solid #8886}
 .scSpec, .scGrid .crBody p {display:block;margin:0 10px 12px;font-size:14px;color:var(--muted);line-height:1.35}
 .crBody {display:flex;flex:1;flex-direction:column}
@@ -46,6 +46,25 @@
 .scGrid .scCard a {background:var(--soft);color:var(--accent);border:0}
 .crBody .crBtns button:last-child, .crBtns button[aria-pressed=true] {background:var(--fill);color:white}
 .scGrid .scCard a:hover {color:white;background:var(--fill)}
+@media(min-width:601px) {
+  .scSpotlight .scCard > button:first-child {
+    display:grid;
+    grid-template-columns:clamp(78px,7vw,96px) 1fr;
+    grid-template-rows:auto auto auto 1fr;
+    padding:10px;
+    column-gap:10px;
+  }
+  .scSpotlight .scCard .scPhoto {
+    grid-area:1/1/5/2;
+    height:auto;
+    aspect-ratio:1;
+    align-self:center;
+    border-radius:10px;
+  }
+  .scSpotlight .scPhoto > span {display:none}
+  .scSpotlight .scCard :is(strong,.scSpec,.scOffer,.scRef) {margin:3px 0}
+  .scSpotlight .scCard .scSpec {font-size:12px}
+}
 .scOffer {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 10px 12px}
 .scOffer:empty {display:none}
 .scOffer b {font:650 19px/1.2 var(--head);color:var(--ink)}
@@ -89,7 +108,6 @@ dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
 
   .scSpec { margin:0 10px 12px }
 
-  .scPhoto { aspect-ratio:1 }
   .scPhoto > span { width:28px; height:28px; top:4px; right:4px }
   .scViewer { grid-template-columns:minmax(0,1fr); gap:10px }
   .scSupply {display:flex;flex-direction:column;align-items:stretch}
