@@ -10,7 +10,7 @@ const entries = [
   ],
   [
     '¿Cómo pido una impresión?',
-    'En Imprime tu modelo, abre tu archivo y revisa las medidas. Pulsa Cotizar impresión, indica la cantidad y agrega la pieza al carrito. En la página pública, adjunta el archivo en WhatsApp para confirmar precio y entrega. Si ves Modo de prueba, usa datos ficticios. Las pruebas no generan cobros ni pasan a producción.',
+    'En Imprime tu modelo, abre un archivo de tu dispositivo y revisa las medidas. Si hay varias placas o piezas en un 3MF, elige la que quieres imprimir. Pulsa Cotizar impresión, indica la cantidad y agrega la pieza al carrito. En la página pública, adjunta el archivo en WhatsApp para confirmar precio y entrega. Si ves Modo de prueba, usa datos ficticios. Las pruebas no generan cobros ni pasan a producción.',
     'imprime',
     'Imprime tu modelo',
     'tienda carrito checkout vender compra comprar pago cobro pedido pedidos precios envio comprar',

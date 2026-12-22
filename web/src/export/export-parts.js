@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, Mesh, Vector3 } from 'three'
+import { hasFaceMaterials } from './export-colors.js'
 
 // The editor shares an edge loop between the base and a raised layer. Restoring
 // the two mating faces makes each a closed printable part for multicolour jobs.
@@ -102,6 +103,10 @@ export function modelParts(model) {
     if (m.isMesh) meshes.push(m)
   })
   if (!meshes.length) throw Error('Modelo vacío')
+  // Painted regions are open patches on the same solid, not separate parts.
+  // Splitting an uploaded STL here would also discard its facet colors.
+  if (model.userData?.facePaint || (meshes.length === 1 && hasFaceMaterials(meshes[0])))
+    return [{ name: model.name || 'Modelo a color', meshes, model }]
   if (meshes[0].name === 'Base' && meshes[1]?.name === 'Texto') {
     const layers = relief(meshes)
     if (!layers) return [{ name: 'Grabado', meshes, model }]

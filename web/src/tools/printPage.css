@@ -12,6 +12,14 @@
 .printUpload .btn {min-height:48px;margin-top:8px;padding-inline:24px;font-size:16px}
 .printUpload p {font-size:14px}
 #printError:empty {display:none}
+.printRequest summary {cursor:pointer;color:var(--accent);font-size:14px;font-weight:650;padding:8px 0}
+.printRequest>div {display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:16px;border:1px solid var(--line);border-radius:16px}
+.printRequest label {display:grid;gap:6px;font-size:14px;font-weight:650;min-width:0}
+.printRequest input {width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;font-weight:400}
+.printRequest p {font-size:14px;margin:0}
+.printRequest .linebtn {justify-self:start;min-height:44px}
+.printRequest [aria-disabled] {opacity:.55;cursor:default}
+#requestStatus:empty {display:none}
 .printSteps {display:grid;gap:20px}
 .printSteps>div {display:flex;align-items:flex-start;gap:14px}
 .printSteps strong {display:block;color:var(--ink);margin-bottom:3px}

@@ -42,7 +42,7 @@ function reverse(faces) {
   }
   return swapped
 }
-function split(M, body) {
+function split(M, body, colors = false) {
   const shells = body.decompose()
   if (shells.length > 400)
     throw Error('El archivo incluye demasiadas piezas. Exporta solo las que quieres modificar.')
@@ -64,6 +64,7 @@ function split(M, body) {
             numProp: 3,
             vertProperties: surface.vertProperties,
             triVerts: reverse(surface.triVerts),
+            faceID: colors ? surface.faceID : undefined,
           }),
         ),
       )
@@ -71,18 +72,18 @@ function split(M, body) {
   }
   return outside
 }
-export function loadBodies(M, buffer, filename = '', item = -1, info = {}) {
+export function loadBodies(M, buffer, filename = '', item = -1, info = {}, colors = false) {
   if (!buffer || buffer.byteLength < 4 || buffer.byteLength > 24000000)
     throw Error('Carga un archivo STL, 3MF u OBJ de hasta 24 MB.')
-  const build = (vertices, faces) => {
-    const mesh = new M.Mesh({ numProp: 3, vertProperties: vertices, triVerts: faces })
+  const build = (vertices, faces, faceID) => {
+    const mesh = new M.Mesh({ numProp: 3, vertProperties: vertices, triVerts: faces, faceID })
     mesh.merge()
     return new M.Manifold(mesh)
   }
-  const makeSolid = (vertices, faces) => {
+  const makeSolid = (vertices, faces, faceID) => {
     try {
-      let body = build(vertices, faces)
-      if (body.volume() < 0) body = build(vertices, reverse(faces))
+      let body = build(vertices, faces, faceID)
+      if (body.volume() < 0) body = build(vertices, reverse(faces), faceID)
       if (body.status() !== 'NoError' || body.isEmpty()) throw Error()
       return body
     } catch {
@@ -97,15 +98,17 @@ export function loadBodies(M, buffer, filename = '', item = -1, info = {}) {
     (!filename && !isZip && /^\s*v\s+[-+.\d]/m.test(new TextDecoder().decode(buffer.slice(0, 4096))))
   if (!isZip && !isOBJ && buffer.byteLength < 84)
     throw Error('El STL está incompleto. Exporta de nuevo el modelo.')
-  const objects = (isZip ? read3MF : isOBJ ? readOBJ : readSTL)(buffer, makeSolid, item, info)
+  const objects = (isZip ? read3MF : isOBJ ? readOBJ : readSTL)(buffer, makeSolid, item, info, colors)
+  const keepParts = colors && info.palette?.length
   const chunks = []
   for (const obj of objects) {
-    chunks.push(...split(M, obj))
+    chunks.push(...split(M, obj, keepParts))
     if (chunks.length > 400)
       throw Error('El archivo incluye demasiadas piezas. Exporta solo las que quieres modificar.')
   }
-  // Weld overlapping submodels, without creating bridges between separate flexi links.
-  const parts = chunks.length > 1 ? split(M, M.Manifold.union(chunks)) : chunks
+  // Weld overlapping submodels. Manifold retains the material face IDs on
+  // the exterior, so colour boundaries survive without duplicate inner faces.
+  const parts = chunks.length > 1 ? split(M, M.Manifold.union(chunks), keepParts) : chunks
   if (!parts.length || parts.some((x) => x.status() !== 'NoError' || x.isEmpty() || x.volume() <= 0))
     throw Error('La malla no forma un volumen cerrado. Repara el archivo antes de cargarlo.')
   return parts.sort((a, b) => b.volume() - a.volume())

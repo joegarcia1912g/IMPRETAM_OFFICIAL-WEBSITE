@@ -22,7 +22,7 @@ function center(b, { min, max } = b.boundingBox()) {
 }
 export function generate(M, p, file) {
   const info = {}
-  const imported = file ? loadBodies(M, file, p.filename, p.buildItem, info) : []
+  const imported = file ? loadBodies(M, file, p.filename, p.buildItem, info, p.raw && p.previewColors) : []
   const bodies = imported.length || 1,
     bodySizes = imported.map(dimensions)
   const all = bodies > 1 && (p.body === undefined || p.body === -1)
@@ -102,7 +102,9 @@ export function generate(M, p, file) {
     // Rebuild at the same 32-bit precision that the STL writer will use.
     const m =
       p.raw && file ? a.getMesh() : new M.Manifold(a.simplify(0.001).getMesh()).simplify(0.001).getMesh()
-    return { pos: m.vertProperties.slice(), ix: m.triVerts.slice() }
+    const mesh = { pos: m.vertProperties.slice(), ix: m.triVerts.slice() }
+    if (info.palette?.length) mesh.colors = Uint8Array.from(m.faceID)
+    return mesh
   })
   return { ...info, meshes, warnings, positions, gap, actual, bodies, bodySizes, ...other }
 }

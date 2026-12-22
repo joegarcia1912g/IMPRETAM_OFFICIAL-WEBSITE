@@ -7,42 +7,23 @@
   color: var(--ink);
   font-size: 14px;
 }
-.modelSources [hidden] {display:none!important}
-.modelSources .printLink {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
-.modelSources .printLink label {display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700}
-.modelSources .printLink label svg {color:var(--accent)}
+.modelSources[hidden],.modelSources [hidden] {display:none!important}
 .modelSources p,.modelSources .sourceMessage {font-size:13px;line-height:1.5;color:var(--sub);margin:0;overflow-wrap:anywhere}
-.modelSources .linkEntry,.modelSources .linkActions {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.modelSources input:is([type=url],[type=search]) {
+.modelSources input[type=search] {
   border:1px solid var(--line);border-radius:12px;min-height:43px;min-width:0;
   color:var(--ink);background:var(--paper);padding:8px 12px;font:inherit;font-size:16px;
 }
-.modelSources input[type=url] {flex:1 1 132px}
 .modelSources input:focus-visible {outline:2px solid var(--accent);outline-offset:1px}
-.modelSources .linkEntry button {min-height:43px;padding-inline:17px}
-.modelSources a,.modelSources .textbutton {color:var(--accent);font-weight:700;font-size:13px;overflow-wrap:anywhere}
-.modelSources .linkActions .linebtn {font-size:13px;padding:9px 12px}
-.modelSources #linkStatus:empty,.modelSources .sourceMessage:empty,.modelSources .sourceHelp:empty {display:none}
-.modelSources #linkStatus,.modelSources .sourceMessage {color:var(--ink)}
-.modelSources .sourceFolder,.modelSources .sourceChoose,.modelSources .sourceMessage {margin-top:10px}
-.modelSources .sourceFolder summary {font:inherit;cursor:pointer;color:var(--sub);font-weight:600}
-.modelSources .sourceFolder p {margin-top:8px}
-.sourceAssist {margin:12px 0;display:grid;gap:8px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:15px}
-.sourceAssist label {display:grid;gap:6px;font-size:13px;font-weight:600}
-.sourceAssist input {width:100%;min-height:39px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:6px 11px;font-size:16px}
-.modelSources .sourceAssist .btn {font-size:14px;min-height:44px;padding:8px 10px;height:auto;white-space:normal;color:white;text-align:center}
-.sourceAssist [aria-disabled] {opacity:.5}
-.sourceAssist small {font-size:12px;color:var(--sub)}
-.sourceBlocked .linkActions {justify-content:space-between}
-.sourceBlocked .linkActions a {font-size:13px}
-.modelSources .sourceFolder .textbutton {padding:8px 0}
+.modelSources .textbutton {color:var(--accent);font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.modelSources .sourceMessage:empty,.modelSources .sourceHelp:empty {display:none}
+.modelSources .sourceMessage {color:var(--ink)}
 .modelSources .sourceScope {width:calc(100% - 8px);margin:6px 4px 10px;min-height:42px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper);font:inherit;font-weight:600;padding:7px 9px}
 .modelSources .sourcePlate .sourceOpen span {display:grid;place-items:center;width:54px;height:54px;padding:0;overflow:hidden}
 .modelSources .sourcePlate .sourceOpen span img {width:52px;height:52px;object-fit:contain}
 .modelSources .sourcePlate .sourceOpen span svg {grid-column:1;grid-row:1}
 .stlCheck [data-switch-plate][hidden] {display:none}
 .modelSources .sourceChoose {width:100%}
-.sourceMessage a,.sourceMessage button {margin-left:6px}
+.sourceMessage button {margin-left:6px}
 .modelSources .sourceResults {margin-top:14px;border-radius:15px;border:1px solid var(--line);background:var(--paper);padding:6px;min-width:0}
 .sourceTitle {display:flex;align-items:center;gap:4px;padding-left:6px}
 .sourceTitle strong {margin-right:auto;font-size:14px}
@@ -62,6 +43,5 @@
 .modelSources .sourceHelp {padding:9px 6px 4px}
 .stlSetup .modelSources {margin-top:6px;padding:14px;border-radius:16px;background:var(--soft)}
 @media(max-width:540px){
-  .modelSources .linkEntry button {flex:auto}
   .stlSetup .modelSources {padding:12px}
 }

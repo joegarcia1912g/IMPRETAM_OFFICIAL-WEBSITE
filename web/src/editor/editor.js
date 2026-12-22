@@ -2,8 +2,10 @@ import { nfcTools } from '../shared/nfc-tools.js'
 import { orderPrint } from '../shop/print-order.js'
 import { DoubleSide, Group, Mesh, MeshStandardMaterial } from 'three'
 import { readGeometry, takeQueuedModel } from './model-import.js'
+import { modelWithColors, hasFileColors } from './archivo-color.js'
+import { openSlicerFile } from '../export/slicer.js'
 import { openModelSources } from '../tools/model-link-form.js'
-import { reviewModel, takeBuildItem, sourceProject } from '../tools/model-transfer.js'
+import { reviewModel, takeBuildItem, sourceProject, hasProjectChoices } from '../tools/model-transfer.js'
 import { registerEditors, takeProject, pickProject, openProject, projectOptions, packProject } from './project-file.js'
 import { createProjectAutosave, mountDrafts } from './project-autosave.js'
 import { fontPicker } from './font-picker.js'
@@ -75,9 +77,7 @@ const scaleModel = {
     geo.computeBoundingBox()
     geo.translate(0, 0, -geo.boundingBox.min.z)
     geo.computeVertexNormals()
-    let group = new Group()
-    group.add(new Mesh(geo, new MeshStandardMaterial({ color: p.color })))
-    return group
+    return modelWithColors(geo, p.color)
   },
 }
 registerEditors({ ...models, stl: scaleModel })
@@ -247,7 +247,7 @@ export function edit(root, id, uid, printing = false) {
  <div class="vbottom"><div class="measure"></div><div class="angles"><button data-view="iso">3D</button><button data-view="top">Arriba</button><button data-view="front">Frente</button></div></div>
  <div id="notice" role="status"></div></div>
  <div class="instructions">${i('Hand', 16)} Arrastra para girar <span>·</span> Usa dos dedos o la rueda para acercar</div>
- <div class="hint">${i('Lightbulb', 19)}<span>${printing ? 'Verifica las medidas en milímetros. Pulsa Cotizar impresión para elegir material, color y cantidad.' : tips[id] || 'Revisa la primera capa y las dimensiones en tu laminador antes de imprimir.'}</span></div>
+ <div class="hint">${i('Lightbulb', 19)}<span>${printing ? 'Verifica las medidas en milímetros y pulsa Cotizar impresión para confirmar la cantidad.' : tips[id] || 'Revisa la primera capa y las dimensiones en tu laminador antes de imprimir.'}</span></div>
  </section></div></div>`
   const view = viewer($('.canvas'), id),
     notice = $('#notice'),
@@ -511,7 +511,9 @@ export function edit(root, id, uid, printing = false) {
       if (id === 'stl' && f.key === 'color' && p.archivo?.userData?.painted) {
         const note = document.createElement('p')
         note.className = 'small'
-        note.textContent = 'La vista previa solo muestra la forma. Comparte el archivo original con el taller para conservar los colores.'
+        note.textContent = hasFileColors(p.archivo) && !p.archivo.userData.colorPartial
+          ? 'Se conservan los colores del archivo. Para mantener también los ajustes de impresión, abre el 3MF original.'
+          : 'La vista previa puede omitir parte de la pintura. Usa el archivo original para conservarla completa.'
         fields.append(note)
         continue
       }
@@ -575,7 +577,7 @@ export function edit(root, id, uid, printing = false) {
         html += `<label class="uploader" for="${k}">${i('Upload',21)}<span>${val?esc(baseName||'Cambiar dibujo'):prompt}</span><input id="${k}" type="file" accept="${f.svg?'image/svg+xml,.svg':'image/png,image/jpeg'}"></label>`
       }
       if (f.type === 'image' || f.type === 'file') {
-        html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abrir STL, 3MF u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
+        html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abre o arrastra STL, 3MF, ZIP u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
       }
       el.innerHTML = html
       if (id === 'qr' && f.key === 'texto')
@@ -622,14 +624,8 @@ export function edit(root, id, uid, printing = false) {
         if (id === 'stl') {
           input.accept = '.stl,.3mf,.obj,.zip,.impretam'
           input.multiple = true
-          const sources = document.createElement('button')
-          sources.className = 'textbutton modelSourceButton'
-          sources.type = 'button'
-          sources.innerHTML = i('Link',16) + ' Pegar enlace o abrir ZIP'
-          sources.onclick = () => openModelSources((file, item) => takeFile(file, f, item))
-          el.append(sources)
           const project = sourceProject(sourceFile)
-          if (project) {
+          if (hasProjectChoices(sourceFile)) {
             const switchPart = document.createElement('button')
             switchPart.className = 'textbutton modelSourceButton'
             switchPart.type = 'button'
@@ -649,8 +645,15 @@ export function edit(root, id, uid, printing = false) {
             review.type = 'button'
             review.innerHTML = i('Scan',17) + ' Revisar impresión'
             review.onclick = () => reviewModel(sourceFile, p.buildItem)
-            if (!limited) info.textContent = 'El revisor usa la escala y orientación originales del archivo.'
+            if (!limited) info.textContent = 'La revisión usa las medidas originales. Para imprimir con tus cambios, pulsa Exportar.'
             el.append(review)
+            const original = project || sourceFile
+            const launch = document.createElement('button')
+            launch.className = 'textbutton modelSourceButton'
+            launch.type = 'button'
+            launch.innerHTML = i('ArrowUpRight',16) + (/\.3mf$/i.test(original.name) ? ' Abrir 3MF original en laminador' : ' Abrir STL original en laminador')
+            launch.onclick = () => openSlicerFile(original)
+            el.append(launch)
           }
           if (info.textContent) el.append(info)
         }
@@ -812,6 +815,7 @@ export function edit(root, id, uid, printing = false) {
       info: `<p>${a.title} · ${assembly ? 'Piezas para imprimir · ' + dimensionsLabel(layoutSize, inches) : $('.measure').textContent}</p>${note}${studio.exportDetails()}`,
       prefix: name && name !== id ? `IMPRETAM-${id}-${name}` : `IMPRETAM-${id}`,
       model: live.clone(),
+      original: id === 'stl' ? sourceProject(sourceFile) || (/\.3mf$/i.test(sourceFile?.name) ? sourceFile : undefined) : undefined,
       onProject: mountProjectOptions,
     })
   }

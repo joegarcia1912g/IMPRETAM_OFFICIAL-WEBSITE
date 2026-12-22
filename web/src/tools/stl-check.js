@@ -1,9 +1,10 @@
 import { esc, i, read, store, download } from '../shared/common.js'
 import { bedPlan, usableBed, maxBytes } from './stl-analysis.js'
 import { layerPanel } from './stl-layer-panel.js'
+import { openSlicerFile } from '../export/slicer.js'
 import Inspector from './stl-check-worker.js?worker'
 import { mountSources } from './model-sources.js'
-import { sourceProject, takeBuildItem, takeReviewFile } from './model-transfer.js'
+import { hasProjectChoices, sourceProject, takeBuildItem, takeReviewFile } from './model-transfer.js'
 import './stl-check.css'
 
 const format = (n) => n.toLocaleString('es-MX', { maximumFractionDigits: 3 })
@@ -101,6 +102,7 @@ function report(data, bed) {
     ${!data.problem ? `<details class="stlChecks" ${fit.current && !data.inverted && data.contact && !needsSupport ? '' : 'open'}>
       <summary>Comprobaciones de impresión</summary><ul>${results.join('')}</ul></details>` : `<ul>${results.join('')}</ul>`}
     <button class="linebtn" data-open>${i('Box')} Abrir en el visor 3D</button>
+    <button class="linebtn" data-open-slicer>${i('ArrowUpRight')} Abrir en laminador</button>
     ${data.triangles > 600000 ? '<p class="stlNote">Para cotizar en línea, simplifica una copia a 600 000 triángulos o menos.</p>' : ''}`
 }
 
@@ -231,7 +233,7 @@ export function mountStlCheck(root, initialFile) {
     correction.replaceChildren()
     data = file = null
     filename.textContent = source.name
-    const project=sourceProject(source)
+    const project=hasProjectChoices(source) && sourceProject(source)
     const switchPlate=q('[data-switch-plate]')
     switchPlate.hidden=!project
     switchPlate.onclick=project ? ()=>sources.localFiles([project]) : null
@@ -299,14 +301,10 @@ export function mountStlCheck(root, initialFile) {
     event.preventDefault()
     event.stopPropagation()
     pick.classList.remove('drag')
-    if (event.dataTransfer.files.length) sources.localFiles(event.dataTransfer.files)
-    else {
-      const link=q('#modelURL')
-      link.value=event.dataTransfer.getData('text/plain')
-      link.form.requestSubmit()
-    }
+    sources.localFiles(event.dataTransfer.files)
   }
   results.onclick = async (event) => {
+    if (file && event.target.closest('[data-open-slicer]')) return openSlicerFile(sourceProject(file) || file)
     const button = event.target.closest('[data-open]')
     if (!button || !file) return
     button.disabled = true

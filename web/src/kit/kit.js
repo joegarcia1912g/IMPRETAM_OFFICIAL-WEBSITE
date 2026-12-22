@@ -1,5 +1,6 @@
 import { $, $$, i, modal, toast, download, esc } from '../shared/common.js'
 import { mf, stl } from '../export/export.js'
+import { mountSlicer } from '../export/slicer.js'
 import { releaseModel } from '../engines/studio.js'
 import { createProjectAutosave, mountDrafts } from '../editor/project-autosave.js'
 import { defaults, designs, fields, palettes, tones, round } from './settings.js'
@@ -171,20 +172,25 @@ export function kitCard(root) {
       generate(false)
     }
   }
-  function exportFile(type) {
+  function card3mf(slicer) {
+    const model=kitModel(data,p,'card')
+    try { return mf(model,slicer) } finally { releaseModel(model) }
+  }
+  function exportFile(type, slicer) {
     if(!valid) return
     const base=basename()
     if(type==='guide') return download(kitGuide(data,p,name()),base+'-armado.html')
     if(type==='project') return download(kitProject(p,file),base+'.kitcard')
     if(type!=='sample'&&!data.bed.fits) return
-    const model=kitModel(data,p,type==='sample'?'sample':type==='stl'?'single':'card')
+    if(type==='3mf') return download(card3mf(slicer || read('slicer','bambu')),base+'.3mf')
+    const model=kitModel(data,p,type==='sample'?'sample':'single')
     try {
-      download(type==='3mf'?mf(model,'bambu'):stl(model),
+      download(stl(model),
         base+(type==='sample'?'-probeta.stl':'.'+type))
     } finally {releaseModel(model)}
   }
-  function save(type) {
-    try { exportFile(type) } catch(e) {toast(e.message || 'No se pudo generar el archivo.')}
+  function save(type, slicer) {
+    try { exportFile(type, slicer) } catch(e) {toast(e.message || 'No se pudo generar el archivo.')}
   }
   function sample() {
     const d=modal('Prueba de encaje',`<p>Imprime la ranura de ${round(p.gauge+p.gap)} mm y la lengüeta de ${p.gauge} mm con los ajustes del kit, al 100 %.</p>
@@ -194,11 +200,13 @@ export function kitCard(root) {
   }
   function exportKit() {
     if(!valid||!data.bed.fits) return
-    const d=modal('Exportar Kit Card',`<div class="kcDownloads"><p>${esc(name())} · ${p.count} piezas · ${data.bed.size.join(' × ')} × ${p.gauge} mm</p>
-    <p>Usa la escala 100 % en tu laminador y revisa los puentes. Asigna los filamentos del 3MF antes de imprimir.</p>
-    ${[['3mf','Tarjeta 3MF','Colores y piezas · Bambu Studio'],['stl','Tarjeta STL','Todo unido en un solo material'],['guide','Guía de armado','Ilustrada e imprimible · HTML'],['project','Proyecto editable','Incluye el objeto original · .kitcard']].map(([key,title,info])=>
-    `<button data-format="${key}">${i(key==='guide'?'BookOpen':key==='project'?'Save':'Box',21)}<span><b>${title}</b><small>${info}</small></span>${i('Download',18)}</button>`).join('')}</div>`)
-    for(const item of $$('[data-format]',d)) item.onclick=()=>save(item.dataset.format)
+    const d=modal('Exportar Kit Card',`<div class="exportPanel"><p>${esc(name())} · ${p.count} piezas · ${data.bed.size.join(' × ')} × ${p.gauge} mm</p>
+    <div data-laminador></div>
+    <div class="kcDownloads"><p>Usa la escala 100 % en tu laminador y revisa los puentes.</p>
+    ${[['3mf','Tarjeta 3MF','Colores y piezas'],['stl','Tarjeta STL','Todo unido en un solo material'],['guide','Guía de armado','Ilustrada e imprimible · HTML'],['project','Proyecto editable','Incluye el objeto original · .kitcard']].map(([key,title,info])=>
+    `<button data-format="${key}">${i(key==='guide'?'BookOpen':key==='project'?'Save':'Box',21)}<span><b>${title}</b><small>${info}</small></span>${i('Download',18)}</button>`).join('')}</div></div>`)
+    const slicer=mountSlicer($('[data-laminador]',d), {getFile:card3mf})
+    for(const item of $$('[data-format]',d)) item.onclick=()=>save(item.dataset.format,slicer.active())
   }
   for(const el of all('[data-range],[data-number]')) {
     const key=el.dataset.range||el.dataset.number

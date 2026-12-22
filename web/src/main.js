@@ -26,11 +26,9 @@ import reviewImage from './assets/tools/revisar-stl.webp'
 import { findAnything } from './catalog/storefront.js'
 import { shopShortcut } from './catalog/store-catalog.js'
 import { loadCatalogPrices } from './catalog/catalog-pricing.js'
-let pendingModelURL = ''
 function searchBox() {
   return `<div class="finder"><form class="search" role="search">${i('Search', 23)}
-    <input id="query" type="search" autocomplete="off" placeholder="Busca herramientas o pega un enlace 3D" aria-label="Buscar herramientas o pegar un enlace 3D">
-    <button type="submit" id="openModelURL" class="btn" hidden>Abrir modelo ${i('ArrowRight',16)}</button>
+    <input id="query" type="search" autocomplete="off" placeholder="Busca una herramienta, por ejemplo, visor 3D" aria-label="Buscar herramientas">
   </form></div>`
 }
 function filter(q, active = 'todo') {
@@ -43,19 +41,9 @@ function filter(q, active = 'todo') {
 }
 function activateSearch() {
   const input = $('#query')
-  const open = $('#openModelURL')
-  const isLink = () => /^https?:\/\//i.test(input.value.trim())
-  input.oninput = () => {
-    open.hidden = !isLink()
-    if (open.hidden) paint()
-  }
+  input.oninput = paint
   $('.search').onsubmit = (e) => {
     e.preventDefault()
-    if (isLink()) {
-      pendingModelURL = input.value.trim()
-      jump('#imprime')
-      return
-    }
     const list = filter(input.value, category)
     if (list.length === 1) jump(list[0].path)
   }
@@ -113,8 +101,6 @@ let routeVersion = 0
 async function render() {
   const version = ++routeVersion
   const [page, k, uid] = location.hash.slice(1).split('/')
-  const link = pendingModelURL
-  pendingModelURL = ''
   cleanup?.()
   cleanup = null
   $('#dialog').close()
@@ -143,14 +129,7 @@ async function render() {
   if (reviewing) cleanup = tools.mountStlCheck(root)
   else if (page === 'imprime') {
     if (k === 'revisar') cleanup = edit(root, 'stl', undefined, true)
-    else {
-      cleanup = printPage(root)
-      if (link) {
-        const input = $('#modelURL')
-        input.value = link
-        input.form.requestSubmit()
-      }
-    }
+    else cleanup = printPage(root)
   } else if (page === 'crear' && k === 'kitcard') cleanup = tools.kitCard(root)
   else if (page === 'crear' && k === 'flexi') cleanup = flex(root, uid, logo)
   else if (page === 'crear' && target?.path.startsWith('#crear/'))

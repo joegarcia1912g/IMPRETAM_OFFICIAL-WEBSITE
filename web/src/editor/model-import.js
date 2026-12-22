@@ -4,6 +4,7 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import Motor from '../flex/worker.js?worker'
 import Preview from './stl-preview.worker.js?worker'
 import { previewFaces, stlQuoteFaces } from './stl-preview.js'
+import { fromVertexColors, geometryFromMeshes } from './archivo-color.js'
 
 async function lightweight(file, faces, { signal, lowPower, progress }) {
   signal?.throwIfAborted()
@@ -57,7 +58,7 @@ export async function readGeometry(file, buildItem = 'ask', active = () => true,
     if (geometry.attributes.position.count > stlQuoteFaces * 3)
       throw Error('Para más de 600 000 triángulos, exporta el STL en binario.')
     geometry.userData.painted = !!geometry.hasColors
-    return geometry
+    return geometry.hasColors ? fromVertexColors(geometry) : geometry
   }
   const reader = new Motor()
   let timer
@@ -68,7 +69,7 @@ export async function readGeometry(file, buildItem = 'ask', active = () => true,
       reader.onmessage = (e) => (e.data.error ? reject(Error(e.data.error)) : resolve(e.data))
       reader.postMessage({
         params: { filename: file.name, raw: true, body: -1, positions: [], mode: 'joints',
-          axis: 'x', scale: 100, buildItem },
+          axis: 'x', scale: 100, buildItem, previewColors: true },
         file: buffer,
       }, [buffer])
     })
@@ -83,16 +84,7 @@ export async function readGeometry(file, buildItem = 'ask', active = () => true,
     const count = result.meshes.reduce((n, m) => n + m.ix.length, 0)
     if (count > stlQuoteFaces * 3)
       throw Error('Para más de 600 000 triángulos, abre una copia en formato STL binario.')
-    const arr = new Float32Array(count * 3)
-    let offset = 0
-    for (const { pos, ix } of result.meshes)
-      for (const k of ix) {
-        arr[offset++] = pos[3 * k]
-        arr[offset++] = pos[3 * k + 1]
-        arr[offset++] = pos[3 * k + 2]
-      }
-    const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(arr, 3))
-    geometry.userData.painted = !!result.painted
+    const geometry = geometryFromMeshes(result)
     if (/\.3mf$/i.test(file.name)) geometry.userData.buildItem = buildItem === 'ask' ? -1 : buildItem
     return geometry
   } finally {

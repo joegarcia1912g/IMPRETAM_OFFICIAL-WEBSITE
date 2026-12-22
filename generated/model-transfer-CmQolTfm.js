@@ -1,1 +1,0 @@
-import{F as o}from"./index-DRbTe-NV.js";const n=new WeakMap,s=new WeakMap;function a(e,t){t&&s.set(e,t)}function c(e){return s.get(e)}let r;function i(e,t){Number.isInteger(t)&&n.set(e,t)}function f(e){const t=n.get(e);return n.delete(e),t}function m(e,t){i(e,t),r=e,o("#revisar-stl")}function d(){const e=r;return r=void 0,e}export{c as a,d as b,a as c,m as r,i as s,f as t};

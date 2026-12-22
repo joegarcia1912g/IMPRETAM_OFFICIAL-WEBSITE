@@ -1,4 +1,5 @@
 import { modelParts } from './export-parts.js'
+import { colorTable, hasFaceMaterials, slicerColors } from './export-colors.js'
 import { Vector3 } from 'three'
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js'
 import { zipSync, strToU8 } from 'fflate'
@@ -19,7 +20,10 @@ export function stlZip(model, basename = 'IMPRETAM') {
   for (const [k, part] of modelParts(model).entries()) {
     const name = safe(part.name).replaceAll(' ', '_')
     const number = String(k + 1).padStart(2, '0')
-    const hue = part.meshes.length === 1 ? '-' + color(part.meshes[0]).slice(1) : ''
+    const hue =
+      part.meshes.length === 1 && !hasFaceMaterials(part.meshes[0])
+        ? '-' + color(part.meshes[0]).slice(1)
+        : ''
     const binary = new STLExporter().parse(part.model, { binary: true })
     files[`${safe(basename)}-${number}-${name}${hue}.stl`] = new Uint8Array(
       binary.buffer,
@@ -32,7 +36,10 @@ export function stlZip(model, basename = 'IMPRETAM') {
 
 // Keep a shared vertex table across touching surface patches of one solid,
 // but create a separate table for each independent volume.
-function encode(part, palette, offset) {
+function encode(part, colors, offset) {
+  let base,
+    painted = false
+  const paintFaces = part.meshes.length > 1 || part.meshes.some(hasFaceMaterials)
   const vertices = [],
     faces = [],
     dict = new Map(),
@@ -40,7 +47,7 @@ function encode(part, palette, offset) {
   for (const mesh of part.meshes) {
     const pos = mesh.geometry.attributes.position,
       index = mesh.geometry.index
-    const mat = palette.indexOf(color(mesh))
+    const materialAt = colors.materialAt(mesh)
     const ids = new Uint32Array(pos.count)
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
@@ -57,13 +64,19 @@ function encode(part, palette, offset) {
       const a = id(j),
         b = id(j + 1),
         c = id(j + 2)
-      if (a !== b && b !== c && a !== c)
-        faces.push(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="1" p1="${mat}"/>`)
+      if (a !== b && b !== c && a !== c) {
+        const mat = materialAt(j)
+        base ??= mat
+        const paint = paintFaces ? colors.paint[mat] : ''
+        if (paint) painted = true
+        faces.push(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="1" p1="${mat}"${paint}/>`)
+      }
     }
   }
   return {
     name: safe(part.name),
-    mat: palette.indexOf(color(part.meshes[0])),
+    mat: base ?? 0,
+    painted,
     vertices: vertices.join(''),
     triangles: faces.join(''),
     pointCount: vertices.length,
@@ -101,14 +114,16 @@ export function mf(model, slicer) {
   model.traverse((m) => {
     if (m.isMesh) meshes.push(m)
   })
-  const palette = [...new Set(meshes.map(color))]
+  if (!meshes.length) throw Error('Modelo vacío')
+  const colors = colorTable(slicer)
+  const { palette } = colors
   const prusa = slicer === 'prusa',
     bbs = slicer === 'bambu' || slicer === 'orca'
   const multipart = !!slicer && !prusa
   const items = slicer ? modelParts(model) : [{ meshes, name: 'IMPRETAM' }]
   let offset = 0
   const parts = items.map((item) => {
-    const data = encode(item, palette, multipart ? 0 : offset)
+    const data = encode(item, colors, multipart ? 0 : offset)
     offset += data.pointCount
     return data
   })
@@ -124,20 +139,31 @@ export function mf(model, slicer) {
       bodies.join('') +
       `<object id="2" name="IMPRETAM" type="model"><components>${refs.join('')}</components></object>`
   } else {
-    const data = meshXML(parts.map((p) => p.vertices).join(''), parts.map((p) => p.triangles).join(''))
+    const data = meshXML(
+      parts.map((p) => p.vertices).join(''),
+      parts.map((p) => p.triangles).join(''),
+    )
     objects = `<object id="2" type="model" pid="1" pindex="0">${data}</object>`
   }
   const target = { bambu: 'Bambu Studio', orca: 'OrcaSlicer', prusa: 'PrusaSlicer', other: '3MF' }[
     slicer
   ]
+  const settings = slicerColors(
+    slicer,
+    palette,
+    parts.some((p) => p.painted),
+  )
   const info = target ? `<metadata name="Title">IMPRETAM · ${target}</metadata>` : ''
   const doc =
     xml +
-    `<model unit="millimeter" xml:lang="es-MX" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">IMPRETAM</metadata>${info}<resources><basematerials id="1">${base}</basematerials>${objects}</resources><build><item objectid="2"/></build></model>`
+    `<model unit="millimeter" xml:lang="es-MX" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"${settings?.namespace ?? ''}><metadata name="Application">IMPRETAM</metadata>${settings?.version ?? ''}${info}<resources><basematerials id="1">${base}</basematerials>${objects}</resources><build><item objectid="2"/></build></model>`
+  const override = settings
+    ? `<Override PartName="/${settings.path}" ContentType="${settings.type}"/>`
+    : ''
   const files = {
     '[Content_Types].xml': strToU8(
       xml +
-        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="config" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>',
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="config" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>${override}</Types>`,
     ),
     '_rels/.rels': strToU8(
       xml +
@@ -145,9 +171,11 @@ export function mf(model, slicer) {
     ),
     '3D/3dmodel.model': strToU8(doc),
   }
-  if (prusa || bbs)
+  if (prusa || bbs) {
+    files[settings.path] = strToU8(settings.config)
     files[prusa ? 'Metadata/Slic3r_PE_model.config' : 'Metadata/model_settings.config'] = strToU8(
       modelConfig(parts, prusa),
     )
+  }
   return new Blob([zipSync(files, { level: 4 })], { type: 'model/3mf' })
 }

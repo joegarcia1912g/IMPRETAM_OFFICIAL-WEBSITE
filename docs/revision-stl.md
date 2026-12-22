@@ -1,6 +1,6 @@
 # Revisión, reparación y simulación de STL
 
-Abre **Herramientas → Revisor de STL** o la ruta `#revisar-stl`. Selecciona o arrastra un STL binario o ASCII. También puedes [elegir una pieza dentro de un ZIP o 3MF e importar enlaces](abrir-modelos.md). El navegador procesa la geometría en un hilo local. Revisar, reparar, simular y descargar la copia no envían el modelo al taller. Se asumen milímetros para archivos STL.
+Abre **Herramientas → Revisor de STL** o la ruta `#revisar-stl`. Selecciona o arrastra un STL binario o ASCII. También puedes [elegir una placa o pieza de un ZIP o 3MF](abrir-modelos.md). El navegador procesa la geometría en un hilo local. Revisar, reparar, simular y descargar la copia no envían el modelo al taller. Se asumen milímetros para archivos STL.
 
 | Operación | Límite de archivo | Límite de triángulos |
 | --- | ---: | ---: |

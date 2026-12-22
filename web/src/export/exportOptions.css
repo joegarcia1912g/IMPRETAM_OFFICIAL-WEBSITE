@@ -32,6 +32,42 @@ dialog:has(.exportPanel) {
 .exportPanel .exportErr {
   color: #bc3939;
 }
+.exportPanel [hidden], .exportPanel [data-laminador] p:empty { display: none }
+.exportPanel [data-laminador] { margin-bottom: 12px }
+.exportPanel [data-laminador] .launchSlicer {
+  color: var(--accent);
+  background: var(--soft);
+  border: 1px solid var(--accent);
+  margin: 10px 0 0;
+  width: 100%;
+  min-height: 45px;
+  font-size: 14px;
+  justify-content: center;
+}
+.exportPanel [data-laminador] .launchSlicer:hover { background: var(--accent); color: white }
+.exportPanel [data-laminador] button:disabled { cursor: progress; opacity: .65 }
+.exportPanel [data-slicer-status], .exportPanel [data-connect] {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--soft);
+  font-size: 13px;
+  margin-top: 10px;
+  color: var(--ink);
+}
+.exportPanel [data-connect] .textbutton { display: inline-flex; align-items: center; gap: 6px; font-size: 13px }
+.exportPanel [data-laminador] label { display: grid; gap: 5px; margin-top: 12px; font-size: 13px; font-weight: 650 }
+.exportPanel [data-laminador] :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  font-weight: 500;
+  padding: 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.exportPanel [data-slicer="prusa"]:last-child { grid-column: 1 / -1 }
 .exportActions {
   display: grid;
   gap: 10px;

@@ -6,7 +6,9 @@ const localShop = {
   apply: 'serve',
   async configureServer(server) {
     const { createApi } = await import('../server/http.mjs')
+    const { slicerHandler } = await import('../scripts/laminadores.mjs')
     const api = createApi()
+    server.middlewares.use(slicerHandler())
     server.middlewares.use(api.handle)
     server.httpServer?.once('close', api.close)
   },

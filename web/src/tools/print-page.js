@@ -2,6 +2,7 @@ import { $, i, jump, toast } from '../shared/common.js'
 import { queueModel } from '../editor/model-import.js'
 import { mountVisualSearch } from '../catalog/visual-search.js'
 import { modelByteLimit } from './model-link.js'
+import { requestProject } from './model-project.js'
 import { mountSources } from './model-sources.js'
 import { setBuildItem } from './model-transfer.js'
 import './printPage.css'
@@ -23,7 +24,7 @@ export function startPrint(file, buildItem) {
 export function printPage(root) {
   root.innerHTML = `<section class="wrap printPage">
     <h1>Imprime tu modelo</h1>
-    <p>Elige un archivo o pega un enlace para revisar las medidas y cotizar la impresión.</p>
+    <p>Abre un archivo de tu dispositivo para revisar las medidas y cotizar la impresión.</p>
     <div class="printLayout">
       <div class="printSources">
         <div class="printUpload">
@@ -36,6 +37,21 @@ export function printPage(root) {
           <p id="printError" role="alert"></p>
         </div>
         <div data-model-sources></div>
+        <details class="printRequest">
+          <summary>Cotizar por WhatsApp con un enlace</summary>
+          <div>
+            <p id="requestHelp">Comparte un proyecto de MakerWorld o Printables con el taller. Aquí no se abre ni se descarga el modelo.</p>
+            <label>Enlace del proyecto
+              <input type="url" data-project-url inputmode="url" maxlength="2048" autocomplete="off" autocapitalize="none"
+                spellcheck="false" placeholder="https://…" aria-describedby="requestHelp requestStatus">
+            </label>
+            <label>Placas (opcional)
+              <input type="text" data-plates maxlength="60" autocomplete="off" placeholder="Todas o escribe 1, 3-5" aria-describedby="requestStatus">
+            </label>
+            <p id="requestStatus" role="status"></p>
+            <a class="linebtn" data-request-model target="_blank" rel="noopener noreferrer" aria-disabled="true">${i('MessageCircle',17)} Abrir WhatsApp</a>
+          </div>
+        </details>
         <div id="visualModelSearch"></div>
       </div>
       <div class="printSteps">
@@ -63,11 +79,22 @@ export function printPage(root) {
     e.preventDefault()
     e.stopPropagation()
     area.classList.remove('over')
-    if(e.dataTransfer.files.length) sources.localFiles(e.dataTransfer.files)
-    else {
-      const link=root.querySelector('#modelURL')
-      link.value=e.dataTransfer.getData('text/plain')
-      link.form.requestSubmit()
+    sources.localFiles(e.dataTransfer.files)
+  }
+  const request = root.querySelector('[data-request-model]')
+  const url = root.querySelector('[data-project-url]')
+  const plates = root.querySelector('[data-plates]')
+  const status = root.querySelector('#requestStatus')
+  url.oninput = plates.oninput = () => {
+    request.removeAttribute('href')
+    request.setAttribute('aria-disabled','true')
+    status.textContent = ''
+    if (!url.value.trim()) return
+    try {
+      request.href = requestProject(url.value, plates.value)
+      request.removeAttribute('aria-disabled')
+    } catch (error) {
+      status.textContent = error.message
     }
   }
   return sources.dispose
