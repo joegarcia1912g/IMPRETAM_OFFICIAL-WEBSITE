@@ -182,7 +182,7 @@ export function kitCard(root) {
     if(type==='guide') return download(kitGuide(data,p,name()),base+'-armado.html')
     if(type==='project') return download(kitProject(p,file),base+'.kitcard')
     if(type!=='sample'&&!data.bed.fits) return
-    if(type==='3mf') return download(card3mf(slicer || read('slicer','bambu')),base+'.3mf')
+    if(type==='3mf') return download(card3mf(slicer || 'bambu'),base+'.3mf')
     const model=kitModel(data,p,type==='sample'?'sample':'single')
     try {
       download(stl(model),

@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./model-sources-bJs0jBeX.js","./index-B4x-4eUQ.js","./vendor-CstkZxI5.js","./index-BHbX8m8_.css","./model-transfer-C5Iax5ie.js","./model-sources-SIfi3Vmt.css"])))=>i.map(i=>d[i]);
+import{aA as n}from"./vendor-CstkZxI5.js";async function i(o,t=[]){const a=location.hash,{showSources:r}=await n(async()=>{const{showSources:e}=await import("./model-sources-bJs0jBeX.js").then(s=>s.b);return{showSources:e}},__vite__mapDeps([0,1,2,3,4,5]),import.meta.url);location.hash===a&&r(o,t)}export{i as openModelSources};

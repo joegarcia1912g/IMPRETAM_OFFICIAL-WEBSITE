@@ -55,12 +55,13 @@ export function exportOptions({ model, prefix, info, title, onProject, onQuote, 
       toggle.setAttribute('aria-expanded', String(!files.hidden))
     }
   }
-  const slicer = mountSlicer($('[data-laminador]',d), {
-    getFile: key=>mf(model,key), original,
+  const slicer = mountSlicer($('[data-laminador]', d), {
+    getFile: (key) => mf(model, key),
+    original,
     onSelect: (key, full) => {
-      $('[data-format="3mf"] span',d).innerHTML=full?
-        '<b>3MF original</b>Proyecto completo sin cambios.' :
-        '<b>3MF</b>Diseño actual con colores y piezas con nombre.'
+      $('[data-format="3mf"] span', d).innerHTML = full
+        ? '<b>3MF original</b>Proyecto completo sin cambios.'
+        : '<b>3MF</b>Diseño actual con colores y piezas con nombre.'
     },
   })
   const err = $('.exportErr', d)

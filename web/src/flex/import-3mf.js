@@ -156,19 +156,25 @@ const hexColor = value => /^#[a-f\d]{6}([a-f\d]{2})?$/i.test(value) ? value.slic
 // Extruder numbers are one-based and have no inherent colour. Only use a
 // palette supplied in this archive. Broken optional metadata is non-fatal.
 function filamentSettings(files) {
-  const bambu = files.get('metadata/model_settings.config')
-  const config = bambu || files.get('metadata/slic3r_pe_model.config')
-  if (!config) return null
+  const bambu = files.has('metadata/model_settings.config') || files.has('metadata/project_settings.config')
+  const config = files.get(bambu ? 'metadata/model_settings.config' : 'metadata/slic3r_pe_model.config')
+  const settings = files.get(bambu ? 'metadata/project_settings.config' : 'metadata/slic3r_pe.config')
+  if (!config && !settings) return null
   const objects = new Map()
   let palette = [], object, part, volume
   try {
-    const settings = files.get(bambu ? 'metadata/project_settings.config' : 'metadata/slic3r_pe.config')
     if (settings) {
       const raw = strFromU8(settings)
       const colors = bambu ? JSON.parse(raw).filament_colour :
-        raw.match(/^;?\s*filament_colour\s*=\s*([^\r\n]+)/im)?.[1].split(';')
+        (raw.match(/^;?[ \t]*filament_colour[ \t]*=[ \t]*([^\r\n]+)/im) ||
+         raw.match(/^;?[ \t]*extruder_colour[ \t]*=[ \t]*([^\r\n]+)/im))?.[1].split(';', 256)
       if (Array.isArray(colors)) palette = colors.slice(0, 256).map(c => hexColor(String(c).trim()))
     }
+  } catch {
+    // Still recognise that a model has an extruder assignment without RGB.
+  }
+  if (!config) return { objects, palette }
+  try {
     let records = 0
     scan(config, (name, a) => {
       if (name === 'object') {
@@ -187,10 +193,10 @@ function filamentSettings(files) {
         else object.id = id
       }
     })
-    return { objects, palette }
   } catch {
-    return null
+    objects.clear()
   }
+  return { objects, palette }
 }
 
 // A compact resource/index key allows forward references and keeps the

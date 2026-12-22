@@ -61,6 +61,8 @@ export function fromVertexColors(geo) {
     if (value !== rgb(i+1) || value !== rgb(i+2) || (!ids.has(value) && palette.length >= 64)) {
       geo.userData.painted = true
       geo.userData.colorPartial = true
+      geo.deleteAttribute('color')
+      geo.hasColors = false
       return geo
     }
     if (!ids.has(value)) ids.set(value, palette.push('#' + color.getHexString().toUpperCase()))
