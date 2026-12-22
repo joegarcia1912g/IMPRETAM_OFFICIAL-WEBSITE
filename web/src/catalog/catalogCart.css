@@ -1,0 +1,22 @@
+.ccSection {margin-bottom:32px}
+.ccCart,.ccPrints {margin-top:14px}
+.ccCart .ccName {display:grid;gap:5px;flex:1 1 180px}
+.ccCart small {font-size:14px;line-height:1.45;color:var(--muted)}
+.ccCart .ccDiscount {font-weight:700;color:var(--accent)}
+.ccCart .ccDiscount:empty {display:none}
+.ccCart .soCount {margin-left:auto}
+.ccCart .soCount button {width:42px;height:42px}
+.ccCart .soCount input {
+  width:62px; padding:6px 0; font:700 16px/1.35 var(--head); color:var(--ink);
+  border:0; background:transparent; text-align:center; appearance:textfield;
+}
+.ccCart .soCount input::-webkit-inner-spin-button,
+.ccCart .soCount input::-webkit-outer-spin-button {appearance:none}
+.ccCart .ccSubtotal {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ccCart .ccSubtotal strong {color:var(--ink)}
+.ccCart aside .btn {text-align:center;white-space:normal}
+.ccSection .soError:empty {display:none}
+@media(max-width:540px) {
+  .ccCart .soCount {gap:5px}
+  .ccCart .soCount > strong {order:-1;flex-basis:100%}
+}

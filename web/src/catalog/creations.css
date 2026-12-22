@@ -35,7 +35,7 @@
 .crQty input::-webkit-inner-spin-button,.crQty input::-webkit-outer-spin-button {appearance:none; margin:0}
 .crAction .btn {width:100%; font-size:15px; padding:12px 6px}
 .crAction [aria-disabled=true] {opacity:.5; cursor:not-allowed}
-.crAction small {display:block; color:var(--muted); font-size:13px; text-align:center; margin-top:8px; line-height:1.4}
+.crAction small {display:block; color:var(--ink); font-size:15px; font-weight:700; text-align:center; margin-bottom:8px; line-height:1.4}
 .crOptions .crError {color:var(--accent)}
 .crOrder.scViewer {grid-template-columns:minmax(0,1fr) minmax(275px,1fr)}
 .crOrder .crOptions {align-self:end}

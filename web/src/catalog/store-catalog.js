@@ -10,6 +10,8 @@ import {
   findPart,
 } from './products.js'
 import { i, modal, matchesSearch, esc } from '../shared/common.js'
+import { catalogSku } from './catalog-pricing.js'
+import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
 import './storeCatalog.css'
 import { mountVisualSearch } from './visual-search.js'
 import { creationCards, bindCollection, designs, designKeywords } from './creations.js'
@@ -38,9 +40,18 @@ function onImageError(event) {
   if (area.matches('.scZoom')) area.disabled = true
 }
 
-function offerLabel(p, option) {
-  const { price, delivery } = productOffer(p, option)
-  return `${price ? `<b>${esc(price)}</b>` : ''}${delivery ? `<small>Entrega · ${esc(delivery)}</small>` : ''}`
+function offerLabel(p, option, qty = 1) {
+  const { delivery } = productOffer(p, option)
+  const { price, hint } = catalogPrice(catalogSku(p, option), qty)
+  return `<b>${esc(price)}</b>${qty > 1 ? '<small>por unidad</small>' : ''}${hint ? `<small>${esc(hint)}</small>` : ''}${delivery ? `<small>Entrega · ${esc(delivery)}</small>` : ''}`
+}
+
+function supplyLine(p, option, qty) {
+  return {
+    sku: catalogSku(p, option),
+    name: [p.name, option?.label].filter(Boolean).join(' · '),
+    qty,
+  }
 }
 
 function preview(rows, index, position) {
@@ -51,7 +62,7 @@ function preview(rows, index, position) {
     index = (index + delta + rows.length) % rows.length
     const p = rows[index]
     const initial = position(p)
-    const choice = p.options?.[initial]
+    let choice = p.options?.[initial]
     const ref = choice?.sku || p.sku
     const options = choice
       ? `<label class="scOption">Elige una opción<select>
@@ -67,10 +78,13 @@ function preview(rows, index, position) {
       ${options}
       ${ref ? `<small>Referencia <code>${esc(ref)}</code></small>` : ''}
       ${p.note ? `<p class="scWarning">${esc(p.note)}</p>` : ''}
+      <label class="scUnits">Cantidad<input type="number" min="1" step="1" inputmode="numeric" value="1" required></label>
+      <small data-cart-error role="alert"></small>
       </div>
       <div class="scBuy">
-        <div class="scOffer" aria-live="polite">${offerLabel(p, choice)}</div>
-        <a class="btn" href="${quoteLink(p, choice)}" target="_blank" rel="noopener noreferrer">${i('MessageCircle', 18)} Cotizar por WhatsApp</a>
+        <div class="scOffer" aria-live="polite"></div>
+        <button class="btn" type="button" data-add>${i('ShoppingCart', 18)} Agregar al carrito</button>
+        <a class="textbutton" target="_blank" rel="noopener noreferrer">${i('MessageCircle', 17)} Consultar por WhatsApp</a>
       </div>
       ${
         rows.length > 1
@@ -79,6 +93,24 @@ function preview(rows, index, position) {
           : ''
       }`
     const zoom = pane.querySelector('.scZoom')
+    const qty = pane.querySelector('.scUnits input')
+    const add = pane.querySelector('[data-add]')
+    function updatePrice() {
+      const valid = qty.validity.valid && Number.isSafeInteger(qty.valueAsNumber)
+      add.disabled = !valid
+      pane.querySelector('[data-cart-error]').textContent = valid ? '' : 'Indica una cantidad entera de al menos 1.'
+      const total = quantityAfterAdd(catalogSku(p, choice), valid ? qty.valueAsNumber : 1)
+      pane.querySelector('.scOffer').innerHTML = offerLabel(p, choice, total)
+      const link = pane.querySelector('.scBuy a')
+      if (!valid) return link.removeAttribute('href')
+      const query = new URL(quoteLink(p, choice))
+      query.searchParams.set('text', query.searchParams.get('text') +
+        ` Necesito ${qty.valueAsNumber} ${qty.valueAsNumber === 1 ? 'unidad' : 'unidades'}.`)
+      link.href = query.href
+    }
+    qty.oninput = updatePrice
+    add.onclick = () => addCatalogItem(supplyLine(p, choice, qty.valueAsNumber), d)
+    updatePrice()
     function setZoom(active) {
       zoom.setAttribute('aria-pressed', String(active))
       zoom.setAttribute('aria-label', active ? 'Reducir foto' : 'Ampliar foto')
@@ -86,14 +118,13 @@ function preview(rows, index, position) {
     }
     if (choice)
       pane.querySelector('select').onchange = (e) => {
-        const option = p.options[Number(e.target.value)]
+        choice = p.options[Number(e.target.value)]
         setZoom(false)
         zoom.disabled = false
         zoom.classList.remove('scNoPhoto')
-        zoom.querySelector('img').src = photo(p, option, 1024)
-        pane.querySelector('code').textContent = option.sku
-        pane.querySelector('.scOffer').innerHTML = offerLabel(p, option)
-        pane.querySelector('.scBuy a').href = quoteLink(p, option)
+        zoom.querySelector('img').src = photo(p, choice, 1024)
+        pane.querySelector('code').textContent = choice.sku
+        updatePrice()
       }
     zoom.onclick = (e) => {
       const rect = zoom.getBoundingClientRect()
@@ -109,7 +140,7 @@ function preview(rows, index, position) {
     if (delta) arrows[delta > 0 ? 1 : 0]?.focus({ preventScroll: true })
   }
   pane.onkeydown = (e) => {
-    if (e.target.tagName === 'SELECT') return
+    if (e.target.matches('select, input')) return
     if (rows.length > 1 && ['ArrowLeft', 'ArrowRight'].includes(e.key))
       show(e.key === 'ArrowLeft' ? -1 : 1)
   }
@@ -172,7 +203,7 @@ function supplyCard(p, idx, option) {
   const spec = esc(p.spec)
   const cta = choice
     ? `<button class="scChoose" data-product="${idx}" aria-label="Elegir opción de ${label}">Ver ${p.options.length} opciones ${i('ChevronRight', 16)}</button>`
-    : `<a href="${quoteLink(p)}" target="_blank" rel="noopener noreferrer" aria-label="Cotizar ${label} por WhatsApp">${i('MessageCircle', 16)} ${productOffer(p).price ? 'Cotizar' : 'Consultar precio'}</a>`
+    : `<button class="scChoose" data-add-supply="${idx}" aria-label="Agregar ${label} al carrito">${i('ShoppingCart', 16)} Agregar</button>`
   return `<article class="scCard">
       <button data-product="${idx}" aria-label="Ver ${label}, ${spec}">
         <span class="scPhoto"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(photo(p, choice))}" alt="${label}"><span>${i('ZoomIn', 16)}</span></span>
@@ -288,6 +319,9 @@ export function mountCatalog(body, key, term) {
     results
       .querySelectorAll('[data-product]')
       .forEach((b) => (b.onclick = () => preview(products, Number(b.dataset.product), position)))
+    results.querySelectorAll('[data-add-supply]').forEach((b) => {
+      b.onclick = () => addCatalogItem(supplyLine(products[Number(b.dataset.addSupply)], null, 1))
+    })
     results.querySelectorAll('.scPages button').forEach(
       (b, j) =>
         (b.onclick = () => {

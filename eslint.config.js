@@ -11,7 +11,7 @@ export default [
     },
   },
   {
-    files: ['web/src/**/*.js', 'server/office-client.js'],
+    files: ['web/src/**/*.js', 'server/*-client.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.worker } },
   },
 ]

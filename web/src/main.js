@@ -25,6 +25,7 @@ import './tools/preview-dialog.js'
 import reviewImage from './assets/tools/revisar-stl.webp'
 import { findAnything } from './catalog/storefront.js'
 import { shopShortcut } from './catalog/store-catalog.js'
+import { loadCatalogPrices } from './catalog/catalog-pricing.js'
 let pendingModelURL = ''
 function searchBox() {
   return `<div class="finder"><form class="search" role="search">${i('Search', 23)}
@@ -124,7 +125,9 @@ async function render() {
   if (reviewing || ['crear', 'proyectos', 'imprime'].includes(page) || Object.hasOwn(pages, page)) {
     root.innerHTML = '<div class="wrap page" role="status">Abriendo el taller…</div>'
     try {
-      tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
+      if (['tienda', 'carrito', 'checkout', 'mayoreo'].includes(page)) {
+        ;[tools] = await Promise.all([loadWorkshop(), loadCatalogPrices()])
+      } else tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
     } catch {
       if (version === routeVersion) {
         root.innerHTML = '<section class="wrap page"><h1>No se pudo abrir el taller</h1><p>Comprueba tu conexión y vuelve a cargar los archivos.</p><button class="btn">Reintentar</button> <a href="#inicio">Volver al inicio</a></section>'

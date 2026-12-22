@@ -8,6 +8,7 @@ import { selectPrint } from './print-order.js'
 import { checkout } from './checkout.js'
 import { detail } from './orders.js'
 import { adminForm } from './admin.js'
+import { mountWholesale } from './wholesale.js'
 import './shop.css'
 
 import { pages, quoteOnly } from './pages.js'
@@ -19,13 +20,15 @@ export function shop(root, page, key, tools) {
     if (dead) return
     const routes = [
       ['tienda', 'Catálogo', 'Store'],
+      ['mayoreo', 'Mayoreo', 'Boxes'],
       ['archivos', 'Mis archivos', 'FileUp'],
       ['carrito', 'Carrito', 'ShoppingCart'],
       ['pedidos', 'Mis pedidos', 'ClipboardList'],
     ]
     if (session?.admin) routes.push(['taller', 'Taller', 'Settings2'])
     $('#shopNav').innerHTML = routes
-      .filter(([p]) => p !== page && !(page === 'tienda' && ['archivos', 'carrito'].includes(p)))
+      .filter(([p]) => p !== page && (p !== 'mayoreo' || page === 'tienda') &&
+        !(page === 'tienda' && ['archivos', 'carrito'].includes(p)))
       .map((a) => path(...a))
       .join('')
     renderShop().catch(fail)
@@ -37,6 +40,7 @@ export function shop(root, page, key, tools) {
   }
   async function renderShop() {
     const rates = session?.rates || starter
+    if (page === 'mayoreo') return mountWholesale(body)
     if (page === 'tienda') {
       mountCatalog(body, key, tools.term)
       return
@@ -131,6 +135,11 @@ export function shop(root, page, key, tools) {
         <div class="soActions"><a class="btn" href="https://wa.me/528334318725" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>${accountLink()}</div></div>`
       return
     }
+    if (!session && page === 'carrito') {
+      checkout(body, page, rates, view)
+      body.insertAdjacentHTML('afterbegin', '<p role="status">Las impresiones de tu cuenta no están disponibles ahora. Puedes seguir cotizando productos del catálogo.</p>')
+      return
+    }
     if (!session) throw Error('No pudimos conectar con la tienda.')
     if (page === 'carrito' || page === 'checkout') return checkout(body, page, rates, view)
     if (page === 'taller' && !session.admin)
@@ -158,7 +167,7 @@ export function shop(root, page, key, tools) {
   function accountLink() {
     return `<a class="linebtn" href="https://impretam-taller-mx.impretam0.chatgpt.site/${esc(location.hash)}" target="_blank" rel="noopener noreferrer">Iniciar sesión en el taller</a>`
   }
-  if (page === 'tienda' || quoteOnly) {
+  if (page === 'tienda' || page === 'mayoreo' || quoteOnly) {
     view()
   } else getSession(true).catch(() => {}).finally(view)
   return () => {

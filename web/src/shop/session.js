@@ -1,5 +1,6 @@
 import { $, read, store } from '../shared/common.js'
 import { quoteOnly } from './pages.js'
+import { catalogLines } from '../catalog/cart-lines.js'
 
 export let session
 let connecting
@@ -37,11 +38,15 @@ export function getSession(refresh = false) {
 }
 export function initShop() {
   const restoreCart = () => {
-    if (quoteOnly || session) return updateCart()
+    updateCart()
+    if (quoteOnly || session || location.protocol === 'file:') return
     try {
       if (
         Object.keys(localStorage).some(
-          (key) => key.startsWith('forma.carrito.') && localStorage.getItem(key) !== '[]',
+          (key) =>
+            key.startsWith('forma.carrito.') &&
+            key !== 'forma.' + catalogBucket &&
+            localStorage.getItem(key) !== '[]',
         )
       )
         getSession().catch(() => {})
@@ -49,14 +54,21 @@ export function initShop() {
       // Storage may be disabled. Opening checkout will request a session.
     }
   }
-  if (location.protocol !== 'file:') restoreCart()
+  restoreCart()
   window.addEventListener('storage', (event) => {
     if (!event.key || event.key.startsWith('forma.carrito.')) restoreCart()
   })
 }
 const bucket = () => 'carrito.' + (quoteOnly ? 'publico' : session.account)
 export const items = () => (quoteOnly || session ? read(bucket(), []) : [])
-const count = () => items().reduce((n, x) => n + x.qty, 0)
+const catalogBucket = 'carrito.catalogo'
+export const catalogItems = () => catalogLines(read(catalogBucket, []))
+export function saveCatalog(rows) {
+  if (!store(catalogBucket, catalogLines(rows)))
+    throw Error('Activa el almacenamiento del navegador para usar el carrito.')
+  updateCart()
+}
+const count = () => [...items(), ...catalogItems()].reduce((n, x) => n + x.qty, 0)
 export function save(rows) {
   if (!store(bucket(), rows))
     throw Error('Habilita el almacenamiento en tu navegador para usar el carrito.')

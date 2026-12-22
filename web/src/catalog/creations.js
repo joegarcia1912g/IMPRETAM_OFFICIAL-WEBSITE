@@ -1,14 +1,17 @@
 import { i, modal, matchesSearch, esc } from '../shared/common.js'
 import { productOffer } from './products.js'
+import { catalogSku } from './catalog-pricing.js'
+import { keychainNames } from './catalog-keys.js'
+import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
 import luma from '../assets/creations/Luma.webp'
 import nave from '../assets/creations/Nave.webp'
 import pixel from '../assets/creations/Pixel.webp'
 import './creations.css'
 
 export const designs = [
-  {name:'Luma', type:'Alien', size:'34.9 × 43.1', img:luma, terms:'aliens marciano extraterrestre verde'},
-  {name:'Nave', type:'OVNI', size:'44.9 × 36.2', img:nave, terms:'platillo volador aliens morado violeta'},
-  {name:'Pixel', type:'Robot', size:'40.9 × 38.4', img:pixel, terms:'bot naranja'},
+  {name:keychainNames[0], type:'Alien', size:'34.9 × 43.1', img:luma, terms:'aliens marciano extraterrestre verde'},
+  {name:keychainNames[1], type:'OVNI', size:'44.9 × 36.2', img:nave, terms:'platillo volador aliens morado violeta'},
+  {name:keychainNames[2], type:'Robot', size:'40.9 × 38.4', img:pixel, terms:'bot naranja'},
 ]
 
 export const designKeywords = d => [
@@ -16,10 +19,10 @@ export const designKeywords = d => [
 ].join(' ')
 
 // El precio de la pieza impresa y la licencia del archivo STL son independientes.
-function designOffer(d, kind = 'pieza') {
-  const { price, delivery } = productOffer(kind === 'stl' ? d.stl ?? {} : d)
-  const label = price ? price + (kind === 'pieza' ? ' por pieza' : '') : 'Precio por cotizar'
-  return delivery ? label + ' · Entrega en ' + delivery : label
+function designOffer(d, kind = 'pieza', qty = 1) {
+  const { delivery } = productOffer(kind === 'stl' ? d.stl ?? {} : d)
+  const { price, hint } = catalogPrice(catalogSku(d, kind), qty)
+  return [price + (qty > 1 ? ' por pieza' : ''), hint, delivery && 'Entrega en ' + delivery].filter(Boolean).join(' · ')
 }
 
 export function creationCards(terms) {
@@ -69,10 +72,12 @@ function orderDesign(d, kind) {
         </div>
       </div>
       <p class="crError" id="crError" role="alert" hidden>Indica una cantidad entera de al menos una pieza.</p>
+      <small data-cart-error role="alert"></small>
     </div>
     <div class="crAction">
-      <a class="btn" target="_blank" rel="noopener noreferrer">${i('MessageCircle',18)} Cotizar por WhatsApp</a>
-      <small data-quote></small>
+      <small data-quote aria-live="polite"></small>
+      <button class="btn" data-add>${i('ShoppingCart',18)} Agregar al carrito</button>
+      <a class="textbutton" target="_blank" rel="noopener noreferrer">${i('MessageCircle',18)} Consultar por WhatsApp</a>
     </div>
   </div>`)
   const zoom = dialog.querySelector('.scZoom')
@@ -100,17 +105,30 @@ function orderDesign(d, kind) {
   const less = dialog.querySelector('[data-less]')
   const more = dialog.querySelector('[data-more]')
   const link = dialog.querySelector('a')
+  const add = dialog.querySelector('[data-add]')
+  add.onclick = () => {
+    const digital = kind === 'stl'
+    addCatalogItem({
+      sku: catalogSku(d, kind),
+      name: 'Llavero ' + d.name + (digital ? ' · Archivo STL' : ' · Pieza impresa'),
+      digital,
+      qty: digital ? 1 : qty.valueAsNumber,
+    }, dialog)
+  }
   const variants = dialog.querySelectorAll('[data-kind]')
   function update() {
     const digital = kind === 'stl'
     variants.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind === kind)))
     qty.closest('.crQty').hidden = digital
-    dialog.querySelector('[data-quote]').textContent = designOffer(d, kind)
     dialog.querySelector('[data-info]').textContent = digital
       ? 'Archivo digital para imprimir por tu cuenta. No incluye la pieza física. Consulta las condiciones de uso y venta de impresiones.'
       : 'Lo imprimimos con los colores de la foto. Solo elige cuántos necesitas.'
     const n = qty.valueAsNumber
     const valid = digital || (qty.validity.valid && Number.isSafeInteger(n))
+    const total = digital ? 1 : quantityAfterAdd(catalogSku(d, kind), valid ? n : 1)
+    dialog.querySelector('[data-quote]').textContent = designOffer(d, kind, total)
+    dialog.querySelector('[data-cart-error]').textContent = ''
+    add.disabled = !valid
     less.disabled = !(n > 1)
     qty.setAttribute('aria-invalid', String(!valid))
     dialog.querySelector('.crError').hidden = valid

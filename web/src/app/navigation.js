@@ -3,6 +3,7 @@ import { appMenu, mountAppMenu } from './app-menu.js'
 import { findAnything, siteFooter } from '../catalog/storefront.js'
 import './navigation.css'
 import { updateCart } from '../shop/session.js'
+import { newsletter, bindNewsletter } from '../shop/newsletter.js'
 
 import logoImpretam from '../assets/impretam.png'
 const mark = `<svg class="logotipo" viewBox="397 434 866 733" width="62" height="53" aria-hidden="true"><image width="1600" height="1600" href="${logoImpretam}"/></svg>`
@@ -24,7 +25,9 @@ function nav() {
  <button class="icon" id="itFind" aria-label="Buscar en IMPRETAM" title="Buscar productos y herramientas">${i('Search',21)}</button>
  <a href="#carrito" class="cartLink" aria-label="Carrito">${i('ShoppingCart', 20)}<b hidden></b></a>${iconButton(mode ? 'Sun' : 'Moon', mode ? 'Tema claro' : 'Tema oscuro', 'dark')}<button id="hamb" class="icon" aria-label="Menú" aria-expanded="false" aria-controls="links">${i('Menu', 23)}</button></div></div>`
   $('#itFind').onclick = findAnything
-  $('#foot').innerHTML = siteFooter(logo)
+  const showBulletin = ['', '#inicio', '#mayoreo'].includes(location.hash) || location.hash.startsWith('#tienda')
+  $('#foot').innerHTML = (showBulletin ? newsletter() : '') + siteFooter(logo)
+  if (showBulletin) bindNewsletter()
   $('#notices').onclick = () => {
     const dialog = modal(
       'Acerca de IMPRETAM',

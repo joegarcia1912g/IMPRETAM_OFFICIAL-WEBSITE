@@ -1,0 +1,82 @@
+.pcPanel {
+  --pc-line: #deddea;
+  --pc-purple: #6035cf;
+  --pc-grid: minmax(0, 2fr) minmax(114px, 1fr) minmax(114px, 1fr) minmax(80px, .65fr);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  color: #24203c;
+  background: white;
+  font: 15px/1.5 system-ui, sans-serif;
+  container-type: inline-size;
+}
+.pcPanel * { box-sizing: border-box }
+.pcPanel legend { padding: 0; font-size: 24px; font-weight: 700; letter-spacing: -.03em }
+.pcPanel p { margin: 6px 0 16px; color: #5a5772; font-size: 14px }
+.pcPanel small { display: block; color: #5a5772; font-size: 13px; font-weight: 400; margin-top: 4px }
+.pcPanel strong { letter-spacing: 0 }
+.pcPanel label { display: block; color: #55516a; font-size: 13px; font-weight: 600; min-width: 0 }
+.pcPanel :is(input, textarea, select, button) {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--pc-line);
+  border-radius: 9px;
+  background: white;
+  color: #24203c;
+  font: 400 16px/1.25 system-ui, sans-serif;
+  padding: 10px;
+  min-height: 42px;
+  margin: 4px 0 0;
+}
+.pcPanel textarea { display: block; resize: vertical; white-space: pre; font: 14px/1.4 monospace }
+.pcPanel button { color: var(--pc-purple); width: auto; font-weight: 600; font-size: 14px; cursor: pointer }
+.pcPanel button:enabled:hover { border-color: var(--pc-purple); background: #f3f0ff }
+.pcPanel button:disabled { opacity: .5; cursor: default }
+.pcPanel :focus-visible { outline: 2px solid var(--pc-purple); outline-offset: 1px }
+.pcPanel :is(.pcFilters, .pcBulk) { display: grid; gap: 12px; align-items: end; margin-bottom: 12px }
+.pcPanel .pcFilters { grid-template-columns: 2fr 1fr 1fr }
+.pcPanel .pcBulk { grid-template-columns: repeat(3, 1fr) auto }
+.pcPanel details { border-top: 1px solid var(--pc-line); padding: 11px 0 }
+.pcPanel summary { cursor: pointer; font-weight: 650; color: var(--pc-purple) }
+.pcPanel details[open] summary { margin-bottom: 12px }
+.pcPanel :is(.pcTools, .pcActions) { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 12px 0 }
+.pcPanel .pcInfo { font-size: 14px; font-weight: 600; color: #433575; padding: 9px 0 12px; overflow-wrap: anywhere }
+.pcPanel .pcList {
+  overflow: auto;
+  max-height: 56dvh;
+  border: 1px solid var(--pc-line);
+  border-radius: 12px;
+  scroll-padding-top: 44px;
+}
+.pcPanel :is(.pcHead, .pcRow) {
+  display: grid;
+  grid-template-columns: var(--pc-grid);
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.pcPanel .pcHead { position: sticky; top: 0; z-index: 1; background: #f1effb; color: #49436a }
+.pcPanel .pcHead b:not(:first-child) { text-align: right; padding-right: 10px }
+.pcPanel .pcRow + .pcRow { border-top: 1px solid var(--pc-line) }
+.pcPanel .pcRow[data-changed=true] { background: #f8f6ff; box-shadow: inset 3px 0 var(--pc-purple) }
+.pcPanel .pcRow input { margin: 0; text-align: right; font-variant-numeric: tabular-nums }
+.pcPanel .pcRow label span, .pcPanel .pcError:empty { display: none }
+.pcPanel .pcError { grid-column: 1/-1; color: #a2233e; font-size: 13px; font-weight: 600 }
+.pcPanel .pcResults > p { margin: 15px }
+.pcPanel .pcActions { align-items: center; padding-bottom: 0 }
+.pcPanel .pcActions > div { flex: 1 1 240px }
+.pcPanel button[data-save] { background: var(--pc-purple); color: white; padding-inline: 18px }
+.pcPanel button[data-save]:enabled:hover { background: #4c28ae }
+@container (max-width: 620px) {
+  .pcPanel .pcFilters, .pcPanel .pcBulk { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .pcPanel .pcFilters label:first-child, .pcPanel .pcRow > div { grid-column: 1/-1 }
+  .pcPanel .pcHead { display: none }
+  .pcPanel .pcRow label span { display: block }
+  .pcPanel .pcRow { grid-template-columns: 1fr 1fr .75fr; gap: 6px; padding: 12px }
+  .pcPanel .pcRow input { padding-inline: 4px }
+  .pcPanel .pcActions > div { flex-basis: 100% }
+  .pcPanel .pcActions button { flex-grow: 1 }
+}

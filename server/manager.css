@@ -1,0 +1,33 @@
+* { box-sizing:border-box }
+body {background:#f6f6fc;color:#212039;font:15px/1.5 system-ui,sans-serif;margin:0 auto;padding:22px 16px 72px;max-width:1160px}
+header, nav, .actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header {font-size:18px;margin-bottom:22px}
+header b {color:#592bd1;letter-spacing:-.04em;font-size:22px}
+header small {margin-left:auto;background:#e5f6f2;padding:5px 12px;color:#12614c;font-weight:600;border-radius:20px}
+button,input,select {font:inherit;min-width:0;padding:10px 14px;border-radius:10px;background:white;border:1px solid #deddea;color:inherit}
+button {cursor:pointer;background:#6035cf;color:white;border-color:transparent;font-weight:650}
+nav {gap:5px;margin-bottom:12px}
+nav button:not([aria-pressed=true]),.secondary {background:transparent;color:#5634b2}
+button:disabled {opacity:.5;cursor:default}
+section {border-radius:18px;background:white;padding:clamp(14px,2vw,28px);border:1px solid #e2e0ec}
+h1,h2 {letter-spacing:-.03em;margin:0}
+h1 {font-size:24px}
+h2 {font-size:19px;margin-top:24px}
+p {color:#57566e;margin:8px 0 18px;overflow-wrap:anywhere}
+#notice {color:#a03037;font-weight:600}
+#notice:empty {display:none}
+form {display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+form label {display:grid;gap:6px;flex:1 1 180px;min-width:0;font-size:14px;font-weight:600}
+form input,form select {width:100%;font-weight:400}
+.marginCalc {padding:12px 16px;background:#f5f2ff;border-radius:12px;margin-bottom:18px}
+.marginCalc summary {cursor:pointer;color:#5634b2;font-weight:650}
+.marginCalc output {flex-basis:100%;font-weight:650;color:#382382}
+.metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
+.metrics div {background:#f3efff;padding:14px;border-radius:12px}
+.metrics strong {display:block;font-size:21px}
+.table {overflow:auto}
+table {width:100%;margin-top:18px;border-collapse:collapse;text-align:left}
+th,td {padding:9px;border-bottom:1px solid #edeaf7}
+td button {padding:6px;font-size:13px}
+a {color:#5426be;font-weight:600}
+@media(max-width:600px){nav button{padding:9px;font-size:13px}header small{margin-left:0}}

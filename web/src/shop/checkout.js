@@ -1,20 +1,33 @@
 import { $, $$, i, read, store, esc } from '../shared/common.js'
 import { amount, cost } from '../shared/tariff.js'
-import { session, api, items, save } from './session.js'
+import { session, api, items, save, catalogItems } from './session.js'
+import { renderCatalogCart } from '../catalog/catalog-cart.js'
 import { money, metric, payment, summary, mini, demo, notice, go, path, blank } from './shop-ui.js'
 import { pay } from './orders.js'
 import { quoteOnly } from './pages.js'
 
 export function checkout(body, page, r, view) {
   const rows = items()
+  const cart = page === 'carrito'
+  if (catalogItems().length) {
+    if (cart) {
+      body.innerHTML = '<section class="ccSection"></section>'
+      renderCatalogCart($('.ccSection', body), view)
+      if (!rows.length) return
+      body.insertAdjacentHTML('beforeend', '<h2>Impresiones de tus modelos</h2><section class="ccPrints"></section>')
+      body = $('.ccPrints', body)
+    } else if (!rows.length) {
+      body.innerHTML = blank('Productos del catálogo', 'Cotiza estos productos desde el carrito.', 'carrito', 'Ver carrito')
+      return
+    }
+  }
   if (!rows.length) {
     body.innerHTML = blank(
       'Tu carrito está vacío',
-      'Personaliza una pieza o sube un modelo y elige Imprimir.',
+      'Agrega productos de la tienda o personaliza una pieza para imprimir.',
     )
     return
   }
-  const cart = page === 'carrito'
   let mode = read('entrega', 'recoger')
   const ticket = cart ? null : crypto.randomUUID()
   const methods = cart ? [] : ['mp', 'stripe'].filter((p) => !r.active || session.providers[p])

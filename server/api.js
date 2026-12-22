@@ -2,6 +2,8 @@ import { starter } from '../web/src/shared/tariff.js'
 import { RequestError, expect, validId, json } from './responses.js'
 import { files } from './files.js'
 import { orders } from './orders.js'
+import { catalogView } from './catalog.mjs'
+import { subscribe } from './newsletter.mjs'
 
 const login = 'Recarga el taller para renovar tu sesión.'
 export async function shopApi(request, env) {
@@ -54,6 +56,8 @@ export async function shopApi(request, env) {
       const s = await q("SELECT config FROM settings WHERE key='rates'").first()
       return s ? JSON.parse(s.config) : starter
     }
+    if (resource === 'catalog' && !id && !post) return json(await catalogView(db, user))
+    if (resource === 'newsletter' && !id && post) return json(await subscribe(db, await payload()))
     if (resource === 'shop' && !id) {
       if (post) {
         expect(admin, 'Solo el taller puede cambiar las tarifas.', 403)

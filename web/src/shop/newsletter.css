@@ -1,0 +1,22 @@
+.bulletin {
+  display:grid;
+  grid-template-columns:1fr 1.15fr;
+  align-items:center;
+  gap:24px;
+  margin-top:20px;
+  background:var(--soft);
+  color:var(--ink);
+  padding:clamp(18px,2.5vw,32px);
+  border-radius:20px;
+}
+.bulletin h2 {font:700 23px/1.2 var(--head);letter-spacing:-.025em}
+.bulletin p {font-size:14px;line-height:1.55;margin:6px 0}
+.bulletin a {text-decoration:underline}
+.bulletin form>div {display:flex;flex-wrap:wrap;gap:8px}
+.bulletin input[type=email] {background:var(--paper);color:var(--ink);border-radius:12px;border:1px solid var(--line);min-height:46px;min-width:0;flex:1 1 194px;padding:0 14px;font-size:16px}
+.bulletin .btn {min-height:46px;flex:1 0 auto;font-size:14px;padding:8px 14px}
+.bulletin label {display:flex;align-items:center;gap:7px;font-size:13px;margin-top:10px;cursor:pointer}
+.bulletin input[type=checkbox] {width:17px;height:17px;accent-color:var(--accent)}
+.bulletin small {display:block;font-size:12px;color:var(--sub);margin-top:6px}
+.bulletin small:empty {display:none}
+@media(max-width:800px){.bulletin {grid-template-columns:1fr;gap:14px}}

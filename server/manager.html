@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Administrar IMPRETAM</title>
+  <link rel="stylesheet" href="/manager.css">
+  <link rel="stylesheet" href="/prices.css">
+  <script type="module" src="/manager-client.js"></script>
+</head>
+<body>
+  <header><b>IMPRETAM</b> Administración <small>Solo en este equipo</small></header>
+  <nav aria-label="Administración">
+    <button data-tab="prices">Precios</button>
+    <button data-tab="wholesale">Mayoreo</button>
+    <button data-tab="subscribers">Boletín</button>
+    <button data-tab="publish">Publicar precios</button>
+  </nav>
+  <p id="notice" role="alert"></p>
+  <section id="prices">
+    <details class="marginCalc">
+      <summary>¿Qué precio de mayoreo me conviene?</summary>
+      <p>Incluye material, tiempo, empaque, merma y demás costos por pieza. Usa la misma base de impuestos para ambos importes. Este cálculo no modifica el catálogo.</p>
+      <form id="margin">
+        <label>Costo por pieza en MXN<input name="cost" required type="number" min="0.01" step="0.01" max="9999999.99" placeholder="200"></label>
+        <label>Margen sobre la venta (%)<input name="percent" required type="number" min="0" max="99.99" step="0.01" placeholder="20"></label>
+        <label>Precio público en MXN (opcional)<input name="retail" type="number" min="0.01" step="0.01" max="9999999.99" placeholder="300"></label>
+        <output aria-live="polite"></output>
+      </form>
+    </details>
+    <div id="priceTable">Cargando catálogo…</div>
+  </section>
+  <section id="wholesale" hidden>
+    <h1>Clientes mayoristas</h1>
+    <p>Verifica los comprobantes del comprador. Cuentan las piezas físicas que tienen tarifa mayorista. Se requieren seis piezas y $3,000 en 30 días o seis piezas y $36,000 en 365 días.</p>
+    <form id="lookup">
+      <label>Identificador de cliente de la sección Mayoreo
+        <input required name="account" maxlength="255" autocomplete="off" placeholder="Pega aquí el identificador del comprador">
+      </label><button>Consultar</button>
+    </form>
+    <div id="review" hidden>
+      <h2>Historial verificado</h2>
+      <p id="reviewAccount"></p>
+      <div class="metrics"></div>
+      <div class="actions"><strong id="state"></strong>
+        <button id="approve">Aprobar por 90 días</button><button id="revoke" class="secondary">Revocar</button>
+      </div>
+      <h2>Registrar compra pagada</h2>
+      <p>Registra cada producto del folio una sola vez. Excluye envíos, cancelaciones y devoluciones del neto.</p>
+      <form id="sale">
+        <label>Folio<input name="folio" required maxlength="80"></label>
+        <label>Fecha<input name="date" type="date" required></label>
+        <label>Producto participante<select required name="sku"></select></label>
+        <label>Piezas<input name="qty" required type="number" min="1" max="1000000"></label>
+        <label>Neto de la línea en MXN<input name="net" required type="number" min="0.01" step=".01"></label>
+        <button>Registrar venta</button>
+      </form>
+      <div class="table"><table>
+        <thead><tr><th>Fecha</th><th>Folio</th><th>SKU</th><th>Piezas</th><th>Neto</th><th>Estado</th></tr></thead>
+        <tbody id="sales"></tbody>
+      </table></div>
+    </div>
+  </section>
+  <section id="subscribers" hidden>
+    <h1>Boletín del taller</h1>
+    <p>Suscripciones registradas en este servidor. Respeta las solicitudes de baja antes de cada envío. No hay envíos automáticos.</p>
+    <button id="downloadList">Descargar correos en CSV</button>
+    <div class="table"><table><thead><tr><th>Correo</th><th>Fecha de alta</th><th></th></tr></thead><tbody id="emails"></tbody></table></div>
+  </section>
+  <section id="publish" hidden>
+    <h1>Precios de la tienda pública</h1>
+    <p>Los cambios guardados ya se ven al recargar la tienda local. Para actualizar GitHub Pages, descarga <b>precios.json</b> y reemplaza el archivo del mismo nombre en la raíz de la rama main.</p>
+    <p>Solo incluye códigos y precios públicos guardados. El CSV de Excel contiene precios privados y no debe subirse a GitHub.</p>
+    <div class="actions"><button id="exportRetail">Descargar precios.json</button>
+      <a href="https://github.com/joegarcia1912g/IMPRETAM_OFFICIAL-WEBSITE/upload/main" target="_blank" rel="noopener noreferrer">Subir a GitHub ↗</a></div>
+  </section>
+</body>
+</html>

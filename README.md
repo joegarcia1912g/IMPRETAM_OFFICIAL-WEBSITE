@@ -10,6 +10,10 @@ Consulta la [arquitectura y guía de motores](docs/engines/README.md), el [regis
 
 Con Node.js 24 instalado, haz doble clic en **Abrir IMPRETAM.cmd**. La primera vez necesita Internet para instalar las dependencias. Si el servidor aún no está activo, deja abierta la ventana que lo inicia. Abre [el inicio local](http://127.0.0.1:5173/#inicio) en esa misma computadora. En otra computadora usa el enlace público de arriba o inicia allí una copia del proyecto.
 
+## Administrar la tienda
+
+Abre **Administrar IMPRETAM.cmd** en la misma computadora que tiene la base del taller. Puedes [cargar precios desde Excel, calcular el margen y publicar precios públicos](docs/precios.md), [autorizar clientes de mayoreo](docs/mayoreo.md) y gestionar altas y bajas del boletín. El [carrito de catálogo](docs/carrito.md) prepara una cotización y permite descargar la lista para integrarla con otro sistema.
+
 ## Empezar en Codespaces
 
 Usa Node.js 24 y ejecuta estos comandos en la raíz del proyecto.
@@ -65,7 +69,7 @@ Trabaja en una rama por cambio. Ejecuta las pruebas y revisa la vista previa. Pa
 ## Base de datos y límites de cada entorno
 
 - **Codespaces y Node** guardan modelos, adjuntos STL, pedidos y tarifas en `.data/impretam.sqlite`. El archivo queda fuera de Git. Cada Codespace tiene su propia copia. Al eliminar el entorno se pierden los datos locales. Usa `IMPRETAM_DB` para indicar otra ruta de almacenamiento privado.
-- **GitHub Pages** permite diseñar y preparar una cotización sin iniciar sesión. El carrito se guarda en el navegador con precios de ejemplo. Descarga el STL o el 3MF y adjúntalo en WhatsApp para confirmar precio y plazo. Los archivos de cuenta y pedidos previos requieren una sesión en el taller de Sites. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
+- **GitHub Pages** permite diseñar y preparar una cotización sin iniciar sesión. El navegador conserva la selección del catálogo y consulta los precios públicos en `precios.json`. Los productos sin precio quedan por cotizar. Las solicitudes de mayoreo y boletín se envían manualmente por WhatsApp. Para cotizar un modelo propio descarga el STL o el 3MF y adjúntalo. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
 - **Pruebas locales** usan una cookie de invitado de 30 días. Borrar la cookie desvincula esos pedidos del navegador. El modo local permite simular compras y carece de autenticación de administración y cobros reales. Mantén privado el servidor de pruebas.
 - **Esquema**. La [plantilla SQLite](drizzle/impretam-inicial.sqlite) contiene tarifas iniciales y cero pedidos, clientes o modelos. El arranque usa los archivos SQL por orden y registra cada migración aplicada. Para ampliar el esquema agrega el siguiente archivo numerado sin alterar migraciones aplicadas.
 - **Catálogo**. Los productos se mantienen en el módulo de catálogo. La base se usa para operaciones del taller. Las credenciales, archivos de clientes, bases de trabajo y STL de venta quedan fuera de Git.
