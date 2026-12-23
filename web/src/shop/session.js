@@ -1,6 +1,7 @@
 import { $, read, store } from '../shared/common.js'
 import { quoteOnly } from './pages.js'
 import { catalogLines } from '../catalog/cart-lines.js'
+import { loadCatalogPrices } from '../catalog/catalog-pricing.js'
 
 export let session
 let connecting
@@ -56,6 +57,17 @@ export function initShop() {
   }
   restoreCart()
   window.addEventListener('storage', (event) => {
+    if (!quoteOnly && event.key === 'forma.account-change') {
+      // Refresh private screens after a sign-in or logout in another tab,
+      // but never discard unsaved edits in a running design tool.
+      if (
+        /^#(?:cuenta|archivos|pedidos?|carrito|checkout|mayoreo|tienda)(?:\/|$)/.test(location.hash)
+      )
+        return location.reload()
+      session = undefined
+      updateCart()
+      loadCatalogPrices()
+    }
     if (!event.key || event.key.startsWith('forma.carrito.')) restoreCart()
   })
 }

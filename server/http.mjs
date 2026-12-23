@@ -2,9 +2,16 @@ import { createOffice } from './office.mjs'
 import { database } from './database.mjs'
 import { shopApi } from './api.js'
 import { randomBytes, createHash } from 'node:crypto'
+import { accountApi, getCustomer } from './accounts.mjs'
+import { RequestError } from './responses.js'
+import { activity } from './insights.mjs'
+import { publicSite } from './site-content.mjs'
+import { mailReady, sendCode, unsubscribe } from './mail.mjs'
 
 export function createApi(file) {
   const env = database(file)
+  env.IMPRETAM_GOOGLE_CLIENT_ID = process.env.IMPRETAM_GOOGLE_CLIENT_ID
+  if (mailReady()) env.sendCustomerOTP = sendCode
   const office = createOffice(env.DB)
   async function handle(req, res, next) {
     if (req.url.split('?')[0].split('/')[1] === 'panel') {
@@ -22,7 +29,14 @@ export function createApi(file) {
       res.end(JSON.stringify({ error: 'Solicitud no válida.' }))
     }
     try {
-      if (!['GET', 'POST'].includes(req.method) || req.headers['x-impretam'] !== '1')
+      const path = req.url.split('?')[0]
+      if (path === '/api/unsubscribe') return await unsubscribe(env.DB, req, res)
+      const publicFile =
+        req.method === 'GET' && /^\/api\/(product-photo|products\/download)\/[^/]+$/.test(path)
+      if (
+        !['GET', 'POST'].includes(req.method) ||
+        (!publicFile && req.headers['x-impretam'] !== '1')
+      )
         return fail(403)
       const origin = req.headers.origin
       const host = req.headers.host
@@ -47,7 +61,8 @@ export function createApi(file) {
               : ''),
         )
       }
-      const account = createHash('sha256').update(token).digest('hex')
+      const customer = await getCustomer(env.DB, req)
+      const account = customer?.id || createHash('sha256').update(token).digest('hex')
       const headers = new Headers({
         'X-Impretam': '1',
         'oai-authenticated-user-id': account,
@@ -55,9 +70,11 @@ export function createApi(file) {
       })
       if (origin) headers.set('Origin', origin)
       if (req.headers['x-model']) headers.set('X-Model', req.headers['x-model'])
+      if (req.headers['content-type']) headers.set('Content-Type', req.headers['content-type'])
       const chunks = []
       let size = 0
-      const limit = req.url.split('?')[0] === '/api/files' ? 30000084 : 60000
+      const limit =
+        path === '/api/files' ? 30000084 : path === '/api/account/design' ? 8_000_000 : 60000
       for await (const chunk of req) {
         size += chunk.length
         if (size > limit) return fail(413)
@@ -69,11 +86,28 @@ export function createApi(file) {
         headers,
         body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
       })
-      const response = await shopApi(request, env)
+      const resource = path.split('/')[2]
+      let response
+      if (resource === 'account') response = await accountApi(request, env, account, customer, req)
+      else if (resource === 'sales')
+        response = await (await import('./sales.mjs')).salesApi(request, env, account)
+      else if (resource === 'products' || resource === 'product-photo')
+        response = await (await import('./products.mjs')).productApi(request, env, account)
+      else if (path === '/api/activity') response = await activity(request, env.DB, customer)
+      else if (path === '/api/site' && req.method === 'GET') response = await publicSite(env.DB)
+      else response = await shopApi(request, { ...env, customer })
       const bytes = Buffer.from(await response.arrayBuffer())
-      res.writeHead(response.status, Object.fromEntries(response.headers))
+      const out = Object.fromEntries(response.headers)
+      if (out['set-cookie'] && res.hasHeader('set-cookie'))
+        out['set-cookie'] = [res.getHeader('set-cookie'), out['set-cookie']]
+      res.writeHead(response.status, out)
       res.end(bytes)
-    } catch {
+    } catch (error) {
+      if (error instanceof RequestError) {
+        res.writeHead(error.status, { 'Content-Type': 'application/json' })
+        return res.end(JSON.stringify({ error: error.message }))
+      }
+      if (error instanceof SyntaxError) return fail(400)
       fail(500)
     }
   }

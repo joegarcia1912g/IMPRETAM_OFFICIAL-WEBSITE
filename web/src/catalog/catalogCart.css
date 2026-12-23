@@ -16,6 +16,21 @@
 .ccCart .ccSubtotal strong {color:var(--ink)}
 .ccCart aside .btn {text-align:center;white-space:normal}
 .ccSection .soError:empty {display:none}
+.ccCart .ccQuote,.ccOrder .btn {white-space:normal;text-align:center}
+.ccCart aside>small {display:block;margin-top:14px}
+.ccOrder [hidden] {display:none}
+.ccOrder .ccCoupon {display:flex;gap:8px}
+.ccOrder .ccCoupon input {min-width:0;flex:1;text-transform:uppercase}
+.ccOrder .ccCoupon button {min-height:44px}
+.ccOrder [data-totals] {margin-top:14px;font-size:15px}
+.ccOrder .soRow,.ccTimeline {overflow-wrap:anywhere}
+.ccOrder .soRow>div {flex:1;min-width:120px}
+.ccOrder [data-delivery] h3,.ccHistory h2 {margin:16px 0 12px}
+.ccHistory {margin-bottom:24px}
+.ccTimeline {list-style:none;margin:16px 4px;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.ccTimeline li {position:relative;margin:0 0 16px}
+.ccTimeline li::before {content:'';position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.ccTimeline small {display:block;color:var(--sub);margin-top:4px}
 @media(max-width:540px) {
   .ccCart .soCount {gap:5px}
   .ccCart .soCount > strong {order:-1;flex-basis:100%}

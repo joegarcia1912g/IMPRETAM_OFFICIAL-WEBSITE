@@ -5,7 +5,8 @@ import { catalogItems, saveCatalog } from './session.js'
 import { designs } from '../catalog/creations.js'
 import { rolls } from '../catalog/products.js'
 import { catalogSku } from '../catalog/catalog-keys.js'
-import { packs, products, packSelection, appendPack } from './reseller-packs.js'
+import { packs as defaultPacks, products, packSelection, appendPack } from './reseller-packs.js'
+import { publishedPacks } from '../site.js'
 import { contactBusiness } from './business-dialog.js'
 
 const spools = import.meta.glob('../assets/store/pla-*.jpg',{eager:true,query:'?url',import:'default'})
@@ -28,9 +29,9 @@ function picker(pack) {
   return `<button type="button" data-pack="${pack.id}" class="bizPreset">
     <span class="bizPhoto">${productStack(pack.id)}<span class="bizCheck">${i('Check',16)}</span></span>
     <span class="bizPresetInfo">
-      <strong>${pack.title}</strong>
-      <span class="bizUnits">${pack.description}</span>
-      <span class="bizHint">${pack.hint}</span>
+      <strong>${esc(pack.title)}</strong>
+      <span class="bizUnits">${esc(pack.description)}</span>
+      <span class="bizHint">${esc(pack.hint)}</span>
       <span class="bizAmount">Presupuesto sugerido <b>${money(pack.budget)} MXN</b></span>
     </span>
   </button>`
@@ -50,6 +51,7 @@ function row(product, qty) {
 }
 
 export function mountReseller(host) {
+  const packs=publishedPacks()||defaultPacks
   const q=selector=>host.querySelector(selector)
   host.innerHTML=`<header class="bizIntro">
       <h1>Paquetes para revender</h1>

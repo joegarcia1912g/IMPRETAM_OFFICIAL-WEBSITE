@@ -8,5 +8,14 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+if not exist "node_modules\jose" goto install
+if exist "web\node_modules\fflate" goto ready
+:install
+call npm.cmd ci
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
+:ready
 node scripts/manage.mjs
 if errorlevel 1 pause

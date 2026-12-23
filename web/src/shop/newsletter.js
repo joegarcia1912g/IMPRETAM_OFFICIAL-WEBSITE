@@ -1,3 +1,4 @@
+import { whatsapp } from '../shared/contact.js'
 import { api } from './session.js'
 import { quoteOnly } from './pages.js'
 import { i } from '../shared/common.js'
@@ -7,7 +8,7 @@ export function newsletter() {
   return `<section class="wrap bulletin" aria-labelledby="bulletinTitle">
     <div><h2 id="bulletinTitle">Novedades de IMPRETAM</h2>
       <p>Recibe nuevos diseños, lanzamientos y promociones por correo.</p>
-      <small>Puedes pedir la baja al <a target="_blank" rel="noopener noreferrer" href="https://wa.me/528334318725?text=Quiero%20darme%20de%20baja%20del%20bolet%C3%ADn">WhatsApp del taller</a>.</small>
+      <small>Puedes pedir la baja al <a target="_blank" rel="noopener noreferrer" href="${whatsapp()}?text=Quiero%20darme%20de%20baja%20del%20bolet%C3%ADn">WhatsApp del taller</a>.</small>
     </div>
     <form id="newsletter">
       <div><input name="email" aria-label="Correo electrónico" type="email" autocomplete="email" required maxlength="254" placeholder="tu@correo.com">
@@ -29,7 +30,7 @@ export function bindNewsletter() {
     const email = form.elements.email.value.trim()
     if (quoteOnly) {
       const text = 'Hola, deseo suscribirme al boletín de IMPRETAM. Acepto recibir novedades y promociones en ' + email
-      window.open('https://wa.me/528334318725?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer')
+      window.open(whatsapp() + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer')
       return
     }
     button.disabled = true

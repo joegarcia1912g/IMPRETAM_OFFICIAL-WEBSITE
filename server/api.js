@@ -81,7 +81,13 @@ export async function shopApi(request, env) {
           JSON.stringify(prices),
         ).run()
       }
-      return json({ admin, providers, rates: await loadRates(), account: user })
+      return json({
+        admin,
+        providers,
+        rates: await loadRates(),
+        account: user,
+        customer: env.customer || null,
+      })
     }
     const context = { user, admin, url, id, action, post, q, list, uuid, now }
     if (resource === 'files') return await files({ ...context, request, h, bucket })

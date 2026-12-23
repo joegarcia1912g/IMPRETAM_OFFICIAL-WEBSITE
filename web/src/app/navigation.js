@@ -19,7 +19,7 @@ function nav() {
  <a class="toPrint" href="#imprime">Imprime tu modelo</a>
  ${toggler('Calculadoras', 'menuCalc', shortcut('costos', 'Calculator', 'Costo de impresión') + shortcut('ganancia', 'ChartNoAxesCombined', 'Ganancia por venta') + shortcut('velocidad', 'Gauge', 'Velocidad de impresión') + shortcut('filamento', 'Scale', 'Metros de filamento'))}
  ${toggler('Aprende', 'menuLearn', shortcut('aprende', 'GraduationCap', 'Academia 3D') + shortcut('aprende/modelo', 'BookOpen', 'Primeros pasos') + shortcut('preguntas', 'CircleHelp', 'Preguntas frecuentes'))}
- ${toggler('Mi espacio', 'menuPersonal', shortcut('proyectos', 'FolderOpen', 'Mis diseños') + shortcut('archivos', 'FileBox', 'Mis archivos STL') + shortcut('pedidos', 'ClipboardList', 'Mis pedidos') + shortcut('favoritos', 'Heart', 'Favoritos'))}`
+ ${toggler('Mi espacio', 'menuPersonal', shortcut('cuenta', 'KeyRound', 'Mi cuenta') + shortcut('proyectos', 'FolderOpen', 'Mis diseños') + shortcut('archivos', 'FileBox', 'Mis archivos STL') + shortcut('pedidos', 'ClipboardList', 'Mis pedidos') + shortcut('favoritos', 'Heart', 'Favoritos'))}`
   $('#bar').innerHTML = `<div class="wrap nav">${logo}<nav id="links" aria-label="Principal">${options}</nav>
  <div class="rightnav"><a href="#tienda" class="itMobileShop">Tienda</a><a href="#imprime" class="itMobilePrint">Imprime tu modelo</a>
  <button class="icon" id="itFind" aria-label="Buscar en IMPRETAM" title="Buscar productos y herramientas">${i('Search',21)}</button>
@@ -67,7 +67,7 @@ function nav() {
   )
   let link = Object.entries({
     menuApps: ['', 'inicio', 'apps', 'crear', 'revisar-stl', 'buscar'],
-    menuPersonal: ['proyectos','archivos','pedidos','favoritos'],
+    menuPersonal: ['cuenta','proyectos','archivos','pedidos','favoritos'],
     menuCalc: ['costos', 'velocidad', 'ganancia', 'filamento'],
     menuLearn: ['aprende', 'preguntas'],
   }).find(([, r]) => r.includes(location.hash.slice(1).split('/')[0]))

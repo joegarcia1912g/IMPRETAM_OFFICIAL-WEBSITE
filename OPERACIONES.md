@@ -2,7 +2,7 @@
 
 ## Despliegue con Cloudflare
 
-Esta versión requiere un servidor Node 24 con disco persistente y una sola instancia de escritura SQLite. El sitio estático de GitHub Pages conserva la redirección a Sites y no ejecuta el panel. No subas el repositorio completo como directorio público. Workers y Pages por sí solos no ejecutan este servidor.
+Esta versión requiere un servidor Node 24 con disco persistente y una sola instancia de escritura SQLite. El sitio estático de GitHub Pages ofrece herramientas y cotizaciones. Para usar el [panel](docs/panel-admin.md) y sincronizar las cuentas de cliente, despliega la tienda con servidor. No expongas la carpeta del repositorio como directorio público.
 
 1. Prepara una copia de seguridad de SQLite antes de actualizar. En un entorno de prueba, ejecuta `npm ci`, `npm run build:origin` y `node server/start.mjs`. La base aplica las migraciones de drizzle al iniciar. Define IMPRETAM_DB fuera del árbol público. Conserva web/dist durante la ejecución y despliega nuevas compilaciones de forma atómica.
 2. Usa un túnel de Cloudflare al servicio en 127.0.0.1:3000. Conserva el Host público y HTTPS. Impide el acceso directo al origen. El servidor integrado de Vite es para desarrollo.
@@ -12,7 +12,7 @@ Esta versión requiere un servidor Node 24 con disco persistente y una sola inst
 ACCESS_TEAM=equipo
 ACCESS_AUD=identificador-de-la-aplicacion
 OFFICE_ORIGIN=https://taller.example.com
-OFFICE_USERS='{"direccion@example.com":"admin","almacen@example.com":"inventory","compras@example.com":"costs","marketing@example.com":"promos"}'
+OFFICE_USERS='{"direccion@example.com":"admin","almacen@example.com":"inventory","compras@example.com":"costs","ventas@example.com":"sales","marketing@example.com":"promos"}'
 ```
 
 ACCESS_TEAM es el prefijo de equipo.cloudflareaccess.com. OFFICE_ORIGIN no lleva barra final. Usa correos en minúsculas. Para retirar acceso, revoca la sesión en Access, elimina la entrada del mapa y reinicia. Nunca uses variables VITE_ para esta configuración. El servidor verifica firma, emisor, audiencia y caducidad del JWT antes de consultar permisos. No se admiten contraseñas locales. Sin configuración, el panel queda cerrado.
@@ -22,9 +22,23 @@ ACCESS_TEAM es el prefijo de equipo.cloudflareaccess.com. OFFICE_ORIGIN no lleva
 
 ## Datos y permisos
 
-El rol admin gestiona los tres módulos. Cada rol limitado accede solo al suyo. Inventario registra unidades enteras, costos guarda centavos de MXN y promociones guarda porcentajes enteros como borradores. Cada referencia debe ser estable y distingue mayúsculas. La tabla office_history conserva autor, fecha y revisiones. Una edición desactualizada devuelve 409. Recarga la sección antes de volver a editar. Los listados muestran 50 registros por página.
+El panel `/panel` opera sobre los pedidos y productos de la tienda Node. Dirección administra todas las áreas y asigna permisos en **Equipo**. Las cuentas de Almacén gestionan fichas y existencias, Ventas gestiona clientes y pedidos, Precios y costos edita tarifas de producto y Marketing modifica promociones, portada y campañas. Da acceso en Cloudflare y asigna el rol en el panel. Las bajas también deben revocar la sesión en Access. La cuenta principal se establece con OFFICE_USERS.
 
-El panel es independiente de la administración de tarifas y pedidos en Sites. No descuenta stock, no altera precios ni publica promociones. El servidor Node usa sesiones de invitado y pagos simulados. No lo habilites para cobros reales sin validar la integración comercial y la reconciliación de pedidos.
+En `/panel/registros` se conservan las tres tablas auxiliares anteriores y sus revisiones. Esas anotaciones son independientes del catálogo. Para publicar cambios en la tienda utiliza las secciones del nuevo panel.
+
+Los pedidos de catálogo requieren confirmación manual del pago. Las pruebas de pasarelas de impresión usan respuestas simuladas. Revisa la integración y la conciliación antes de habilitar cobros reales.
+
+## Servidor compartido y copias
+
+El `Dockerfile` compila con `npm run build:origin` y ejecuta `node server/start.mjs`. En el servicio de alojamiento, monta un volumen persistente en `/data` con escritura para el usuario node. La imagen escucha en `0.0.0.0` y lee `PORT`, con 3000 como valor inicial. Usa una sola réplica, conserva el encabezado Host del dominio público, restringe el acceso directo al origen y comprueba `/` y `/panel` desde el dominio final. Nunca uses `npm run build` como último paso de compilación del servidor porque genera la versión estática.
+
+El proceso lee `IMPRETAM_DB` y `IMPRETAM_BACKUPS`. En Docker apuntan a `/data/impretam.sqlite` y `/data/respaldos`. Ejecuta `npm run backup` antes de actualizar y programa copias fuera del volumen. Para migrar la tienda existente, detén la escritura, transfiere una copia privada al destino, inicia el servidor y verifica un pedido y un precio antes de reabrirlo. Un volumen vacío inicia otra tienda.
+
+## Servicios opcionales
+
+- El registro por correo y contraseña funciona con la base de datos. Para habilitar la opción de Google configura `IMPRETAM_GOOGLE_CLIENT_ID` y registra el origen de la tienda en el cliente web de Google.
+- Para los códigos por correo configura `RESEND_API_KEY` e `IMPRETAM_FROM` con un remitente autorizado. Para las campañas y avisos agrega `IMPRETAM_PUBLIC_ORIGIN` con el dominio HTTPS de la tienda, sin barra final. Comprueba el enlace de baja y un envío controlado antes de contactar a tus suscriptores.
+- Conserva las claves en el gestor de secretos del alojamiento y revisa el estado en **Configuración**. Ninguna credencial de servicio forma parte del repositorio.
 
 ## Control de calidad
 

@@ -4,17 +4,18 @@ import { readFileSync } from 'node:fs'
 import { priceSheet, updatePrices, publicPrices, eligibleSkus } from './catalog.mjs'
 import { wholesaleAction } from './wholesale.mjs'
 import { RequestError, expect } from './responses.js'
+import { panelFile, panelRequest, policy } from './panel.mjs'
 
 // This listener is separate from the store and never binds to a network interface.
-export function createManager(db) {
+export function createManager(db, preview = 'http://127.0.0.1:5173/') {
   const secret = randomBytes(32).toString('hex')
   const assets = new Map(['manager.html', 'manager-client.js', 'manager.css', 'prices-client.js', 'prices.css']
-    .map(name => [name === 'manager.html' ? '/' : '/' + name, name]))
+    .map(name => [name === 'manager.html' ? '/precios' : '/' + name, name]))
   const types = { html: 'text/html', css: 'text/css', js: 'text/javascript' }
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('Referrer-Policy', 'no-referrer')
-    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'; connect-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy', policy)
     res.setHeader('X-Content-Type-Options', 'nosniff')
     const send = (data, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json' })
@@ -23,6 +24,17 @@ export function createManager(db) {
     try {
       const host = '127.0.0.1:' + server.address().port
       expect(req.headers.host === host, 'Acceso denegado.', 403)
+      if (panelFile(req,res)) return
+      if(req.method==='GET' && /^\/api\/product-photo\/[\w.-]+$/.test(req.url)){
+        const {productApi}=await import('./products.mjs')
+        const result=await productApi(new Request('http://'+host+req.url),{DB:db},null)
+        res.writeHead(result.status,{'Content-Type':result.headers.get('content-type')})
+        return res.end(Buffer.from(await result.arrayBuffer()))
+      }
+      if (req.url.startsWith('/panel/manage/')) {
+        expect(req.headers.authorization==='Bearer '+secret,'Vuelve a abrir Administrar IMPRETAM.cmd.',403)
+        return panelRequest(db,req,res,{email:'Administrador local',role:'admin',local:true,preview},'http://'+host)
+      }
       if (req.method === 'GET' && assets.has(req.url)) {
         const name = assets.get(req.url)
         const file = readFileSync(new URL(name, import.meta.url))

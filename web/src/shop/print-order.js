@@ -1,10 +1,12 @@
+import { whatsapp } from '../shared/contact.js'
 import { $, i, esc, toast, modal, download } from '../shared/common.js'
 import { analyzeSTL } from '../shared/print-rate.js'
 import { cost, starter } from '../shared/tariff.js'
 import { quoteOnly } from './pages.js'
 import { extrusionTime } from './estimate.js'
 import { stl, mf } from '../export/export.js'
-import { api, getSession, items, save } from './session.js'
+import { api, getSession, items, save, session } from './session.js'
+import { bindQuote } from './account-quotes.js'
 import { money, metric, mini, thumbnail, demo, buying, notice, go } from './shop-ui.js'
 
 async function upload(blob, meta) {
@@ -86,13 +88,17 @@ export async function selectPrint(meta, blob, makeColorFile) {
    <summary>${original ? 'Comparte el archivo original' : makeColorFile ? 'Envía el 3MF para conservar los colores' : 'Cómo enviar un modelo multicolor'}</summary>
    <p>${makeColorFile ? 'Descarga el 3MF y adjúntalo por WhatsApp.' : 'Adjunta el original por WhatsApp. Para OBJ, incluye el MTL y las texturas en un ZIP.'} El STL del pedido solo guarda la forma.</p>
    ${colorButton}
-   <a class="linebtn" href="https://wa.me/528334318725?text=${encodeURIComponent('Hola, IMPRETAM. Quiero cotizar una impresión con los colores de mi diseño.')}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp</a>
+   ${session?.customer ? '' : `<a class="linebtn" href="${whatsapp()}?text=${encodeURIComponent('Hola, IMPRETAM. Quiero cotizar una impresión con los colores de mi diseño.')}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp</a>`}
  </details>
+ ${session?.customer ? `<div class="soFine"><button type="button" class="linebtn" id="prepareQuote">${i('MessageCircle',17)} Preparar cotización</button>
+   <div role="status" id="preparedQuote"></div>
+   Guardamos el resumen en Mi cuenta sin subir tu modelo, enviar mensajes ni crear un pedido.</div>` : ''}
  ${r.active ? '' : demo()}<p class="soFine">${blob ? 'El STL se guarda en tu cuenta. ' : ''}El taller lo recibe al confirmar tu pedido.</p>`}
  <div class="soError" role="alert"></div><div class="end">${blob && !quoteOnly ? `<button type="button" id="soSave" class="linebtn">${i('CloudUpload', 17)} Solo guardar STL</button>` : ''}<button class="btn">${i('ShoppingCart', 17)} Agregar al carrito</button></div>`
   loading.replaceWith(form)
   if (quoteOnly) $('#saveForPrint', d).onclick = () => download(blob, baseName + '.stl')
   attachColors(form)
+  bindQuote(form,f)
   const el = (k) => form.elements.namedItem(k)
   function update() {
     if (el('mat')) f.mat = el('mat').value

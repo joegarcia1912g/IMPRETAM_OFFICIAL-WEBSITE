@@ -16,19 +16,19 @@ En [Paquetes de reventa](https://joegarcia1912g.github.io/IMPRETAM_OFFICIAL-WEBS
 
 Los montos son presupuestos sugeridos. El taller confirma precio, disponibilidad y envío. El presupuesto elegido no cambia los precios del catálogo, concede descuentos ni acredita una venta. El cliente puede ajustar cantidades y presupuesto antes de cotizar. Para conservar esa información en el mensaje debe usar **Cotizar mi paquete**. El carrito solo guarda productos y cantidades y los suma a las líneas existentes. Se excluyen los archivos digitales.
 
-Para cambiar los paquetes de partida, edita `packs` en `web/src/shop/reseller-packs.js` y actualiza las pruebas de composición en `web/tests/reseller.test.mjs`. Los precios de cada producto se siguen administrando por separado. Si falta algún precio, se solicita cotización para el conjunto. El taller debe validar las existencias y las condiciones de reventa antes de confirmar el pedido.
+En la tienda con servidor, Dirección puede cambiar los nombres, presupuestos y cantidades en **Mayoreo → Paquetes de reventa**. Los precios unitarios se gestionan en **Precios y costos**. Si falta algún precio, se solicita cotización para el conjunto. La versión estática conserva los paquetes de ejemplo.
 
 ## Cómo identificar al cliente
 
-1. El cliente abre la sección [Mayoreo de la tienda local](http://127.0.0.1:5173/#mayoreo) en el mismo navegador donde comprará. Si la tienda usa otra dirección, añade `#mayoreo` a esa dirección.
-2. Copia el identificador de cliente que aparece allí y lo comunica en privado al taller. Nunca se deben compartir las cookies del navegador.
-3. El administrador comprueba que el cliente sea el titular de las compras, abre **Administrar IMPRETAM.cmd** con doble clic y entra en **Mayoreo**. Pega el identificador y consulta su historial antes de registrar una venta.
+1. El cliente crea su cuenta o inicia sesión en **Mi cuenta** de la tienda con servidor.
+2. Desde Mayoreo puede solicitar la revisión. En el panel, entra en **Mayoreo → Solicitudes de clientes**.
+3. Dirección revisa el historial de esa cuenta y elige si la aprueba. También puede localizar al cliente mediante su identificador.
 
-La tienda local usa un identificador de 64 caracteres derivado de la sesión. Si la cookie caduca o se elimina, el cliente puede perder acceso antes de que venza su aprobación. Utilizar otro navegador o cambiar de equipo también puede crear una cuenta diferente. En esos casos el taller debe volver a verificar la titularidad antes de corregir la cuenta de las ventas. El identificador permite localizar la cuenta en el panel y por sí solo no permite iniciar sesión. Con un proveedor de identidad, la cuenta corresponde al identificador autenticado que proporciona el servidor.
+Las cuentas registradas recuperan su historial al iniciar sesión en otro equipo que se conecte al mismo servidor. En las sesiones de invitado, el identificador depende de una cookie de ese navegador. Si se pierde la cookie, verifica la titularidad de las ventas antes de corregir la cuenta. Nunca pidas la cookie ni la contraseña.
 
 ## Registrar y corregir compras
 
-Registra únicamente ventas pagadas y comprobadas contra los comprobantes del taller. Los carritos, las cotizaciones y los pedidos de demostración no cuentan.
+Los pedidos del catálogo asociados a un cliente aportan automáticamente las líneas físicas participantes al confirmar el pago. Evita capturarlas dos veces. Para compras externas, registra únicamente ventas pagadas y comprobadas. Los carritos, las cotizaciones y los pedidos de demostración no cuentan.
 
 | Campo | Qué registrar |
 | --- | --- |
@@ -46,7 +46,7 @@ En caso de error o reembolso, anula la línea afectada. Si queda una compra parc
 
 ## Evaluar y autorizar
 
-Se requiere cumplir una de estas dos condiciones en el mismo periodo.
+Se requiere cumplir una de estas dos condiciones en el mismo periodo. La tabla muestra los valores iniciales.
 
 | Periodo móvil, incluido hoy | Neto mínimo | Piezas mínimas |
 | --- | ---: | ---: |
@@ -55,10 +55,10 @@ Se requiere cumplir una de estas dos condiciones en el mismo periodo.
 
 El criterio anual equivale a $3,000 mensuales de promedio. Tres artículos de $1,000 en el mes suman $3,000 y todavía faltan tres piezas para la vía mensual. En cambio, seis artículos elegibles que sumen $36,000 dentro de los últimos 365 días permiten revisión por la vía anual aunque el último mes no haya compras.
 
-El mínimo de seis piezas y la vigencia de 90 días son valores iniciales de la política del taller, definidos en `server/wholesale.mjs`. El mínimo que tenga cada SKU para aplicar su precio en un pedido es independiente del historial.
+Ajusta los importes, el mínimo de piezas y la vigencia en **Mayoreo → Editar requisitos**. El mínimo por código para aplicar su precio en un pedido es independiente del historial.
 
 1. Revisa los comprobantes, la cantidad de piezas y el tipo de productos adquiridos. Si la cuenta cumple y la revisión es favorable, selecciona **Aprobar**.
-2. La autorización dura hasta 90 días desde la aprobación. Cada consulta vuelve a evaluar las ventas y los SKU participantes. Si una anulación, el paso de los días o un cambio de catálogo deja al cliente por debajo del requisito, pierde el acceso mientras no califique. Puede recuperarlo dentro de la misma vigencia si vuelve a cumplir.
+2. La vigencia inicial es de 90 días. Cada consulta vuelve a evaluar las ventas y los productos participantes. Si una anulación, el paso de los días o un cambio de catálogo deja al cliente por debajo del requisito, pierde el acceso mientras no califique. Puede recuperarlo dentro de la misma vigencia si vuelve a cumplir.
 3. Usa **Revocar** para cancelar la autorización aunque siga cumpliendo. Una revocación o el vencimiento exige una nueva aprobación manual.
 
 ## Datos y comprobación

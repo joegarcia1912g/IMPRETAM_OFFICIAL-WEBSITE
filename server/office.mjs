@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import { readFileSync } from 'node:fs'
+import { panelFile, panelRequest, teamRole, policy } from './panel.mjs'
 const page = readFileSync(new URL('./office.html', import.meta.url))
 const areas = ['inventory', 'costs', 'promos']
 export function createOffice(db, config = process.env, testKeys) {
@@ -17,10 +18,7 @@ export function createOffice(db, config = process.env, testKeys) {
   const accounts = JSON.parse(users || '{}')
   return async function office(req, res) {
     res.setHeader('Cache-Control', 'private, no-store')
-    res.setHeader(
-      'Content-Security-Policy',
-      "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'self'",
-    )
+    res.setHeader('Content-Security-Policy', policy)
     res.setHeader('X-Content-Type-Options', 'nosniff')
     function send(status, data = {}, type = 'application/json') {
       res.writeHead(status, { 'Content-Type': type })
@@ -48,13 +46,16 @@ export function createOffice(db, config = process.env, testKeys) {
     } catch {
       return send(403)
     }
-    const role = Object.hasOwn(accounts, email) ? accounts[email] : null
+    const role = await teamRole(db, email, Object.hasOwn(accounts, email) ? accounts[email] : null)
+    if (!['admin', 'inventory', 'costs', 'promos', 'sales'].includes(role)) return send(403)
+    if (panelFile(req, res)) return
+    if (req.url.startsWith('/panel/manage/'))
+      return panelRequest(db, req, res, { email, role, local: false }, origin)
     const allowed = areas.filter((area) => role === 'admin' || role === area)
     if (!allowed.length) return send(403)
     const path = req.url.split('?')[0]
     if (req.method === 'GET') {
-      if (path === '/panel' || path === '/panel/')
-        return send(200, page, 'text/html; charset=utf-8')
+      if (path === '/panel/registros') return send(200, page, 'text/html; charset=utf-8')
       if (path === '/panel/app.js') return send(200, script, 'text/javascript; charset=utf-8')
       if (path === '/panel/me') return send(200, { allowed, email })
     }

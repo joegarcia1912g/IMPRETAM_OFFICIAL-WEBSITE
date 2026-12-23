@@ -1,4 +1,5 @@
-const contact = 'https://wa.me/528334318725?text='
+import { whatsapp } from '../shared/contact.js'
+const contact = () => whatsapp() + '?text='
 const introductions = {
   quote: 'Quiero cotizar un pedido para mi negocio.',
   account: 'Quiero solicitar acceso a mayoreo. ¿Pueden revisar mis compras e indicarme qué comprobantes necesitan?',
@@ -69,7 +70,7 @@ export function businessRequest({
   if (details) lines.push((kind === 'reseller' ? 'Comentarios · ' : 'Productos · ') + details)
   lines.push('¿Me confirman disponibilidad, precio final, costo de envío y plazo de entrega?')
   const message = lines.join('\n')
-  const href = contact + encodeURIComponent(message).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16))
+  const href = contact() + encodeURIComponent(message).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16))
   if (message.length > 1600 || href.length > 6000)
     throw Error('Acorta la solicitud para abrirla en WhatsApp.')
   return { message, href }

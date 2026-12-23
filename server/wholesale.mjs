@@ -1,10 +1,15 @@
 import { expect } from './responses.js'
 
 const day = 86_400_000
-const monthlyCents = 3000 * 100
-const annualCents = 12 * monthlyCents
-const minPieces = 6
-const validity = 90 * day
+export async function specialPrices(db,account) {
+  const {results}=await db.prepare('SELECT sku,cents FROM trade_prices WHERE account=?').bind(account).all()
+  return new Map(results.map(row=>[row.sku,row.cents/100]))
+}
+export const defaultRules = {monthly:3000, annual:36000, pieces:6, days:90, distributor:10000, starter:1000}
+export async function tradeRules(db) {
+  const row=await db.prepare("SELECT config FROM settings WHERE key='trade-rules'").first()
+  return row ? {...defaultRules,...JSON.parse(row.config)} : defaultRules
+}
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Mexico_City' })
 
 function accountId(account) {
@@ -33,34 +38,39 @@ const progress = `WITH totals AS (
   WHERE account = ?2 AND voided_at IS NULL AND sale_date BETWEEN ?3 AND ?4
     AND sku IN (SELECT value FROM json_each(?5))
 ), review AS (
-  SELECT *, month_net >= ${monthlyCents} AND month_qty >= ${minPieces} AS monthly,
-    year_net >= ${annualCents} AND year_qty >= ${minPieces} AS annual
+  SELECT *, month_net >= ?6 AND month_qty >= ?8 AS monthly,
+    year_net >= ?7 AND year_qty >= ?8 AS annual
   FROM totals
 ) `
 
-function progressArgs(account, eligibleSkus, now) {
+function progressArgs(account, eligibleSkus, now, rules) {
   const { month, year, today } = periods(now)
-  return [month, account, year, today, JSON.stringify([...eligibleSkus])]
+  return [month, account, year, today, JSON.stringify([...eligibleSkus]),rules.monthly*100,rules.annual*100,rules.pieces]
 }
 
 export async function wholesaleStatus(db, account, eligibleSkus) {
   accountId(account)
   const now = Date.now()
+  const rules = await tradeRules(db)
   const row = await db
     .prepare(
       progress +
         `SELECT *, (SELECT expires_at FROM wholesale_reviews
       WHERE account = ?2 ORDER BY id DESC LIMIT 1) AS expires_at FROM review`,
     )
-    .bind(...progressArgs(account, eligibleSkus, now))
+    .bind(...progressArgs(account, eligibleSkus, now, rules))
     .first()
   const qualified = Boolean(row.monthly || row.annual)
+  const approved = qualified && row.expires_at > now
+  const level=approved ? (row.month_net>=rules.distributor*100?'Distribuidor':'Mayorista') :
+    row.month_net>=rules.starter*100?'Emprendedor':'Cliente'
   return {
+    rules, level,
     account,
     monthly: { net: row.month_net / 100, qty: row.month_qty, qualified: Boolean(row.monthly) },
     annual: { net: row.year_net / 100, qty: row.year_qty, qualified: Boolean(row.annual) },
     qualified,
-    approved: qualified && row.expires_at > now,
+    approved,
     expiresAt: row.expires_at,
   }
 }
@@ -133,13 +143,14 @@ export async function wholesaleAction(db, input, eligibleSkus) {
       break
     }
     case 'approve': {
+      const rules = await tradeRules(db)
       const result = await db
         .prepare(
           progress +
             `INSERT INTO wholesale_reviews (account, decision, reviewed_at, expires_at)
-          SELECT ?2, 'approve', ?6, ?7 FROM review WHERE monthly OR annual`,
+          SELECT ?2, 'approve', ?9, ?10 FROM review WHERE monthly OR annual`,
         )
-        .bind(...progressArgs(account, eligibleSkus, now), now, now + validity)
+        .bind(...progressArgs(account, eligibleSkus, now, rules), now, now + rules.days * day)
         .run()
       expect(result.meta.changes === 1, 'El cliente aún no cumple los requisitos de mayoreo.', 409)
       break

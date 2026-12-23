@@ -1,0 +1,46 @@
+.ap, .apForm {min-width:0; color:var(--ink)}
+.ap [hidden], .apForm [hidden] {display:none!important}
+.ap :is(small,p), .apForm small {color:var(--muted);font-size:.85rem;line-height:1.55}
+.ap small, .apForm small {display:block;overflow-wrap:anywhere}
+.ap .toolbar {display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
+.ap .toolbar h2,.ap .toolbar [data-count] {margin:0 auto 0 0}
+.ap .toolbar input[type=search] {flex:1 1 220px;min-width:0}
+.ap .table-wrap,.apForm .table-wrap {max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+.ap table,.apForm table {width:100%;border-collapse:collapse}
+.ap :is(th,td),.apForm :is(th,td) {padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;font-size:.86rem}
+.ap th,.apForm th {color:var(--muted);background:var(--soft);font-weight:650}
+.ap .apChanged td {background:color-mix(in srgb,var(--accent) 7%,var(--paper))}
+.ap .apTable tr:hover td {background:var(--soft)}
+.ap .apTable .btn {white-space:nowrap;min-height:32px;padding:5px 9px;font-size:.8rem;margin:2px}
+.ap input:not([type=checkbox]),.ap select,.apForm :is(input:not([type=checkbox]),select,textarea){
+  box-sizing:border-box;border:1px solid var(--line);color:var(--ink);background:var(--paper);min-height:38px;
+  padding:7px 9px;border-radius:9px;font:inherit;max-width:100%
+}
+.apTable input[type=number] {width:100px}
+.apTable select {width:140px}
+.ap :is(input,select):focus,.apForm :is(input,select,textarea):focus {outline:2px solid var(--accent);outline-offset:1px}
+.ap :is(input,select):disabled {opacity:.42}
+.ap input[type=checkbox],.apForm input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;vertical-align:middle}
+.apThumb {display:block;object-fit:contain;width:46px;height:46px;border-radius:9px;background:var(--soft);flex:none}
+.apTitle {display:flex;gap:9px;align-items:center;width:230px;overflow-wrap:anywhere}
+.apTitle strong {font-weight:650}
+.ap .apPager{justify-content:flex-end}
+.ap .apActions {position:sticky;top:0;z-index:2;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--line)}
+.ap .apNotice:empty,.apForm [role=alert]:empty {display:none}
+.ap .apNotice,.apForm [role=alert] {padding:10px 12px;border-radius:9px;background:var(--soft);color:var(--ink)}
+.apForm {display:grid;gap:14px;max-width:100%;font-size:.92rem}
+.apForm label:not(:has(input[type=checkbox])) {display:grid;gap:5px;min-width:0}
+.apForm :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0}
+.apForm textarea {min-height:76px;resize:vertical}
+.apForm .apSplit {display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.apForm table input:not([type=checkbox]) {min-width:130px}
+.apGallery {display:flex;flex-wrap:wrap;gap:8px}
+.apGallery .apThumb {width:88px;height:80px}
+.apGallery div{display:grid;gap:4px}
+.apGallery .btn{font-size:.78rem;min-height:28px;padding:4px}
+@media(max-width:560px){
+ .ap .toolbar :is(button,select){flex:1 1 auto}
+ .ap .apActions{position:static}
+ .ap .apTitle{width:175px;align-items:flex-start;flex-direction:column}
+ .apForm .apSplit {grid-template-columns:1fr}
+}

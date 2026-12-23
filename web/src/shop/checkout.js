@@ -1,3 +1,4 @@
+import { whatsapp } from '../shared/contact.js'
 import { $, $$, i, read, store, esc } from '../shared/common.js'
 import { amount, cost } from '../shared/tariff.js'
 import { session, api, items, save, catalogItems } from './session.js'
@@ -5,10 +6,16 @@ import { renderCatalogCart } from '../catalog/catalog-cart.js'
 import { money, metric, payment, summary, mini, demo, notice, go, path, blank } from './shop-ui.js'
 import { pay } from './orders.js'
 import { quoteOnly } from './pages.js'
+import { catalogCheckout } from './sales-checkout.js'
 
-export function checkout(body, page, r, view) {
+export function checkout(body, page, r, view, key) {
   const rows = items()
   const cart = page === 'carrito'
+  if (!cart && !quoteOnly && (key === 'catalogo' || (!rows.length && catalogItems().length))) {
+    if (catalogItems().length) return catalogCheckout(body)
+    body.innerHTML = blank('Tu carrito de catálogo está vacío','Elige un producto de la tienda para continuar.')
+    return
+  }
   if (catalogItems().length) {
     if (cart) {
       body.innerHTML = '<section class="ccSection"></section>'
@@ -16,9 +23,6 @@ export function checkout(body, page, r, view) {
       if (!rows.length) return
       body.insertAdjacentHTML('beforeend', '<h2>Impresiones de tus modelos</h2><section class="ccPrints"></section>')
       body = $('.ccPrints', body)
-    } else if (!rows.length) {
-      body.innerHTML = blank('Productos del catálogo', 'Cotiza estos productos desde el carrito.', 'carrito', 'Ver carrito')
-      return
     }
   }
   if (!rows.length) {
@@ -86,7 +90,7 @@ ${cart ? '' : `<p class="soFine">Al confirmar compartes los archivos y datos de 
       const message = ['Hola, IMPRETAM. Quiero cotizar estas impresiones.', ...lines,
         mode === 'envio' ? 'Envío a domicilio.' : 'Recolección en el taller.',
         '¿Me confirman el total y el plazo de fabricación?'].join('\n')
-      $('#quoteChat', body).href = 'https://wa.me/528334318725?text=' + encodeURIComponent(message)
+      $('#quoteChat', body).href = whatsapp() + '?text=' + encodeURIComponent(message)
     }
   }
   for (const node of $$('input[name=mode]', body)) node.onchange = update

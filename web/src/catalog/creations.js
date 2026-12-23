@@ -1,6 +1,7 @@
+import { whatsapp } from '../shared/contact.js'
 import { i, modal, matchesSearch, esc } from '../shared/common.js'
 import { productOffer } from './products.js'
-import { catalogSku } from './catalog-pricing.js'
+import { catalogSku, originalSku } from './catalog-pricing.js'
 import { keychainNames } from './catalog-keys.js'
 import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
 import luma from '../assets/creations/Luma.webp'
@@ -25,8 +26,9 @@ function designOffer(d, kind = 'pieza', qty = 1) {
   return [price + (qty > 1 ? ' por pieza' : ''), hint, delivery && 'Entrega en ' + delivery].filter(Boolean).join(' · ')
 }
 
+export const visibleDesign = d => ['pieza','stl'].every(kind=>originalSku(catalogSku(d,kind)))
 export function creationCards(terms) {
-  const matches = designs.filter(d=>matchesSearch(designKeywords(d), terms))
+  const matches = designs.filter(d=>visibleDesign(d)&&matchesSearch(designKeywords(d), terms))
   return matches.map(d=>`<article class="crItem" data-design="${d.name}">
       <button class="crPhoto" aria-label="Ver llavero ${d.name}" data-kind="pieza">
         <img src="${d.img}" width="820" height="820" alt="Llavero ${d.type} ${d.name}"><span>${i('ZoomIn',19)}</span>
@@ -53,7 +55,7 @@ function orderDesign(d, kind) {
       <button class="scZoom" aria-label="Ampliar foto" aria-pressed="false">
         <img src="${d.img}" alt="Llavero ${d.type} ${d.name}"><span>${i('ZoomIn',20)}</span></button>
       <div class="crThumbs" role="group" aria-label="Modelos de llavero">
-        ${designs.map((item, index) => `<button data-thumb="${index}" aria-label="Ver llavero ${item.name}"
+        ${designs.map((item, index) => !visibleDesign(item)?'':`<button data-thumb="${index}" aria-label="Ver llavero ${item.name}"
           aria-pressed="${item === d}"><img src="${item.img}" alt=""></button>`).join('')}
       </div>
     </div>
@@ -137,7 +139,7 @@ function orderDesign(d, kind) {
     const msg = digital
       ? `Quiero comprar el archivo STL del llavero ${d.name}. ¿Me confirman el precio, la entrega digital y las condiciones para vender piezas impresas?`
       : `Quiero pedir ${n} ${n === 1 ? 'pieza impresa' : 'piezas impresas'} del llavero ${d.name}, con los colores de la foto. ¿Me confirman el total y el plazo de entrega?`
-    link.href = 'https://wa.me/528334318725?text=' + encodeURIComponent('Hola, IMPRETAM. ' + msg)
+    link.href = whatsapp() + '?text=' + encodeURIComponent('Hola, IMPRETAM. ' + msg)
   }
   variants.forEach(b=>b.onclick=()=>{kind=b.dataset.kind;update()})
   less.onclick = () => { qty.stepDown(); update() }

@@ -4,6 +4,7 @@ import {
   createElement,
   Car,
   ClipboardList,
+  UserRound,
   Cookie,
   Dog,
   Flower2,
@@ -96,6 +97,7 @@ function categories() {
     tools: [
       { path: '#tienda', title: 'Tienda', icon: Store },
       { path: '#carrito', title: 'Carrito', icon: ShoppingCart },
+      { path: '#cuenta', title: 'Mi cuenta', icon: UserRound },
       { path: '#pedidos', title: 'Mis pedidos', icon: ClipboardList },
     ],
   })

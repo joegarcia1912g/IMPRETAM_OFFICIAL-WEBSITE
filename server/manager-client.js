@@ -2,7 +2,7 @@ import { mountPrices } from './prices-client.js'
 
 const $ = s => document.querySelector(s)
 const token = location.hash.slice(1) || sessionStorage.getItem('manager')
-history.replaceState(null, '', '/')
+history.replaceState(null, '', '/precios')
 if (token) sessionStorage.setItem('manager', token)
 const mxn = n => n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
 const calc = $('#margin')

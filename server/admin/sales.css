@@ -1,0 +1,57 @@
+.salePanel,.saleForm,.saleDetail,.saleLines,.saleLookup[open],.saleForm [data-items] {display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.salePanel .toolbar,.saleDetail .toolbar {justify-content:space-between;align-items:center}
+.salePanel h2,.saleDetail h3,.salePanel p,.saleDetail p {margin:0}
+.salePanel small,.saleDetail small,.saleForm small,.salePanel p {display:block;color:var(--muted);line-height:1.5;margin-top:4px}
+.salePanel .card,.saleForm,.saleDetail {overflow-wrap:anywhere}
+.saleForm [hidden],.saleProblem:empty,.salePanel [data-pages]:empty,.saleForm [data-preview]:empty {display:none!important}
+.salePair,.saleInline,.saleProduct {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.saleInline {grid-template-columns:minmax(0,1fr) auto}
+.saleProduct {grid-template-columns:minmax(0,1fr) 92px auto;gap:8px}
+.saleForm :is(input:not([type=checkbox]),select,textarea) {width:100%;min-width:0}
+.saleForm .field {min-width:0}
+.saleCheck {display:flex;align-items:center;gap:8px;font-size:14px}
+.saleLookup summary {cursor:pointer;color:var(--accent);font-weight:700}
+.saleLookup [data-customers] {display:grid;gap:7px}
+.saleLookup button {white-space:normal}
+.saleLines {border-radius:12px;background:var(--soft);padding:15px;gap:10px}
+.saleLines>div {display:flex;gap:12px;align-items:center;justify-content:space-between}
+.saleLines>div:last-child {border-top:1px solid var(--line);padding-top:10px}
+.saleEvents {margin:0 6px;border-inline-start:2px solid var(--line);list-style:none;padding:0 0 0 14px}
+.saleEvents li {margin-bottom:12px}
+.saleEvents li p {margin-top:5px}
+.saleCoupons {display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.saleCoupons article {display:flex;flex-direction:column;gap:12px}
+.saleCoupons h3 {margin:0}
+.saleCoupons .toolbar:last-child {margin-top:auto}
+.saleFilter input {flex:1 1 220px;min-width:0}
+.salePanel table {width:100%}
+.saleState.pending {background:var(--warm);color:var(--amber)}
+.saleState.cancelled,.saleState.refunded {background:var(--paper);color:var(--red)}
+.saleState.done,.saleState.paid {background:var(--mint);color:var(--good)}
+.saleProblem {color:var(--red);font-size:14px}
+.salePrintable,.saleReceipt {display:grid;gap:10px;min-width:0}
+.saleReceipt {padding:16px;border:1px solid var(--line);border-radius:13px}
+.saleReceipt [hidden],.salePrintable h2,.salePrintFoot {display:none}
+.salePrintButton {justify-self:start}
+.saleReceipt .toolbar {justify-content:flex-start;flex-wrap:wrap}
+.saleReceipt .btn {white-space:normal}
+@media(max-width:560px) {
+  .salePair {grid-template-columns:minmax(0,1fr)}
+  .saleProduct {grid-template-columns:minmax(0,1fr) 78px auto;gap:5px}
+  .salePanel .toolbar {flex-wrap:wrap}
+  .saleFilter > * {flex:1 1 150px}
+}
+@media print {
+  body:has(#sheet[open] .salePrintable) {background:white;color:black;display:block;overflow:visible;color-scheme:light}
+  body:has(#sheet[open] .salePrintable)>:not(#sheet),
+  #sheet[open]:has(.salePrintable)>:not(.saleDetail),
+  #sheet[open] .saleDetail:has(.salePrintable)>:not(.salePrintable) {display:none!important}
+  #sheet[open]:has(.salePrintable) {position:static;inset:auto;width:auto;height:auto;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;margin:0;padding:0;background:white;color:black}
+  #sheet[open]:has(.salePrintable)::backdrop {display:none}
+  #sheet[open]:has(.salePrintable) :is(.saleDetail,.salePrintable,.saleLines) {display:block}
+  #sheet[open] .salePrintable :is(h2,.salePrintFoot) {display:block}
+  .salePrintable>* {margin:10px 0}
+  .salePrintable :is(p,small,.badge) {color:black}
+  .salePrintable .saleLines {padding:0;background:none}
+  .salePrintable .saleLines>div {break-inside:avoid;border-bottom:1px solid #ccc;padding:8px 0}
+}

@@ -1,4 +1,6 @@
-import { pages } from './shop/pages.js'
+import { pages, quoteOnly } from './shop/pages.js'
+import { loadSite, applySite, homeCategories } from './site.js'
+import { track, activityHooks } from './activity.js'
 const loadWorkshop = () => import('./workshop.js')
 import './app/style.css'
 // This stylesheet also contains the responsive layout of the shared grid and header.
@@ -80,7 +82,7 @@ function catalog(cat, q) {
         <img src="${reviewImage}" alt="" width="450" height="300">
       </a>
     </div>
-    ${!location.hash || location.hash === '#inicio' ? shopShortcut() : ''}
+    ${!location.hash || location.hash === '#inicio' ? shopShortcut(homeCategories()) : ''}
     <div class="chips" role="group" aria-label="Categorías de herramientas">${chips(category)}</div>
     <div id="content"></div>
   </section>`
@@ -105,6 +107,11 @@ async function render() {
   cleanup = null
   $('#dialog').close()
   document.body.classList.toggle('innerPage', !!page && page !== 'inicio')
+  if(!page || ['inicio','tienda','mayoreo','preguntas'].includes(page)){
+    await loadSite()
+    if ((!page || page === 'inicio') && !quoteOnly) await loadCatalogPrices()
+    if(version!==routeVersion)return
+  }
   nav()
   let tools
   const reviewing = page === 'revisar-stl'
@@ -150,6 +157,9 @@ async function render() {
   else if (page === 'preguntas')
     root.innerHTML = `<div class="wrap page"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a>${faq()}</div>`
   else catalog('todo')
+  applySite(page,root)
+  if(page==='crear'&&target)track('tool',target.title)
+  if(['costos','ganancia','velocidad','filamento','revisar-stl'].includes(page))track('tool',page)
   const label = $('h1', root)?.textContent || 'Taller de impresión 3D'
   document.title = label + ' · IMPRETAM'
   window.scrollTo(0, 0)
@@ -213,4 +223,6 @@ document.addEventListener('drop', async (e) => {
   }
 })
 initShop()
-render()
+activityHooks()
+if(location.hash && !['#inicio','#tienda','#mayoreo','#preguntas'].includes(location.hash.split('/')[0])) loadSite().then(render)
+else render()

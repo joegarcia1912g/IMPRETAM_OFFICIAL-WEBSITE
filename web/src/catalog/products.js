@@ -1,6 +1,7 @@
+import { whatsapp } from '../shared/contact.js'
 export const sections = [
   ['filamentos', 'Filamentos', 'Bobinas de PLA', 'Layers'],
-  ['repuestos', 'Repuestos', 'Refacciones Bambu Lab', 'Settings2'],
+  ['repuestos', 'Refacciones y accesorios', 'Refacciones Bambu Lab', 'Settings2'],
   ['creaciones', 'Creaciones', 'Llaveros y archivos STL', 'Sparkles'],
 ]
 
@@ -104,7 +105,7 @@ export function quoteLink(p, option) {
   const sku = option?.sku || p.sku
   const details = [p.spec, option?.label, sku && 'Ref. ' + sku].filter(Boolean).join(' · ')
   return (
-    'https://wa.me/528334318725?text=' +
+    whatsapp() + '?text=' +
     encodeURIComponent(
       'Hola IMPRETAM, ¿me confirman el precio, la disponibilidad y el plazo de entrega de ' +
         p.name + ' (' + details + ')?',

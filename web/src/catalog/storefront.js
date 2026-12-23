@@ -1,11 +1,12 @@
+import { whatsapp } from '../shared/contact.js'
 import { $, i, modal, norm, matchesSearch, jump, esc } from '../shared/common.js'
 import { apps, picture } from '../tools/catalog.js'
 import { searchProducts } from './store-catalog.js'
 import './storefront.css'
 
-import { sections } from './products.js'
-const routes = [
-  ...sections.map(([id,label,desc,icon])=>['tienda/'+id,label,icon,desc]),
+import { storeSections } from './store-stock.js'
+const routes = () => [
+  ...storeSections().map(([id,label,desc,icon])=>['tienda/'+id,label,icon,desc]),
   ['tienda','Catálogo completo','Store','productos tienda'],
   ['mayoreo','Programa de mayoreo','Boxes','mayoristas distribuidores compras por volumen'],
   ['mayoreo/reventa','Paquetes para revender','Store','reventa revendedores emprendimiento emprende emprendedor surtido mayorista mayoreo'],
@@ -31,8 +32,8 @@ export function findAnything() {
     const terms = q.split(/\s+/)
     const match = value=>matchesSearch(value,terms)
     const group = (title,rows)=>rows.length ? '<h3>'+title+'</h3>'+rows.join('') : ''
-    const shortcuts = routes.filter(([id,name,,words])=>match([id,name,words].join(' ')))
-      .map(([id,name,icon])=>`<a href="#${id}">${i(icon,19)}${name}</a>`)
+    const shortcuts = routes().filter(([id,name,,words])=>match([id,name,words].join(' ')))
+      .map(([id,name,icon])=>`<a href="#${id}">${i(icon,19)}${esc(name)}</a>`)
     let products = []
     if (q) {
       try { products = await searchProducts(q) } catch {
@@ -68,8 +69,8 @@ export function findAnything() {
 
 export function siteFooter(logo) {
   return `<div class="wrap itFoot"><div>${logo}<p>Taller de impresión 3D · México</p>
-    <a href="https://wa.me/528334318725" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp del taller</a></div>
-    <div><strong>Tienda</strong>${sections.map(([id,label])=>`<a href="#tienda/${id}">${label}</a>`).join('')}<a href="#mayoreo">Programa de mayoreo</a><a href="#mayoreo/reventa">Paquetes para revender</a></div>
+    <a href="${whatsapp()}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp del taller</a></div>
+    <div><strong>Tienda</strong>${storeSections().map(([id,label])=>`<a href="#tienda/${id}">${esc(label)}</a>`).join('')}<a href="#mayoreo">Programa de mayoreo</a><a href="#mayoreo/reventa">Paquetes para revender</a></div>
     <div><strong>Mi espacio</strong><a href="#proyectos">Mis diseños</a><a href="#archivos">Mis archivos STL</a><a href="#pedidos">Mis pedidos</a><a href="#favoritos">Favoritos</a></div>
     <div><strong>Recursos</strong><a href="#apps">Herramientas</a><a href="#revisar-stl">Revisar STL</a><a href="#aprende">Academia 3D</a><a href="#preguntas">Preguntas frecuentes</a><button id="notices">Créditos</button></div>
   </div>`

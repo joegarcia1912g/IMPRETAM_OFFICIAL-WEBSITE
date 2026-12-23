@@ -51,7 +51,12 @@ config.OFFICE_ORIGIN = 'https://' + host
 handle = createOffice(env.DB, config, publicKey)
 async function call(path, token, status, data, origin = config.OFFICE_ORIGIN) {
   const res = await fetch('http://' + host + '/panel' + path, {
-    headers: { 'Cf-Access-Jwt-Assertion': token, origin, 'Content-Type': 'application/json' },
+    headers: {
+      'Cf-Access-Jwt-Assertion': token,
+      origin,
+      'Content-Type': 'application/json',
+      'X-Impretam': 'panel',
+    },
     method: data ? 'POST' : 'GET',
     body: JSON.stringify(data),
   })
@@ -66,6 +71,13 @@ try {
   await call('', await sign('admin@example.org', 'office', 1), 403)
   await call('', await sign('other@example.org'), 403)
   await call('', admin, 200)
+  const me = await (await call('/manage/user/me', admin, 200, {})).json()
+  assert.ok(me.sections.includes('team') && me.sections.includes('orders'))
+  const storekeeper = await (await call('/manage/user/me', clerk, 200, {})).json()
+  assert.ok(storekeeper.sections.includes('inventory') && !storekeeper.sections.includes('prices'))
+  await call('/manage/team/list', clerk, 403, {})
+  await call('/manage/settings/backup', admin, 403, { confirmed: true })
+  await call('/manage/team/list', admin, 403, {}, 'https://invalid.example')
   assert.deepEqual((await (await call('/me', clerk, 200)).json()).allowed, ['inventory'])
   const row = { name: 'PLA', value: 20, revision: 0 }
   await call('/costs', clerk, 403)

@@ -18,7 +18,7 @@ Con Node.js 24 instalado, haz doble clic en **Abrir IMPRETAM.cmd**. La primera v
 
 ## Administrar la tienda
 
-Abre **Administrar IMPRETAM.cmd** en la misma computadora que tiene la base del taller. Puedes [cargar precios desde Excel, calcular el margen y publicar precios públicos](docs/precios.md), [autorizar clientes de mayoreo](docs/mayoreo.md) y gestionar altas y bajas del boletín. El [carrito de catálogo](docs/carrito.md) prepara una cotización y permite descargar la lista para integrarla con otro sistema.
+Abre **Administrar IMPRETAM.cmd** y consulta la [guía ilustrada del panel](docs/panel-admin.md). Puedes actualizar existencias, [pegar precios desde Excel](docs/precios.md), importar diseños e imágenes por lote, publicar promociones y gestionar pedidos, clientes y [mayoreo](docs/mayoreo.md). La tienda con servidor comparte los cambios del panel. El [carrito de catálogo](docs/carrito.md) también permite exportar una lista para integrarla con otro sistema.
 
 ## Empezar en Codespaces
 
@@ -57,7 +57,7 @@ Cada pantalla mantiene su CSS junto al código. Los estilos base viven en [app/s
 
 La ruta inicial muestra todas las herramientas. Las categorías se pueden enlazar con `#apps/llaveros`, `#apps/fidgets`, `#apps/clickers`, `#apps/hogar`, `#apps/organiza`, `#apps/negocio` y `#apps/nombres`. El catálogo comercial sigue en `#tienda`.
 
-El [visor y el revisor](docs/revision-stl.md) admiten archivos STL binarios de hasta 160 MB y 3 millones de triángulos. El [selector de modelos](docs/abrir-modelos.md) abre archivos locales, piezas de un 3MF o ZIP y enlaces públicos compatibles. Para STL ASCII y cotización se conservan los límites de 32 MB y 600 000 triángulos. Ajusta el volumen útil de tu impresora y confirma paredes, holguras, puentes y soportes en el laminador. Los clickers necesitan interruptores MX de placa por separado. Antes de imprimir un lote, valida el encaje y las piezas móviles en la impresora de destino.
+El [visor y el revisor](docs/revision-stl.md) admiten archivos STL binarios de hasta 160 MB y 3 millones de triángulos. El [selector de modelos](docs/abrir-modelos.md) abre archivos locales, piezas de un 3MF o ZIP. Para STL ASCII y cotización se conservan los límites de 32 MB y 600 000 triángulos. Ajusta el volumen útil de tu impresora y confirma paredes, holguras, puentes y soportes en el laminador. Los clickers necesitan interruptores MX de placa por separado. Antes de imprimir un lote, valida el encaje y las piezas móviles en la impresora de destino.
 
 ## Probar y publicar
 
@@ -65,6 +65,7 @@ El [visor y el revisor](docs/revision-stl.md) admiten archivos STL binarios de h
 | --- | --- |
 | `npm run dev` | Vite con recarga y API de pruebas en el mismo puerto |
 | `npm run db:init` | Crea las tablas o aplica migraciones pendientes sin vaciar los registros |
+| `npm run backup` | Genera una copia privada y verificada de la base configurada |
 | `npm run test:db` | Comprueba pedidos, archivos, cobros simulados y persistencia |
 | `npm test` | Ejecuta también los casos de geometría, importación, NFC y exportación |
 | `npm start` | Compila y sirve el taller con SQLite en el puerto 3000 |
@@ -76,7 +77,7 @@ Trabaja en una rama por cambio. Ejecuta las pruebas y revisa la vista previa. Pa
 
 - **Codespaces y Node** guardan modelos, adjuntos STL, pedidos y tarifas en `.data/impretam.sqlite`. El archivo queda fuera de Git. Cada Codespace tiene su propia copia. Al eliminar el entorno se pierden los datos locales. Usa `IMPRETAM_DB` para indicar otra ruta de almacenamiento privado.
 - **GitHub Pages** permite diseñar y preparar una cotización sin iniciar sesión. El navegador conserva la selección del catálogo y consulta los precios públicos en `precios.json`. Los productos sin precio quedan por cotizar. Las solicitudes de mayoreo y boletín se envían manualmente por WhatsApp. Para cotizar un modelo propio descarga el STL o el 3MF y adjúntalo. Los cambios de este repositorio no se sincronizan automáticamente con Sites.
-- **Pruebas locales** usan una cookie de invitado de 30 días. Borrar la cookie desvincula esos pedidos del navegador. El modo local permite simular compras y carece de autenticación de administración y cobros reales. Mantén privado el servidor de pruebas.
+- **Tienda con servidor**. Permite registro, historial y gestión de pedidos. El visitante invitado depende de la cookie del navegador. Los pagos del catálogo se confirman manualmente. El panel privado se puede abrir con el lanzador o en `/panel` tras [configurar el acceso del equipo](OPERACIONES.md). Mantén privado el servidor de pruebas.
 - **Esquema**. La [plantilla SQLite](drizzle/impretam-inicial.sqlite) contiene tarifas iniciales y cero pedidos, clientes o modelos. El arranque usa los archivos SQL por orden y registra cada migración aplicada. Para ampliar el esquema agrega el siguiente archivo numerado sin alterar migraciones aplicadas.
 - **Catálogo**. Los productos se mantienen en el módulo de catálogo. La base se usa para operaciones del taller. Las credenciales, archivos de clientes, bases de trabajo y STL de venta quedan fuera de Git.
 

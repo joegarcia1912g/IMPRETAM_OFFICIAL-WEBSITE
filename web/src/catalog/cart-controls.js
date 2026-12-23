@@ -1,7 +1,7 @@
 import { toast } from '../shared/common.js'
 import { catalogItems, saveCatalog } from '../shop/session.js'
 import { productOffer } from './products.js'
-import { priceFor } from './catalog-pricing.js'
+import { priceFor, stockError } from './catalog-pricing.js'
 
 export function tierHint({ wholesale, minimum, wholesaleMXN }) {
   if (wholesale) return 'Mayoreo aplicado'
@@ -27,6 +27,8 @@ export function addCatalogItem(line, dialog) {
     const previous = rows.find(row => row.sku === line.sku)
     if (!Number.isSafeInteger((previous?.qty || 0) + line.qty) || line.qty < 1)
       throw Error('Indica una cantidad entera válida.')
+    const unavailable = stockError(line.sku,line.digital ? 1 : (previous?.qty || 0) + line.qty)
+    if (unavailable) throw Error(unavailable)
     saveCatalog([...rows, line])
     dialog?.close()
     toast(previous && line.digital ? 'Este STL ya está en el carrito' : 'Agregado al carrito')

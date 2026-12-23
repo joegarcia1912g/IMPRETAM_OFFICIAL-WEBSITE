@@ -1,6 +1,5 @@
 import {
   rolls,
-  sections,
   loadParts,
   partPhoto,
   productOffer,
@@ -10,23 +9,25 @@ import {
   findPart,
 } from './products.js'
 import { i, modal, matchesSearch, esc } from '../shared/common.js'
-import { catalogSku } from './catalog-pricing.js'
+import { catalogSku, catalogState, originalSku, stockError } from './catalog-pricing.js'
+import { customProducts, originalParts, stateText, mountNotify, storeSections, placeholder } from './store-stock.js'
 import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
 import './storeCatalog.css'
 import { mountVisualSearch } from './visual-search.js'
-import { creationCards, bindCollection, designs, designKeywords } from './creations.js'
+import { creationCards, bindCollection, designs, designKeywords, visibleDesign } from './creations.js'
 
 const images = import.meta.glob('../assets/store/*.{jpg,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
 })
-const categories = [
+const categoryList = () => [
   ['todo', 'Todo', 'LayoutGrid'],
-  ...sections.map(([id, label, , icon]) => [id, label, icon]),
+  ...storeSections().map(([id, label, , icon]) => [id, label, icon]),
 ]
 const pageSize = 24
 function photo(p, option, width) {
+  if (p.dynamic) return (option||p).photos?.[0]||placeholder
   const file = p.file || partPhoto(p, option, width)
   return images['../assets/store/' + file] || file
 }
@@ -41,15 +42,20 @@ function onImageError(event) {
 }
 
 function offerLabel(p, option, qty = 1) {
+  const row=option||p
+  const state = stateText(row)
+  if (state === 'Agotado') return '<b class="scOut">Agotado</b>'
+  if (row.free) return '<b>Descarga gratuita</b>'
   const { delivery } = productOffer(p, option)
   const { price, hint } = catalogPrice(catalogSku(p, option), qty)
-  return `<b>${esc(price)}</b>${qty > 1 ? '<small>por unidad</small>' : ''}${hint ? `<small>${esc(hint)}</small>` : ''}${delivery ? `<small>Entrega · ${esc(delivery)}</small>` : ''}`
+  return `<b>${esc(price)}</b>${state?`<small>${esc(state)}</small>`:''}${qty > 1 ? '<small>por unidad</small>' : ''}${hint ? `<small>${esc(hint)}</small>` : ''}${delivery ? `<small>Entrega · ${esc(delivery)}</small>` : ''}`
 }
 
 function supplyLine(p, option, qty) {
   return {
     sku: catalogSku(p, option),
     name: [p.name, option?.label].filter(Boolean).join(' · '),
+    digital: !!p.digital,
     qty,
   }
 }
@@ -74,16 +80,19 @@ function preview(rows, index, position) {
       <div class="scDetails" aria-live="polite">
       ${p.family ? `<small>${esc(p.family)}</small>` : ''}
       <strong>${esc(p.name)}</strong>
-      <b>${esc(p.spec)}</b><p>${esc(p.info)}</p>
+      <b data-spec>${esc(p.spec)}</b><p data-info>${esc(p.info)}</p>
       ${options}
+      <div class="scGallery"></div>
       ${ref ? `<small>Referencia <code>${esc(ref)}</code></small>` : ''}
       ${p.note ? `<p class="scWarning">${esc(p.note)}</p>` : ''}
-      <label class="scUnits">Cantidad<input type="number" min="1" step="1" inputmode="numeric" value="1" required></label>
+      <label class="scUnits" ${p.digital?'hidden':''}>Cantidad<input type="number" min="1" step="1" inputmode="numeric" value="1" required></label>
+      <div class="scNotify"></div>
       <small data-cart-error role="alert"></small>
       </div>
       <div class="scBuy">
         <div class="scOffer" aria-live="polite"></div>
         <button class="btn" type="button" data-add>${i('ShoppingCart', 18)} Agregar al carrito</button>
+        <a class="btn" data-download hidden>Descargar archivo</a>
         <a class="textbutton" target="_blank" rel="noopener noreferrer">${i('MessageCircle', 17)} Consultar por WhatsApp</a>
       </div>
       ${
@@ -97,11 +106,19 @@ function preview(rows, index, position) {
     const add = pane.querySelector('[data-add]')
     function updatePrice() {
       const valid = qty.validity.valid && Number.isSafeInteger(qty.valueAsNumber)
-      add.disabled = !valid
-      pane.querySelector('[data-cart-error]').textContent = valid ? '' : 'Indica una cantidad entera de al menos 1.'
-      const total = quantityAfterAdd(catalogSku(p, choice), valid ? qty.valueAsNumber : 1)
+      const sku = catalogSku(p, choice)
+      const item=choice||p
+      const total = p.digital ? 1 : quantityAfterAdd(sku, valid ? qty.valueAsNumber : 1)
+      const message=stockError(sku,total)
+      add.disabled = !valid || !!message
+      add.hidden = !!item.free || message==='Agotado'
+      const download=pane.querySelector('[data-download]')
+      download.hidden=!item.free || item.state!=='active'
+      if(!download.hidden)download.href='/api/products/download/'+encodeURIComponent(sku)
+      pane.querySelector('.scUnits').hidden=!!p.digital||message==='Agotado'
+      pane.querySelector('[data-cart-error]').textContent = valid ? add.hidden?'':message : 'Indica una cantidad entera de al menos 1.'
       pane.querySelector('.scOffer').innerHTML = offerLabel(p, choice, total)
-      const link = pane.querySelector('.scBuy a')
+      const link = pane.querySelector('.scBuy .textbutton')
       if (!valid) return link.removeAttribute('href')
       const query = new URL(quoteLink(p, choice))
       query.searchParams.set('text', query.searchParams.get('text') +
@@ -135,6 +152,21 @@ function preview(rows, index, position) {
       zoom.querySelector('img').style.transformOrigin = pos.map((v) => v * 100 + '%').join(' ')
       setZoom(zoom.getAttribute('aria-pressed') !== 'true')
     }
+    if(p.dynamic){
+      const details=()=>{
+        const item=choice||p
+        pane.querySelector('[data-spec]').textContent=item.spec||p.spec
+        pane.querySelector('[data-info]').textContent=item.info||p.info||''
+        const gallery=pane.querySelector('.scGallery')
+        gallery.innerHTML=item.photos.length>1?item.photos.map((src,n)=>`<button type="button" aria-label="Ver foto ${n+1}"><img src="${esc(src)}" alt=""></button>`).join(''):''
+        gallery.querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
+          setZoom(false);zoom.querySelector('img').src=item.photos[n]
+        })
+        mountNotify(pane.querySelector('.scNotify'),item)
+      }
+      details()
+      pane.querySelector('select')?.addEventListener('change',details)
+    }
     const arrows = pane.querySelectorAll('.scPager button')
     arrows.forEach((btn, j) => (btn.onclick = () => show(j ? 1 : -1)))
     if (delta) arrows[delta > 0 ? 1 : 0]?.focus({ preventScroll: true })
@@ -150,6 +182,7 @@ function preview(rows, index, position) {
 const rollKeywords = (p) => [p.name, p.spec, p.category, p.info].join(' ')
 const productIndex = [
   ...designs.map((d) => ({
+    design: d,
     name: d.name,
     category: 'creaciones',
     term: d.name,
@@ -162,9 +195,9 @@ const productIndex = [
 
 export async function searchProducts(query) {
   const terms = normalizeProduct(query).split(/\s+/)
-  const hits = productIndex.filter((p) => matchesSearch(p.words, terms))
+  const hits = productIndex.filter((p) => (p.design ? visibleDesign(p.design) : originalSku(catalogSku(p))) && matchesSearch(p.words, terms))
   // Keep locally bundled matches available if the parts chunk cannot load.
-  const parts = await loadParts().catch(() => [])
+  const parts = [...customProducts(), ...originalParts(await loadParts().catch(() => []))]
   for (const p of parts) {
     const option = findPart(p, terms)
     if (option < 0) continue
@@ -180,18 +213,26 @@ export async function searchProducts(query) {
   return hits
 }
 
-export function shopShortcut() {
-  const links = [
+export function shopShortcut(categories) {
+  const defaults = [
     ['filamentos', 'Filamentos', 'Bobinas de PLA', photo(rolls[0])],
-    ['repuestos', 'Herramientas', 'Repuestos y accesorios', images['../assets/store/hotend-x1.webp']],
+    ['repuestos', 'Refacciones y accesorios', 'Piezas para impresoras', images['../assets/store/hotend-x1.webp']],
     ['creaciones', 'Diseños', 'Llaveros y archivos STL', designs[0].img],
   ]
+  const available=storeSections()
+  const links=(categories||defaults.map(d=>d[0])).flatMap(id=>{
+    const entry=available.find(s=>s[0]===id)
+    if(!entry)return []
+    const base=defaults.find(row=>row[0]===id)
+    const featured=[...(catalogState()?.items.values()||[])].find(p=>p.category===id&&p.photos?.length)
+    return [[id, catalogState()?.categories?entry[1]:base?.[1]||entry[1],base?.[2]||entry[2],featured?.photos[0]||base?.[3]||placeholder]]
+  })
   return `<nav class="shopShortcut" aria-label="Accesos a la tienda">
     <a class="shopIntro" href="#tienda"><strong>¿Buscas algo más?</strong>
       <span>Ver toda la tienda ${i('ArrowRight', 16)}</span></a>
     ${links.map(([id, label, desc, image]) => `<a class="shopCategory" href="#tienda/${id}">
-      <img src="${image}" width="56" height="56" alt="">
-      <span><strong>${label}</strong><small>${desc}</small></span>${i('ChevronRight', 17)}
+      <img src="${esc(image)}" width="56" height="56" alt="">
+      <span><strong>${esc(label)}</strong><small>${esc(desc)}</small></span>${i('ChevronRight', 17)}
     </a>`).join('')}
   </nav>`
 }
@@ -201,7 +242,9 @@ function supplyCard(p, idx, option) {
   const ref = choice?.sku || p.sku
   const label = esc(p.name)
   const spec = esc(p.spec)
-  const cta = choice
+  const cta = !choice && (p.free || stateText(p)==='Agotado')
+    ? `<button class="scChoose" data-product="${idx}">${stateText(p)==='Agotado'?(p.digital?'Consultar':'Solicitar aviso'):'Descargar'}</button>`
+    : choice
     ? `<button class="scChoose" data-product="${idx}" aria-label="Elegir opción de ${label}">Ver ${p.options.length} opciones ${i('ChevronRight', 16)}</button>`
     : `<button class="scChoose" data-add-supply="${idx}" aria-label="Agregar ${label} al carrito">${i('ShoppingCart', 16)} Agregar</button>`
   return `<article class="scCard">
@@ -231,6 +274,7 @@ function partFilters(box, parts, reset) {
 }
 
 export function mountCatalog(body, key, term) {
+  const categories=categoryList()
   if (key === 'impresiones') key = 'creaciones'
   const category = categories.find(([id]) => id === key)?.[0] || 'todo'
   const own = category === 'creaciones'
@@ -239,7 +283,7 @@ export function mountCatalog(body, key, term) {
   body.innerHTML = `<div class="scBar"><nav aria-label="Categorías del catálogo">${categories
       .map(
         ([id, label, icon]) =>
-          `<a href="#tienda${id === 'todo' ? '' : '/' + id}" ${id === category ? 'aria-current="page"' : ''}>${i(icon, 18)}${label}</a>`,
+          `<a href="#tienda${id === 'todo' ? '' : '/' + id}" ${id === category ? 'aria-current="page"' : ''}>${i(icon, 18)}${esc(label)}</a>`,
       )
       .join('')}</nav>
     <label>${i('Search', 19)}<input type="search" aria-label="Buscar productos" placeholder="${own ? 'Buscar llaveros' : partsOnly ? 'Pieza, modelo o código' : 'Buscar productos'}"></label></div>
@@ -255,10 +299,10 @@ export function mountCatalog(body, key, term) {
   }
   const results = body.querySelector('.scResults')
   const filters = body.querySelector('.scFilters')
-  const title = own
+  const title = category!=='todo' && catalogState()?.categories ? categories.find(([id])=>id===category)[1] : own
     ? 'Galería de llaveros'
     : partsOnly
-      ? 'Repuestos Bambu Lab'
+      ? 'Refacciones y accesorios'
       : category === 'todo'
         ? 'Todos los productos'
         : 'Filamentos'
@@ -277,7 +321,7 @@ export function mountCatalog(body, key, term) {
     const position = (p) => (p.options ? findPart(p, terms) : 0)
     const rows =
       category === 'todo' || category === 'filamentos'
-        ? rolls.filter((p) => matchesSearch(rollKeywords(p), terms))
+        ? rolls.filter((p) => originalSku(catalogSku(p)) && matchesSearch(rollKeywords(p), terms))
         : []
     for (const p of parts) {
       if (
@@ -291,7 +335,10 @@ export function mountCatalog(body, key, term) {
     const count = originals.length + rows.length
     const pages = Math.ceil(count / pageSize)
     const start = page * pageSize
-    const picks = category === 'todo' && !input.value.trim() ? showcase(rows) : { products: [] }
+    const marked=rows.filter(p=>p.featured)
+    const picks = category === 'todo' && !input.value.trim()
+      ? marked.length ? { title:'Productos destacados', products:marked.slice(0,4) } : showcase(rows)
+      : { products: [] }
     const featured = picks.products
     const products = featured.length ? [...featured, ...rows.filter(p => !featured.includes(p))] : rows
     const first = Math.max(featured.length, start - originals.length)
@@ -305,7 +352,7 @@ export function mountCatalog(body, key, term) {
       : ''
     body.querySelector('.scCredit').hidden = !rows.length
     results.innerHTML = count
-      ? `${spotlight}<div class="scTitle"><h2>${title}</h2><span role="status">${count} ${count === 1 ? 'producto' : 'productos'}</span></div>
+      ? `${spotlight}<div class="scTitle"><h2>${esc(title)}</h2><span role="status">${count} ${count === 1 ? 'producto' : 'productos'}</span></div>
       <div class="scGrid">${cards.join('')}</div>
       ${
         pages > 1
@@ -335,7 +382,7 @@ export function mountCatalog(body, key, term) {
     if (!count) results.querySelector('button').onclick = reset
   }
   function display(items) {
-    parts = items
+    parts = [...customProducts().filter(p=>category==='todo'||p.category===category), ...originalParts(items)]
     if (filters) {
       partFilters(filters, parts, reset)
       filters.onchange = () => draw()

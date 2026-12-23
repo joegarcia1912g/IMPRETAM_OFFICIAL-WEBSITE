@@ -2,7 +2,11 @@
 
 ## Actualizar el catálogo
 
-Con Node.js 24, abre **Administrar IMPRETAM.cmd** en la carpeta del proyecto. También puedes ejecutar `npm run manager`. Deja abierta la consola mientras trabajas y mantén en privado la dirección del panel. Cada inicio genera una nueva dirección.
+Abre **Administrar IMPRETAM.cmd**. En **Precios y costos** puedes editar celdas, pegar columnas de una hoja de cálculo y aplicar cambios en lote. Revisa la [guía del panel](panel-admin.md). Los cambios guardados se reflejan en la tienda conectada al mismo servidor al actualizar la página.
+
+## Calculadora de margen y exportación para GitHub Pages
+
+En el panel local, entra en **Configuración → Herramientas de precios y exportación anterior**. La utilidad de compatibilidad mantiene estas opciones.
 
 1. En **Precios**, busca un nombre o código. Para poner la misma tarifa a varios productos, filtra por categoría o nombre y abre **Aplicar precios en grupo**. Comprueba cuántos resultados abarca el filtro.
 2. Para importar una tabla, abre **Pegar de Excel o importar CSV**. Puedes descargar el CSV del filtro, editarlo y volver a cargarlo. También puedes pegar cuatro columnas de una hoja de cálculo y elegir **Leer filas**. Copia únicamente las filas que deseas cambiar. Al importar, una celda vacía borra el valor de esa columna.
@@ -32,6 +36,6 @@ El CSV interno incluye tarifas privadas. Conserva en privado ese archivo, el lis
 
 ## Boletín y conexión de la tienda
 
-En la tienda con servidor, el cliente escribe su correo y acepta recibir novedades. El panel **Boletín** permite descargar el listado y dar de baja una dirección. El registro se guarda con fecha y versión del consentimiento. No se envían campañas automáticamente.
+En la tienda con servidor, el cliente escribe su correo y acepta recibir novedades. En **Marketing** puedes exportar el CSV, dar de baja una dirección y preparar campañas. El envío requiere un remitente configurado y una confirmación explícita.
 
 En GitHub Pages, el visitante debe enviar por WhatsApp la solicitud de alta o de revisión de mayoreo. Esas solicitudes no se incorporan solas a la base. Para automatizar las altas y mostrar tarifas personalizadas en internet se necesita desplegar el servidor con almacenamiento persistente y cuentas verificadas. La integración del cobro se describe en [Carrito de catálogo](carrito.md).

@@ -11,7 +11,7 @@ export default [
     },
   },
   {
-    files: ['web/src/**/*.js', 'server/*-client.js'],
+    files: ['web/src/**/*.js', 'server/*-client.js', 'server/admin/*.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.worker } },
   },
 ]

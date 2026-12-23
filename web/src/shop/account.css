@@ -1,0 +1,280 @@
+.acProfile {
+  max-width: 1050px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.acProfile [hidden] {
+  display: none !important;
+}
+.acProfile .soCard {
+  margin: 0;
+  padding: clamp(18px, 3vw, 32px);
+  min-width: 0;
+}
+.acProfile h2 {
+  font: 750 clamp(21px, 2.4vw, 27px)/1.2 var(--head);
+  margin: 0 0 10px;
+}
+.acProfile p {
+  color: var(--sub);
+  line-height: 1.55;
+  margin: 6px 0 14px;
+}
+.acProfile small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.acProfile .textbutton {
+  color: var(--accent);
+  margin: 10px 0 0;
+  text-align: left;
+}
+.acGrid,
+.acColumn {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  align-items: start;
+  min-width: 0;
+}
+.acGrid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.acProfile .acWelcome {
+  background: linear-gradient(145deg, var(--lav), var(--soft));
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+}
+.acEmblem {
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--accent);
+  padding: 13px;
+  line-height: 0;
+  margin-bottom: 22px;
+}
+.acWelcome h2 {
+  font-size: clamp(27px, 3.5vw, 40px);
+  letter-spacing: -0.03em;
+}
+.acWelcome .acShortcuts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
+}
+.acSwitch {
+  background: var(--soft);
+  padding: 5px;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.acSwitch button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: var(--sub);
+  padding: 11px 6px;
+  cursor: pointer;
+  border-radius: 11px;
+}
+.acSwitch [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--paper);
+  box-shadow: var(--shade);
+}
+.acSummary,
+.acActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.acSummary {
+  justify-content: space-between;
+}
+.acSummary p,
+.acSummary h2 {
+  margin: 0;
+}
+.acSummary div {
+  min-width: 0;
+}
+.acProfile .acActions .textbutton {
+  margin: 0;
+  padding: 7px;
+}
+.acShortcuts {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.acShortcuts a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 18px 12px;
+  text-decoration: none;
+}
+.acShortcuts svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.acShortcuts svg:last-child {
+  margin-left: auto;
+}
+.acShortcuts a:hover {
+  border-color: var(--accent);
+}
+.acProfile form {
+  display: grid;
+  gap: 15px;
+  margin-top: 18px;
+}
+.acProfile form > *,
+.acProfile .btn,
+.acProfile .linebtn {
+  min-width: 0;
+  max-width: 100%;
+}
+.acProfile label {
+  display: grid;
+  gap: 7px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.acProfile input,
+.acProfile textarea,
+.acProfile select {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 450;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: inherit;
+  padding: 12px;
+  background: var(--paper);
+}
+.acProfile input:focus-visible,
+.acProfile textarea:focus-visible,
+.acProfile select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.acProfile .acChoice {
+  display: flex;
+  gap: 10px;
+  color: var(--sub);
+  line-height: 1.45;
+  align-items: flex-start;
+  font-weight: 500;
+}
+.acProfile input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 2px 0;
+  accent-color: var(--accent);
+}
+.acProfile .btn,
+.acProfile .linebtn {
+  white-space: normal;
+  text-align: center;
+  height: auto;
+  min-height: 44px;
+}
+.acLogin small,
+.acLogin > div:not(.acSwitch),
+.acProfile .acFile {
+  margin-top: 16px;
+}
+.acLogin [data-action='google'] {
+  width: 100%;
+}
+.acProfile .acNotice {
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--lav);
+  font-size: 14px;
+  margin-top: 12px;
+}
+.acProfile .acError {
+  background: #fff0ec;
+  color: #9a311f;
+}
+.acProfile details,
+.acDesign {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.acProfile summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+}
+.acDesign small,
+.acProfile .acFile {
+  margin-bottom: 11px;
+}
+.acProfile input[type='file'] {
+  padding: 8px;
+  font-size: 13px;
+}
+.acProfile input::file-selector-button {
+  background: var(--lav);
+  color: var(--accent);
+  border: 0;
+  font-weight: 650;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+}
+.acProfile button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+@media (max-width: 815px) {
+  .acGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acLogin {
+    grid-row: 1;
+  }
+  .acShortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .acShortcuts a {
+    font-size: 13px;
+    gap: 6px;
+    padding: 13px 9px;
+  }
+  .acShortcuts svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .acProfile .acWelcome .acShortcuts {
+    grid-template-columns: 1fr;
+  }
+  .acProfile .acSwitch button {
+    font-size: 14px;
+  }
+}

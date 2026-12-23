@@ -6,10 +6,11 @@ import { mountReseller, productStack } from './reseller.js'
 import './business.css'
 
 function eligibility(member, approved) {
+  const rules=member?.rules || {pieces:6,monthly:3000,annual:36000,days:90}
   const amount=value=>money(Math.round(value*100))
   const progress=(period,target,label)=>`<article>
     <small>${label}</small><strong>${amount(target)} MXN</strong>
-    <span>Al menos 6 piezas participantes</span>
+    <span>Al menos ${rules.pieces} piezas participantes</span>
     ${period ? `<progress aria-label="${label}" value="${Math.min(period.net,target)}" max="${target}"></progress>
       <p>${amount(period.net)} acumulados · ${period.qty} piezas</p>` : ''}
   </article>`
@@ -17,11 +18,12 @@ function eligibility(member, approved) {
     <details ${member?.qualified || approved ? 'open':''}><summary>${member ? 'Mi avance y requisitos de mayoreo' : '¿Cómo obtengo precios de mayoreo?'}</summary>
       <p>Solicita la revisión de tus compras pagadas al cumplir una de estas metas.</p>
       <div class="wholesaleGoals">
-        ${progress(member?.monthly,3000,'Últimos 30 días')}
-        ${progress(member?.annual,36000,'Últimos 365 días')}
+        ${progress(member?.monthly,rules.monthly,'Últimos 30 días')}
+        ${progress(member?.annual,rules.annual,'Últimos 365 días')}
       </div>
-      <p>Contamos el importe neto de productos físicos participantes. Excluimos envíos, devoluciones y archivos digitales. La meta anual equivale a $3,000 MXN al mes en promedio.</p>
-      <p>El taller verifica los folios y autoriza el acceso por hasta 90 días mientras mantengas los requisitos. Cada producto tiene su propio mínimo por pedido.</p>
+      <p>Contamos el importe neto de productos físicos participantes. Excluimos envíos, devoluciones y archivos digitales. La meta anual equivale a ${amount(rules.annual/12)} MXN al mes en promedio.</p>
+      <p>El taller verifica los folios y autoriza el acceso por hasta ${rules.days} días mientras mantengas los requisitos. Cada producto tiene su propio mínimo por pedido.</p>
+      ${member?.level ? '<p>Nivel actual · <strong>'+esc(member.level)+'</strong></p>' : ''}
       ${member ? `<p>Identificador de cliente</p><code>${esc(member.account)}</code><p>Si cambias de navegador o caduca tu sesión, pide al taller que revise tu historial.</p>` : ''}
     </details>
     <details><summary>¿Puedo pedir una cotización en mi primera compra?</summary>

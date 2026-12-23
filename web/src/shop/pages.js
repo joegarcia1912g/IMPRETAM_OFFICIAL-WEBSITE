@@ -3,6 +3,7 @@ export const quoteOnly = import.meta.env.MODE === 'production'
 
 export const pages = {
   tienda: 'Tienda',
+  cuenta: 'Mi cuenta',
   mayoreo: 'Programa de mayoreo',
   archivos: 'Mis archivos 3D',
   carrito: 'Carrito',

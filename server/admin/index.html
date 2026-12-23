@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Administración · IMPRETAM</title>
+  <link rel="stylesheet" href="/panel/ui/admin.css">
+  <link rel="icon" href="/panel/ui/logo.png">
+  <script src="/panel/ui/icons.js" defer></script>
+  <script type="module" src="/panel/ui/app.js"></script>
+</head>
+<body>
+  <aside id="side">
+    <a href="#dashboard" class="brand"><span></span>IMPRETAM</a>
+    <nav id="nav" aria-label="Secciones"></nav>
+    <div id="who"></div>
+  </aside>
+  <button type="button" hidden id="veil" aria-label="Cerrar menú"></button>
+  <div class="workspace">
+    <header class="topbar">
+      <button type="button" class="icon" id="hamb" aria-label="Menú"></button>
+      <button type="button" class="finder" id="find"></button>
+      <div class="top-actions"><a id="shop" target="_blank" rel="noopener noreferrer"></a>
+        <button type="button" class="icon" id="refresh" aria-label="Actualizar"></button>
+        <button type="button" class="icon" id="theme" aria-label="Cambiar tema"></button>
+      </div>
+    </header>
+    <main>
+      <div id="heading"></div>
+      <div id="content" role="region" aria-label="Contenido"><p>Conectando con el panel…</p></div>
+    </main>
+  </div>
+  <dialog id="sheet"></dialog>
+  <dialog id="ask"></dialog>
+  <div id="flash" hidden role="status"></div>
+</body>
+</html>

@@ -1,8 +1,12 @@
+import { whatsapp } from '../shared/contact.js'
 import { $, $$, i, esc, download } from '../shared/common.js'
 import { states } from '../shared/tariff.js'
 import { session, api } from './session.js'
 import { metric, payment, summary, demo, notice, path, folio } from './shop-ui.js'
 import { fileOf } from './session.js'
+import { catalogOrder, salesHistory } from './sales-orders.js'
+
+export { salesHistory }
 
 export async function pay(id) {
   const { url } = await api('orders/' + id + '/pay', {})
@@ -10,6 +14,7 @@ export async function pay(id) {
   location.assign(url)
 }
 export async function detail(body, key, view) {
+  if (key.startsWith('venta-')) return catalogOrder(body,key.slice(6))
   const ref = 'orders/' + key
   let o = await api(ref)
   const f = o.details
@@ -37,7 +42,7 @@ export async function detail(body, key, view) {
  ${o.state === 'pending' ? `<button id="payNow" class="btn">Ir al pago ${i('ArrowUpRight', 16)}</button><button class="linebtn" id="verify">Verificar pago</button>` : ''}
  ${session.admin && next ? `<button id="advance" class="btn">Cambiar a «${states[next]}»</button>` : ''}
  ${path('pedidos', 'Mis pedidos', 'ClipboardList', 'linebtn')}
- <a class="textbutton" href="https://wa.me/528334318725?text=${encodeURIComponent('Hola IMPRETAM, quiero consultar mi pedido ' + folio(o))}" rel="noopener noreferrer" target="_blank">${i('MessageCircle', 17)} Consultar por WhatsApp</a>
+ <a class="textbutton" href="${whatsapp()}?text=${encodeURIComponent('Hola IMPRETAM, quiero consultar mi pedido ' + folio(o))}" rel="noopener noreferrer" target="_blank">${i('MessageCircle', 17)} Consultar por WhatsApp</a>
  <a class="textbutton" href="mailto:impretam3d@gmail.com?subject=${folio(o)}">impretam3d@gmail.com</a>
  </aside></div>`
   for (const b of $$('[data-dl]', body))

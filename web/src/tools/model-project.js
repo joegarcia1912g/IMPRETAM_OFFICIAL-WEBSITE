@@ -1,3 +1,4 @@
+import { whatsapp } from '../shared/contact.js'
 // Only a public project page and its numeric profile can enter the message.
 function projectUrl(input) {
   const invalid = Error('Escribe el enlace HTTPS de un modelo de MakerWorld o Printables.')
@@ -38,5 +39,5 @@ export function requestProject(input, plates = '') {
     'Placas · ' + (selection || 'Todas'),
     '¿Está disponible el archivo para imprimirlo?',
   ].join('\n')
-  return 'https://wa.me/528334318725?text=' + encodeURIComponent(text)
+  return whatsapp() + '?text=' + encodeURIComponent(text)
 }

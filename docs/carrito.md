@@ -1,6 +1,6 @@
 # Carrito de catálogo
 
-La tienda y el taller comparten el contador y la pantalla `#carrito`. El catálogo abre una solicitud por WhatsApp para confirmar precio, disponibilidad y entrega. Las impresiones de modelos del usuario siguen su flujo independiente. Un pedido de impresión solo envía las líneas de modelos a `/api/orders`.
+La tienda y el taller comparten el contador y la pantalla `#carrito`. El catálogo permite solicitar una cotización por WhatsApp. En la tienda con servidor, los artículos con precio se pueden pedir en línea con un cupón válido, recálculo del total y control de existencias. El taller verifica el pago en **Pedidos**. Las impresiones de modelos del usuario siguen su flujo independiente. Un pedido de impresión solo envía las líneas de modelos a `/api/orders`.
 
 ## Exportación
 

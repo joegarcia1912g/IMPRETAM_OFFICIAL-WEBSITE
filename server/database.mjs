@@ -1,11 +1,13 @@
-import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { DatabaseSync, backup } from 'node:sqlite'
+import { mkdirSync, readFileSync, readdirSync, openSync, closeSync, unlinkSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { dirname } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { starter } from '../web/src/shared/tariff.js'
 
 const defaultFile = fileURLToPath(new URL('../.data/impretam.sqlite', import.meta.url))
-export function database(file = process.env.IMPRETAM_DB || defaultFile) {
+export function database(file = process.env.IMPRETAM_DB || defaultFile, backupDir = process.env.IMPRETAM_BACKUPS || join(homedir(), 'IMPRETAM-respaldos')) {
   if (file !== ':memory:') mkdirSync(dirname(file), {recursive:true, mode:0o700})
   const db = new DatabaseSync(file)
   db.exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON; BEGIN IMMEDIATE')
@@ -51,7 +53,29 @@ export function database(file = process.env.IMPRETAM_DB || defaultFile) {
       execute,
     }
   }
+  let copying = false
   const DB = {
+    async snapshot() {
+      if (copying) throw Error('Ya se está preparando una copia.')
+      mkdirSync(backupDir, { recursive: true, mode: 0o700 })
+      const stamp = new Date().toISOString().slice(0,19).replaceAll(':','-')
+      const path = resolve(backupDir, 'impretam-' + stamp + '-' + randomUUID().slice(0,8) + '.sqlite')
+      closeSync(openSync(path, 'wx', 0o600))
+      copying = true
+      try {
+        await backup(db, path)
+        const copy = new DatabaseSync(path, {readOnly:true})
+        try {
+          if (copy.prepare('PRAGMA quick_check').get().quick_check !== 'ok') throw Error('Respaldo incompleto.')
+        } finally { copy.close() }
+        return {path}
+      } catch (err) {
+        unlinkSync(path)
+        throw err
+      } finally {
+        copying = false
+      }
+    },
     prepare(sql) {
       return query(db.prepare(sql))
     },

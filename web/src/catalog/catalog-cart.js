@@ -1,7 +1,9 @@
+import { whatsapp } from '../shared/contact.js'
 import { $, $$, i, esc, download } from '../shared/common.js'
-import { catalogItems, saveCatalog } from '../shop/session.js'
+import { api, session, catalogItems, saveCatalog } from '../shop/session.js'
+import { quoteOnly } from '../shop/pages.js'
 import { productOffer } from './products.js'
-import { priceFor } from './catalog-pricing.js'
+import { priceFor, stockError } from './catalog-pricing.js'
 import { tierHint } from './cart-controls.js'
 import { catalogRequest, catalogSummary } from './cart-lines.js'
 import './catalogCart.css'
@@ -43,7 +45,7 @@ function refreshPrices(root, items) {
     lines.some(line => line.digital) ? '¿Qué condiciones de uso aplican a los archivos STL?' : '',
   ].filter(Boolean).join('\n')
   const showSubtotal = unknown < lines.length
-  $('.ccQuote', root).href = 'https://wa.me/528334318725?text=' + encodeURIComponent(message)
+  $('.ccQuote', root).href = whatsapp() + '?text=' + encodeURIComponent(message)
   $('.ccTotals', root).innerHTML = `
     ${showSubtotal ? `<p class="ccSubtotal">${unknown ? 'Subtotal parcial' : 'Subtotal'} <strong>${money(subtotal)}</strong></p>` : ''}
     ${unknown ? `<p>${unknown === 1 ? '1 producto pendiente de cotizar' : unknown + ' productos pendientes de cotizar'}.</p>` : ''}`
@@ -57,10 +59,11 @@ export function renderCatalogCart(root, view) {
         <a class="textbutton" href="#tienda">${i('Plus',16)} Seguir comprando</a>
       </div>
       <aside class="soCard">
-        <h3>Solicitud de cotización</h3>
+        <h3>Resumen del catálogo</h3>
         <div class="ccTotals" aria-live="polite"></div>
+        ${session && !quoteOnly ? `<a class="btn" href="#checkout/catalogo">Revisar pedido y cupón ${i('ArrowRight',17)}</a>` : ''}
         <small>El taller confirma precio, disponibilidad y entrega por WhatsApp. No se realiza ningún cobro.</small>
-        <a class="btn ccQuote" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} Cotizar catálogo por WhatsApp</a>
+        <a class="${session && !quoteOnly ? 'linebtn' : 'btn'} ccQuote" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} Cotizar catálogo por WhatsApp</a>
         <button class="textbutton" data-export>${i('Download',16)} Descargar lista JSON</button>
       </aside>
     </div>
@@ -76,9 +79,13 @@ export function renderCatalogCart(root, view) {
       try {
         if (!Number.isSafeInteger(qty) || qty < 1) throw Error('Usa una cantidad entera de al menos 1.')
         if (action === 'remove') {
-          saveCatalog(catalogItems().filter(item => item.sku !== line.sku))
+          const remaining = catalogItems().filter(item => item.sku !== line.sku)
+          saveCatalog(remaining)
+          if (!remaining.length && session && !quoteOnly) api('sales/clear',{}).catch(() => {})
           return view()
         }
+        const shortage = stockError(line.sku,qty)
+        if (qty > line.qty && shortage) throw Error(shortage)
         const next = catalogItems()
         const current = next.find(item => item.sku === line.sku)
         if (!current) return view()
