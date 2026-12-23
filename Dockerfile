@@ -5,6 +5,9 @@ COPY web/package*.json web/
 RUN npm ci
 COPY third-party/ third-party/
 COPY web/ web/
+# Vite bundles the local API and slicer imports when loading the config.
+COPY server/ server/
+COPY scripts/laminadores.mjs scripts/
 RUN npm run build:origin
 
 FROM node:24-bookworm-slim
