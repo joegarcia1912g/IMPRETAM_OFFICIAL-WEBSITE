@@ -159,5 +159,5 @@ export function third(p, strength) {
        `<label><input type="color" value="${c}" data-color="${j}">${j ? (p.mode === 'buddy' ? 'Piernas' : 'Contraste') : 'Principal'}</label>`,
    )
    .join('')}</div>
- <p class="fxsub">El STL se descarga sin color. El 3MF conserva un color por pieza, según tu laminador.</p>`
+ <p class="fxsub">El STL se descarga sin color. El 3MF incluye colores de referencia. Verifica el filamento de cada pieza en tu laminador.</p>`
 }

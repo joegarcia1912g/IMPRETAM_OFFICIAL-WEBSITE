@@ -1,3 +1,4 @@
+import { businessPhone } from '../web/src/shared/contact.js'
 import { expect, field, json } from './responses.js'
 
 export const defaults = {
@@ -5,7 +6,7 @@ export const defaults = {
   subtitle: 'Personaliza y descarga gratis en STL o 3MF. También imprimimos en México.',
   announcement: '',
   accent: '#6542e9',
-  phone: '528334318725',
+  phone: businessPhone,
   instagram: '',
   facebook: '',
   logo: '',

@@ -21,11 +21,14 @@ import { apps, cats, chips, appBy, cards } from './tools/catalog.js'
 import { mountCosts } from './tools/costs.js'
 import { mountLearn } from './tools/learn.js'
 import { help, faq } from './app/help.js'
+const homeTitle = document.title
 const root = $('#app')
 import './tools/directory.css'
 import './tools/preview-dialog.js'
 import reviewImage from './assets/tools/revisar-stl.webp'
 import { findAnything } from './catalog/storefront.js'
+import { loadParts } from './catalog/products.js'
+import { keyDemo, mountKeyDemo } from './tools/key-demo.js'
 import { shopShortcut } from './catalog/store-catalog.js'
 import { loadCatalogPrices } from './catalog/catalog-pricing.js'
 function searchBox() {
@@ -68,6 +71,7 @@ function paint() {
   if ($('#clear')) $('#clear').onclick = () => jump('#apps')
 }
 function catalog(cat, q) {
+  const home = !location.hash || location.hash === '#inicio'
   category = cats.some((c) => c[0] === cat) ? cat : 'todo'
   root.innerHTML = `<section class="wrap page list directory">
     <div class="directoryHead">
@@ -82,9 +86,10 @@ function catalog(cat, q) {
         <img src="${reviewImage}" alt="" width="450" height="300">
       </a>
     </div>
-    ${!location.hash || location.hash === '#inicio' ? shopShortcut(homeCategories()) : ''}
+    ${home ? shopShortcut(homeCategories()) : ''}
     <div class="chips" role="group" aria-label="Categorías de herramientas">${chips(category)}</div>
     <div id="content"></div>
+    ${home ? keyDemo() : ''}
   </section>`
   const chipsBar = $('.directory .chips')
   const selected = $('[aria-pressed=true]', chipsBar)
@@ -116,11 +121,19 @@ async function render() {
   let tools
   const reviewing = page === 'revisar-stl'
   if (reviewing || ['crear', 'proyectos', 'imprime'].includes(page) || Object.hasOwn(pages, page)) {
-    root.innerHTML = '<div class="wrap page" role="status">Abriendo el taller…</div>'
+    const switchingCategory = page === 'tienda' && !!root.querySelector('#soBody .scBar')
+    if (!switchingCategory)
+      root.innerHTML = '<div class="wrap page" role="status">Abriendo el taller…</div>'
     try {
       if (page === 'crear' && k === 'kitcard') tools = await import('./kit/kit.js')
       else if (['tienda', 'carrito', 'checkout', 'mayoreo'].includes(page)) {
-        ;[tools] = await Promise.all([loadWorkshop(), loadCatalogPrices()])
+        // Keep the previous grid until the next category is ready. mountCatalog handles retries.
+        const needsParts = switchingCategory && (!k || k === 'todo' || k === 'repuestos')
+        ;[tools] = await Promise.all([
+          loadWorkshop(),
+          loadCatalogPrices(),
+          needsParts && loadParts().catch(() => null),
+        ])
       } else tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
     } catch {
       if (version === routeVersion) {
@@ -158,10 +171,12 @@ async function render() {
     root.innerHTML = `<div class="wrap page"><a href="#inicio" class="back">${i('ArrowLeft', 16)} Inicio</a>${faq()}</div>`
   else catalog('todo')
   applySite(page,root)
+  const demo = $('.nameDemo', root)
+  if (demo && !demo.closest('[hidden]')) cleanup = mountKeyDemo(demo, loadWorkshop)
   if(page==='crear'&&target)track('tool',target.title)
   if(['costos','ganancia','velocidad','filamento','revisar-stl'].includes(page))track('tool',page)
   const label = $('h1', root)?.textContent || 'Taller de impresión 3D'
-  document.title = label + ' · IMPRETAM'
+  document.title = quoteOnly && (!page || page === 'inicio') ? homeTitle : label + ' · IMPRETAM'
   window.scrollTo(0, 0)
   help()
 }

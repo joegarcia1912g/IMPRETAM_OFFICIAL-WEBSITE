@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import './static-catalog.test.mjs'
+import { readFileSync, readdirSync } from 'node:fs'
 import {
   loadParts,
   findPart,
@@ -51,6 +52,11 @@ assert.ok(!find('0.4mm inoxidable').includes(find('FAH059')[0]))
 assert.equal(new Set(parts.map((p) => p.family)).size, 21)
 assert.equal(ids.size, 546)
 assert.equal(parts.length, 529)
+// Each SKU, including each variant, must have its own approved local asset.
+const photos = readdirSync(new URL('../src/assets/tienda/', import.meta.url))
+const names = photos.map((name) => name.replace(/\.(webp|jpg|png)$/, ''))
+assert.equal(names.length, new Set(names).size)
+assert.deepEqual(new Set(names), new Set([...ids, ...rolls.map((roll) => roll.file.slice(0, -4).toUpperCase())]))
 assert.equal(models.length, 64)
 for (const m of models) {
   assert.match(m.signature, /^[A-Za-z0-9+/]{96}$/)

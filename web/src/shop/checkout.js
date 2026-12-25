@@ -5,7 +5,7 @@ import { session, api, items, save, catalogItems } from './session.js'
 import { renderCatalogCart } from '../catalog/catalog-cart.js'
 import { money, metric, payment, summary, mini, demo, notice, go, path, blank } from './shop-ui.js'
 import { pay } from './orders.js'
-import { quoteOnly } from './pages.js'
+import { quoteOnly, sendQuote } from './pages.js'
 import { catalogCheckout } from './sales-checkout.js'
 
 export function checkout(body, page, r, view, key) {
@@ -40,8 +40,8 @@ export function checkout(body, page, r, view, key) {
       (
         f,
         j,
-      ) => `<div class="soCard soRow"><div class="soHead">${mini(f)}<div><b>${esc(f.name)}</b><small>${metric(f)}</small><small>${esc(f.mat)} · ${esc(f.color)}${f.nfc ? ' · Tag NFC' : ''} · ${money(cost({ ...f, qty: 1 }, r))} c/u</small></div></div>
- <div class="soCount">${cart ? `<div><button type="button" data-minus="${j}" aria-label="Restar una pieza" ${f.qty === 1 ? 'disabled' : ''}>${i('Minus', 16)}</button><b>${f.qty}</b><button type="button" data-more="${j}" aria-label="Sumar una pieza" ${f.qty >= 50 ? 'disabled' : ''}>${i('Plus', 16)}</button></div>` : `<span>${f.qty} ×</span>`}<strong>${money(cost(f, r))}</strong>${cart ? `<button type="button" data-remove="${j}" aria-label="Quitar del carrito">${i('Trash2', 17)}</button>` : ''}</div></div>`,
+      ) => `<div class="soCard soRow"><div class="soHead">${mini(f)}<div><b>${esc(f.name)}</b><small>${metric(f)}</small><small>${esc(f.mat)} · ${esc(f.color)}${f.nfc ? ' · Tag NFC' : ''}${quoteOnly ? '' : ' · ' + money(cost({ ...f, qty: 1 }, r)) + ' c/u'}</small></div></div>
+ <div class="soCount">${cart ? `<div><button type="button" data-minus="${j}" aria-label="Restar una pieza" ${f.qty === 1 ? 'disabled' : ''}>${i('Minus', 16)}</button><b>${f.qty}</b><button type="button" data-more="${j}" aria-label="Sumar una pieza" ${f.qty >= 50 ? 'disabled' : ''}>${i('Plus', 16)}</button></div>` : `<span>${f.qty} ×</span>`}<strong>${quoteOnly ? 'Por cotizar' : money(cost(f, r))}</strong>${cart ? `<button type="button" data-remove="${j}" aria-label="Quitar del carrito">${i('Trash2', 17)}</button>` : ''}</div></div>`,
     )
     .join('')
   const shipping = `<div class="soTwo">${[
@@ -65,11 +65,11 @@ export function checkout(body, page, r, view, key) {
  <small>${r.active ? 'El pago se realiza en la página del proveedor que elijas.' : 'La prueba guarda tu elección sin abrir un cobro. Usa datos de ejemplo.'}</small>
  </div>`
  }</div>
- <aside class="soCard"><h2>${quoteOnly ? 'Cotización de referencia' : 'Resumen del pedido'}</h2>
+ <aside class="soCard"><h2>${quoteOnly ? 'Solicitud de cotización' : 'Resumen del pedido'}</h2>
  ${cart ? shipping : list}
  <div id="grand"></div>
- ${quoteOnly ? '<p class="soFine">Precios de ejemplo. Adjunta tus archivos en WhatsApp para confirmar precio y entrega. El carrito solo conserva los datos del modelo en este navegador.</p>' : r.active ? '' : demo()}
-${cart ? '' : `<p class="soFine">Al confirmar compartes los archivos y datos de este pedido con IMPRETAM. Las piezas del pedido quedarán guardadas en el historial.</p>`}
+ ${quoteOnly ? `<p class="soFine">Precio, envío y plazo por confirmar con el taller. El carrito no guarda el archivo 3D ni registra un pedido. ${sendQuote}</p>` : r.active ? '' : demo()}
+${cart ? '' : '<p class="soFine">Al confirmar, el servidor registra los datos del pedido y los vincula con los STL guardados. Podrás consultarlos en Mis pedidos.</p>'}
  <div class="soError" role="alert"></div>
  ${quoteOnly ? `<a id="quoteChat" class="btn" target="_blank" rel="noopener noreferrer">${i('MessageCircle', 17)} Cotizar por WhatsApp</a>` :
  `<button type="submit" class="btn">${cart ? 'Continuar al checkout' : r.active ? 'Continuar al pago' : 'Confirmar pedido de prueba'} ${i('ArrowRight', 17)}</button>`}
@@ -83,7 +83,7 @@ ${cart ? '' : `<p class="soFine">Al confirmar compartes los archivos y datos de 
       form.elements.cp.required = form.elements.address.required = mode === 'envio'
       form.elements.cp.disabled = form.elements.address.disabled = mode !== 'envio'
     }
-    $('#grand').innerHTML = summary(rows, mode, r)
+    $('#grand').innerHTML = quoteOnly ? '' : summary(rows, mode, r)
     if (quoteOnly) {
       const lines = rows.map(f =>
         `${f.qty} × ${f.name} · ${metric(f)} · ${f.mat} · ${f.color}${f.nfc ? ' · NFC' : ''}`)

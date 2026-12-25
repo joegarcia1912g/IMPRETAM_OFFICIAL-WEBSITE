@@ -83,7 +83,7 @@ const scaleModel = {
 registerEditors({ ...models, stl: scaleModel })
 const switchTip = 'Elige un interruptor de montaje en placa con vástago en cruz. La vista armada simula el mecanismo. La cotización y los archivos incluyen solo las piezas impresas.'
 const tips = {
-  imagen: 'Usa un logo de colores planos. Si tiene fondo blanco, prueba «Quitar fondo uniforme». La base se conserva. El 3MF guarda los colores.',
+  imagen: 'Usa un logo de colores planos. Si tiene fondo blanco, prueba «Quitar fondo uniforme». La base se conserva. Los colores del 3MF son de referencia. Revisa la asignación de filamentos en el laminador.',
   vector: 'Usa rellenos planos para conservar las curvas y huecos del SVG. Convierte el texto y los trazos en contornos y quita enlaces e imágenes externas. Si el diseño es complejo se usará una imagen en píxeles.',
   anfora: 'Prueba «Sorpréndeme» para combinar patrones y colores sin cambiar tus medidas. El relieve se reduce cerca de la boca y del pie. Uso decorativo.',
   infinito: 'Escribe hasta ocho letras o números. El grabado se lee por filas desde arriba. Revisa las bisagras en el laminador antes de imprimir. Falta comprobar el movimiento en una impresión física.',
@@ -512,7 +512,7 @@ export function edit(root, id, uid, printing = false) {
         const note = document.createElement('p')
         note.className = 'small'
         note.textContent = hasFileColors(p.archivo) && !p.archivo.userData.colorPartial
-          ? 'Se conservan los colores del archivo. Para mantener también los ajustes de impresión, abre el 3MF original.'
+          ? 'Los colores de la vista son de referencia. Abre el 3MF original en el laminador y comprueba los filamentos y los ajustes de impresión.'
           : 'La vista previa puede omitir parte de la pintura. Usa el archivo original para conservarla completa.'
         fields.append(note)
         continue
@@ -577,7 +577,7 @@ export function edit(root, id, uid, printing = false) {
         html += `<label class="uploader" for="${k}">${i('Upload',21)}<span>${val?esc(baseName||'Cambiar dibujo'):prompt}</span><input id="${k}" type="file" accept="${f.svg?'image/svg+xml,.svg':'image/png,image/jpeg'}"></label>`
       }
       if (f.type === 'image' || f.type === 'file') {
-        html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Sube una foto JPG, PNG o WebP' : 'Abre o arrastra STL, 3MF, ZIP u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
+        html += `<label class="uploader" for="${k}">${val && f.type === 'image' ? `<img src="${esc(val)}" alt="">` : i('Upload', 21)}<span>${val ? (baseName ? esc(baseName) : 'Cambiar foto') : f.type === 'image' ? 'Elige una foto JPG, PNG o WebP' : 'Abre o arrastra STL, 3MF, ZIP u OBJ'}</span><input id="${k}" type="file" accept="${f.type === 'image' ? 'image/jpeg,image/png,image/webp' : '*/*'}"></label>`
       }
       el.innerHTML = html
       if (id === 'qr' && f.key === 'texto')

@@ -9,7 +9,8 @@ import {
   Mesh,
   MeshStandardMaterial,
 } from 'three'
-import { mf, stlZip } from '../src/export/export.js'
+import { mf, stl, stlZip } from '../src/export/export.js'
+import { toys } from '../src/geometry/toys.js'
 import { analyzeSTL } from '../src/shared/print-rate.js'
 
 const inks = ['#EA3061', '#10A8B4', '#FFC059']
@@ -55,15 +56,17 @@ const engraving = new Group().add(
 for (const slicer of ['bambu', 'orca', 'prusa']) {
   const { text, xml, palette, faces } = await read(model, slicer)
   assert.deepEqual(palette, inks)
-  assert.equal(faces.length, 48)
-  assert.deepEqual(
-    faces.map((f) => f.index),
-    Array.from({ length: 48 }, (_, i) => Math.floor(i / 12) % 3),
-  )
-  assert.ok(
-    faces.every((f) => !f.paint),
-    'Las piezas uniformes siguen editables por extrusor',
-  )
+  assert.equal(xml.match(/<triangle /g).length, 48)
+  assert.doesNotMatch(xml, /paint_color|mmu_segmentation/, 'Las piezas uniformes siguen editables por extrusor')
+  if (slicer === 'bambu') {
+    // Studio 2.9.2 converts standard colors to a texture and drops part assignments.
+    assert.equal(/ (pid|pindex|p[123])="/.test(xml), false, 'Evitar la conversión de colores del 3MF externo')
+  } else {
+    assert.deepEqual(
+      faces.map((f) => f.index),
+      Array.from({ length: 48 }, (_, i) => Math.floor(i / 12) % 3),
+    )
+  }
   const prusa = slicer === 'prusa'
   const meta = text(prusa ? 'Metadata/Slic3r_PE_model.config' : 'Metadata/model_settings.config')
   const config = text(prusa ? 'Metadata/Slic3r_PE.config' : 'Metadata/project_settings.config')
@@ -91,6 +94,37 @@ for (const slicer of ['bambu', 'orca', 'prusa']) {
   assert.equal(mixed.faces.length, 36)
   assert.ok(mixed.faces.every((f) => f.paint === ['4', '8', '0C'][f.index]))
 }
+
+// Production case: five individually editable rings, three distinct slots.
+const params = Object.fromEntries(toys.orbita.fields.map((f) => [f.key, f.value]))
+const rings = toys.orbita.build({ ...params, diametro: 80, aros: 5 })
+assert.deepEqual(analyzeSTL(await stl(rings).arrayBuffer()).size, [80, 80, Math.fround(7.2)])
+const orbit = await read(rings, 'bambu')
+const expected = ['#6638E9', '#FF9138', '#F3659A']
+assert.deepEqual(orbit.palette, expected)
+assert.deepEqual(JSON.parse(orbit.text('Metadata/project_settings.config')), { filament_colour: expected })
+const settings = orbit.text('Metadata/model_settings.config')
+const slots = [1, 2, 3, 1, 2]
+for (const [i, slot] of slots.entries()) {
+  const id = i + 3
+  assert.ok(orbit.xml.includes(`<component objectid="${id}"/>`))
+  assert.ok(settings.includes(`<part id="${id}" subtype="normal_part"><metadata key="name" value="Aro ${i + 1}"/><metadata key="extruder" value="${slot}"/>`))
+}
+assert.equal(/ (pid|pindex|p[123]|paint_color)="/.test(orbit.xml), false)
+const standard = await read(rings, 'other')
+assert.deepEqual(standard.palette, expected)
+assert.deepEqual(Array.from(standard.xml.matchAll(/pindex="(\d+)"/g), (m) => +m[1] + 1), slots)
+assert.equal(standard.faces.length, 48960)
+assert.equal(orbit.xml.match(/<triangle /g).length, standard.faces.length)
+const twoTones = toys.orbita.build({ ...params, aros: 5, acento: params.primario })
+const two = await read(twoTones, 'bambu')
+assert.deepEqual(two.palette, expected.slice(0, 2))
+assert.deepEqual(
+  Array.from(two.text('Metadata/model_settings.config').matchAll(/key="extruder" value="(\d+)"/g), (m) => +m[1]),
+  [1, 2, 1, 1, 2],
+)
+const plain = await read(new Group().add(cube('A', inks[0], 0), cube('B', inks[0], 2)), 'bambu')
+assert.equal(plain.faces.length, 24)
 
 // A single imported STL can have a real, constant RGB value per triangle.
 const painted = new BoxGeometry().toNonIndexed()

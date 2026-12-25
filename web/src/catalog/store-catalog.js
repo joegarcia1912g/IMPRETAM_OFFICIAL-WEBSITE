@@ -1,7 +1,7 @@
 import {
   rolls,
   loadParts,
-  partPhoto,
+  productDetails,
   productOffer,
   quoteLink,
   showcase,
@@ -12,24 +12,19 @@ import { i, modal, matchesSearch, esc } from '../shared/common.js'
 import { catalogSku, catalogState, originalSku, stockError } from './catalog-pricing.js'
 import { customProducts, originalParts, stateText, mountNotify, storeSections, placeholder } from './store-stock.js'
 import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
+import { storePhoto } from './store-photos.js'
 import './storeCatalog.css'
 import { mountVisualSearch } from './visual-search.js'
 import { creationCards, bindCollection, designs, designKeywords, visibleDesign } from './creations.js'
 
-const images = import.meta.glob('../assets/store/*.{jpg,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
 const categoryList = () => [
   ['todo', 'Todo', 'LayoutGrid'],
   ...storeSections().map(([id, label, , icon]) => [id, label, icon]),
 ]
 const pageSize = 24
-function photo(p, option, width) {
+function photo(p, option) {
   if (p.dynamic) return (option||p).photos?.[0]||placeholder
-  const file = p.file || partPhoto(p, option, width)
-  return images['../assets/store/' + file] || file
+  return storePhoto(catalogSku(p, option)) || placeholder
 }
 
 function onImageError(event) {
@@ -52,10 +47,11 @@ function offerLabel(p, option, qty = 1) {
 }
 
 function supplyLine(p, option, qty) {
+  const item = productDetails(p, option)
   return {
     sku: catalogSku(p, option),
-    name: [p.name, option?.label].filter(Boolean).join(' · '),
-    digital: !!p.digital,
+    name: [item.name, option?.label].filter(Boolean).join(' · '),
+    digital: !!item.digital,
     qty,
   }
 }
@@ -69,6 +65,7 @@ function preview(rows, index, position) {
     const p = rows[index]
     const initial = position(p)
     let choice = p.options?.[initial]
+    const initialItem = productDetails(p, choice)
     const ref = choice?.sku || p.sku
     const options = choice
       ? `<label class="scOption">Elige una opción<select>
@@ -76,11 +73,11 @@ function preview(rows, index, position) {
       </select></label>`
       : ''
     pane.innerHTML = `<button class="scZoom" aria-label="Ampliar foto" aria-pressed="false">
-      <img referrerpolicy="no-referrer" src="${esc(photo(p, choice, 1024))}" alt="${esc(p.name)}"><span>${i('ZoomIn', 20)}</span></button>
+      <img referrerpolicy="no-referrer" src="${esc(photo(p, choice))}" alt="${esc(initialItem.name)}"><span>${i('ZoomIn', 20)}</span></button>
       <div class="scDetails" aria-live="polite">
       ${p.family ? `<small>${esc(p.family)}</small>` : ''}
-      <strong>${esc(p.name)}</strong>
-      <b data-spec>${esc(p.spec)}</b><p data-info>${esc(p.info)}</p>
+      <strong data-name>${esc(initialItem.name)}</strong>
+      <b data-spec>${esc(initialItem.spec)}</b><p data-info>${esc(initialItem.info)}</p>
       ${options}
       <div class="scGallery"></div>
       ${ref ? `<small>Referencia <code>${esc(ref)}</code></small>` : ''}
@@ -139,7 +136,7 @@ function preview(rows, index, position) {
         setZoom(false)
         zoom.disabled = false
         zoom.classList.remove('scNoPhoto')
-        zoom.querySelector('img').src = photo(p, choice, 1024)
+        zoom.querySelector('img').src = photo(p, choice)
         pane.querySelector('code').textContent = choice.sku
         updatePrice()
       }
@@ -154,9 +151,11 @@ function preview(rows, index, position) {
     }
     if(p.dynamic){
       const details=()=>{
-        const item=choice||p
-        pane.querySelector('[data-spec]').textContent=item.spec||p.spec
-        pane.querySelector('[data-info]').textContent=item.info||p.info||''
+        const item = productDetails(p, choice)
+        zoom.querySelector('img').alt = item.name
+        pane.querySelector('[data-name]').textContent = item.name
+        pane.querySelector('[data-spec]').textContent = item.spec
+        pane.querySelector('[data-info]').textContent = item.info
         const gallery=pane.querySelector('.scGallery')
         gallery.innerHTML=item.photos.length>1?item.photos.map((src,n)=>`<button type="button" aria-label="Ver foto ${n+1}"><img src="${esc(src)}" alt=""></button>`).join(''):''
         gallery.querySelectorAll('button').forEach((b,n)=>b.onclick=()=>{
@@ -179,7 +178,7 @@ function preview(rows, index, position) {
   show(0)
 }
 
-const rollKeywords = (p) => [p.name, p.spec, p.category, p.info].join(' ')
+const rollKeywords = (p) => [catalogSku(p), p.name, p.spec, p.category, p.info].join(' ')
 const productIndex = [
   ...designs.map((d) => ({
     design: d,
@@ -202,12 +201,13 @@ export async function searchProducts(query) {
     const option = findPart(p, terms)
     if (option < 0) continue
     const selected = p.options[option]
+    const item = productDetails(p, selected)
     hits.push({
-      name: p.name,
+      name: item.name,
       category: p.category,
       term: selected?.sku || p.term,
       img: photo(p, selected),
-      spec: p.spec,
+      spec: item.spec,
     })
   }
   return hits
@@ -216,7 +216,7 @@ export async function searchProducts(query) {
 export function shopShortcut(categories) {
   const defaults = [
     ['filamentos', 'Filamentos', 'Bobinas de PLA', photo(rolls[0])],
-    ['repuestos', 'Refacciones y accesorios', 'Piezas para impresoras', images['../assets/store/hotend-x1.webp']],
+    ['repuestos', 'Refacciones y accesorios', 'Piezas para impresoras', storePhoto('FAH001')],
     ['creaciones', 'Diseños', 'Llaveros y archivos STL', designs[0].img],
   ]
   const available=storeSections()
@@ -240,10 +240,11 @@ export function shopShortcut(categories) {
 function supplyCard(p, idx, option) {
   const choice = p.options?.[option]
   const ref = choice?.sku || p.sku
-  const label = esc(p.name)
-  const spec = esc(p.spec)
+  const item = productDetails(p, choice)
+  const label = esc(item.name)
+  const spec = esc(item.spec)
   const cta = !choice && (p.free || stateText(p)==='Agotado')
-    ? `<button class="scChoose" data-product="${idx}">${stateText(p)==='Agotado'?(p.digital?'Consultar':'Solicitar aviso'):'Descargar'}</button>`
+    ? `<button class="scChoose" data-product="${idx}">${stateText(p)==='Agotado'?(p.digital || import.meta.env.MODE === 'production'?'Consultar':'Solicitar aviso'):'Descargar'}</button>`
     : choice
     ? `<button class="scChoose" data-product="${idx}" aria-label="Elegir opción de ${label}">Ver ${p.options.length} opciones ${i('ChevronRight', 16)}</button>`
     : `<button class="scChoose" data-add-supply="${idx}" aria-label="Agregar ${label} al carrito">${i('ShoppingCart', 16)} Agregar</button>`
@@ -274,6 +275,11 @@ function partFilters(box, parts, reset) {
 }
 
 export function mountCatalog(body, key, term) {
+  if (catalogState()?.unavailable) {
+    body.innerHTML = '<p role="alert">No se pudo cargar el catálogo. Vuelve a intentarlo.</p><button class="linebtn">Recargar</button>'
+    body.querySelector('button').onclick = () => location.reload()
+    return
+  }
   const categories=categoryList()
   if (key === 'impresiones') key = 'creaciones'
   const category = categories.find(([id]) => id === key)?.[0] || 'todo'
@@ -289,8 +295,7 @@ export function mountCatalog(body, key, term) {
     <label>${i('Search', 19)}<input type="search" aria-label="Buscar productos" placeholder="${own ? 'Buscar llaveros' : partsOnly ? 'Pieza, modelo o código' : 'Buscar productos'}"></label></div>
     ${partsOnly ? '<div class="scFilters"></div>' : ''}
     ${includeParts ? '<div class="scLoadError" hidden></div>' : ''}
-    <section class="scResults" aria-label="Productos"><p role="status">Cargando catálogo…</p></section>
-    <p class="scCredit" hidden>Fotos y referencias de <a href="https://www.mexicomakers.com.mx/collections/accesorios-y-refacciones-para-impresoras-3d-mexico-makers" target="_blank" rel="noopener noreferrer">México Makers</a>. Confirma compatibilidad, precio y disponibilidad con IMPRETAM.</p>`
+    <section class="scResults" aria-label="Productos"><p role="status">Cargando catálogo…</p></section>`
   const input = body.querySelector('.scBar input')
   if (term) {
     try {
@@ -350,7 +355,6 @@ export function mountCatalog(body, key, term) {
       ? `<section class="scSpotlight"><div class="scTitle"><h2>${picks.title}</h2></div>
         <div class="scGrid">${featured.map((p, n) => supplyCard(p, n, position(p))).join('')}</div></section>`
       : ''
-    body.querySelector('.scCredit').hidden = !rows.length
     results.innerHTML = count
       ? `${spotlight}<div class="scTitle"><h2>${esc(title)}</h2><span role="status">${count} ${count === 1 ? 'producto' : 'productos'}</span></div>
       <div class="scGrid">${cards.join('')}</div>

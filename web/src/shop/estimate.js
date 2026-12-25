@@ -11,16 +11,22 @@ export function extrusionTime(volume, quantity = 1) {
   return [hours && hours + ' h', minutes % 60 && (minutes % 60) + ' min'].filter(Boolean).join(' ')
 }
 
-export function printEstimate(model) {
+export function printEstimate(model, quoteOnly = false) {
+  const pending = '<div class="printEstimate"><strong>Por cotizar</strong>'
   try {
     model.updateMatrixWorld(true)
     const { volume } = analyzeSTL(new STLExporter().parse(model, { binary: true }))
+    if (quoteOnly) {
+      const time = extrusionTime(volume)
+      return pending + (time ? '<details><summary>Extrusión estimada · ' + time +
+        '</summary><small>Una pieza maciza a 9 mm³/s, sin soportes ni pausas. El taller confirma el plazo.</small></details>' : '') + '</div>'
+    }
     const price = cost({ volume, mat: 'PLA', qty: 1 }, starter) / 100
     return `<div class="printEstimate"><strong>$${price.toFixed(2)} MXN</strong> · Ejemplo en PLA
       <details><summary>Extrusión estimada · ${extrusionTime(volume)}</summary>
       <small>Una pieza maciza a 9 mm³/s, sin soportes ni pausas. El taller confirma el precio y el plazo de fabricación.</small></details></div>`
   } catch {
     // Some preview meshes are assemblies or open surfaces, unsuitable for a volume quote.
-    return ''
+    return quoteOnly ? pending + '</div>' : ''
   }
 }

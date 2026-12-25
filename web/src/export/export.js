@@ -1,5 +1,5 @@
 import { modelParts } from './export-parts.js'
-import { colorTable, hasFaceMaterials, slicerColors } from './export-colors.js'
+import { colorTable, hasFaceMaterials, partFilaments, slicerColors } from './export-colors.js'
 import { Vector3 } from 'three'
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js'
 import { zipSync, strToU8 } from 'fflate'
@@ -36,7 +36,7 @@ export function stlZip(model, basename = 'IMPRETAM') {
 
 // Keep a shared vertex table across touching surface patches of one solid,
 // but create a separate table for each independent volume.
-function encode(part, colors, offset) {
+function encode(part, colors, offset, byPart) {
   let base,
     painted = false
   const paintFaces = part.meshes.length > 1 || part.meshes.some(hasFaceMaterials)
@@ -69,7 +69,8 @@ function encode(part, colors, offset) {
         base ??= mat
         const paint = paintFaces ? colors.paint[mat] : ''
         if (paint) painted = true
-        faces.push(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="1" p1="${mat}"${paint}/>`)
+        const property = byPart ? '' : ` pid="1" p1="${mat}"${paint}`
+        faces.push(`<triangle v1="${a}" v2="${b}" v3="${c}"${property}/>`)
       }
     }
   }
@@ -121,19 +122,23 @@ export function mf(model, slicer) {
     bbs = slicer === 'bambu' || slicer === 'orca'
   const multipart = !!slicer && !prusa
   const items = slicer ? modelParts(model) : [{ meshes, name: 'IMPRETAM' }]
+  // Bambu Studio 2.9.2 (Plater.cpp) converts standard 3MF colors to a texture
+  // and erases part extruders. Keep editable assignments in model_settings
+  // alone for uniform parts. Faces inherit object properties, so omit both.
+  const byPart = slicer === 'bambu' && !!partFilaments(items)
   let offset = 0
   const parts = items.map((item) => {
-    const data = encode(item, colors, multipart ? 0 : offset)
+    const data = encode(item, colors, multipart ? 0 : offset, byPart)
     offset += data.pointCount
     return data
   })
   const base = palette.map((c, j) => `<base name="Color ${j + 1}" displaycolor="${c}"/>`).join('')
   let objects
   if (multipart) {
-    const bodies = parts.map(
-      (p, j) =>
-        `<object id="${j + 3}" name="${p.name}" type="model" pid="1" pindex="${p.mat}">${meshXML(p.vertices, p.triangles)}</object>`,
-    )
+    const bodies = parts.map((p, j) => {
+      const property = byPart ? '' : ` pid="1" pindex="${p.mat}"`
+      return `<object id="${j + 3}" name="${p.name}" type="model"${property}>${meshXML(p.vertices, p.triangles)}</object>`
+    })
     const refs = parts.map((_, j) => `<component objectid="${j + 3}"/>`)
     objects =
       bodies.join('') +

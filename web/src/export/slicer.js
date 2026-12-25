@@ -99,6 +99,16 @@ export function mountSlicer(
   const buttons = $$('[data-slicer]', host)
   let key, label
   const file = () => (version?.value === 'original' ? original : getFile(key))
+  function importHint(full) {
+    if (full) return 'Se abre el proyecto completo con su pintura y ajustes originales, sin los cambios del visor.'
+    if (onlyFile) return ''
+    if (key === 'other') return '3MF estándar. El color depende del programa que uses.'
+    const scope = original ? 'Solo se incluyen las piezas y colores de la vista actual. ' : ''
+    if (key === 'bambu')
+      return scope + 'Revisa los filamentos por pieza. Bambu Studio puede usar los tonos de tu proyecto. Para colores estándar elige «Otro laminador».'
+    return scope + 'Abre el 3MF como proyecto y revisa la asignación de filamentos en ' + label + '.'
+  }
+
   function select(id) {
     const choice = choices.find((c) => c[0] === id) || choices[0]
     key = choice[0]
@@ -107,16 +117,7 @@ export function mountSlicer(
     const supported =
       key !== 'other' && (local || remote) && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     const full = version?.value === 'original'
-    $('[data-slicer-hint]', host).textContent = full
-      ? 'Se abre el proyecto completo con su pintura y ajustes originales, sin los cambios del visor.'
-      : onlyFile
-        ? ''
-        : key === 'other'
-          ? '3MF estándar. El color depende del programa que uses.'
-          : (original ? 'Solo se incluyen las piezas y colores de la vista actual. ' : '') +
-            'Abre el 3MF como proyecto y revisa la asignación de filamentos en ' +
-            label +
-            '.'
+    $('[data-slicer-hint]', host).textContent = importHint(full)
     message.textContent = ''
     button.hidden = !supported
     if (setup) setup.hidden = true

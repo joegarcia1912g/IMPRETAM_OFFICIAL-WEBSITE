@@ -51,7 +51,7 @@ function showBatch(definition, fields, params, profile, onClose) {
       <label>Parámetro que cambia<select id="variantKey">${fields.map((f) => `<option value="${esc(f.key)}">${esc(f.label)}</option>`).join('')}</select></label>
       <label>Un valor por línea<textarea rows="5" id="variantList" maxlength="1200" spellcheck="false" aria-describedby="batchRule"></textarea></label>
       <div class="batchMeta"><span id="batchRule"></span><span id="batchCount"></span></div>
-      <label>Formato de cada archivo<select id="batchFormat"><option value="3mf">3MF · con colores</option><option value="stl">STL · sin colores</option></select></label>
+      <label>Formato de cada archivo<select id="batchFormat"><option value="3mf">3MF · colores de referencia</option><option value="stl">STL · sin colores</option></select></label>
       <button id="previewBatch" class="linebtn" type="button">${i('Eye', 17)} Vista previa</button>
     </div>
     <div class="batchReview">
@@ -323,7 +323,7 @@ export function studioSettings(root, definition, getParams, onChange) {
       if (!latest) return ''
       const colors = latest.colors.length
       const formats = colors > 1
-        ? `${colors} colores. Elige 3MF para conservarlos o STL para la geometría sin color.`
+        ? `${colors} colores de referencia. El laminador puede usar otros tonos al abrir el 3MF. El STL no incluye color.`
         : ''
       return [spec.textContent, formats, ...latest.warnings]
         .filter(Boolean).map(note => '<p class="small">' + esc(note) + '</p>').join('')

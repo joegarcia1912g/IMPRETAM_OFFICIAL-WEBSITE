@@ -19,6 +19,11 @@ assert.equal(extrusionTime(1), '2 min')
 assert.equal(extrusionTime(16.2, 2), '1 h')
 assert.match(printEstimate(new Mesh(new BoxGeometry(10, 10, 10))), /45\.00 MXN/)
 assert.equal(printEstimate(new Mesh(new BoxGeometry(0, 10, 10))), '')
+for (const width of [0, 10]) {
+  const preview = printEstimate(new Mesh(new BoxGeometry(width, 10, 10)), true)
+  assert.match(preview, /Por cotizar/)
+  assert.doesNotMatch(preview, /MXN|\$/)
+}
 
 const toSTL = (mesh) => stl(mesh).arrayBuffer()
 const box = (x, y, z, offset = 0) =>

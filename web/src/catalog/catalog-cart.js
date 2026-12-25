@@ -3,7 +3,7 @@ import { $, $$, i, esc, download } from '../shared/common.js'
 import { api, session, catalogItems, saveCatalog } from '../shop/session.js'
 import { quoteOnly } from '../shop/pages.js'
 import { productOffer } from './products.js'
-import { priceFor, stockError } from './catalog-pricing.js'
+import { catalogState, priceFor, stockError } from './catalog-pricing.js'
 import { tierHint } from './cart-controls.js'
 import { catalogRequest, catalogSummary } from './cart-lines.js'
 import './catalogCart.css'
@@ -29,9 +29,9 @@ function rowMarkup({ sku, qty, name, digital }, index) {
 function refreshPrices(root, items) {
   const { lines, subtotal, unknown } = catalogSummary(items, priceFor)
   for (const row of $$('[data-catalog-row]', root)) {
-    const { qty, offer, cents } = lines[Number(row.dataset.catalogRow)]
+    const { sku, qty, offer, cents } = lines[Number(row.dataset.catalogRow)]
     $('[data-unit]', row).textContent = cents == null ? 'Precio por cotizar' : productOffer(offer).price + ' c/u'
-    $('.ccDiscount', row).textContent = tierHint(offer) + (offer.wholesale && cents != null
+    $('.ccDiscount', row).textContent = stockError(sku, qty) || tierHint(offer) + (offer.wholesale && cents != null
       ? ' · Ahorras ' + money(Math.round(offer.retailMXN * 100) * qty - cents)
       : '')
     $('[data-total]', row).textContent = cents == null ? 'Por cotizar' : money(cents)
@@ -52,7 +52,13 @@ function refreshPrices(root, items) {
 }
 
 export function renderCatalogCart(root, view) {
-  const lines = catalogItems()
+  // Saved selections can predate a rename or a rollback of the static package.
+  const lines = catalogItems().map(line => {
+    const item = catalogState()?.items.get(line.sku)
+    if (!item) return line
+    const name = [item.name, item.variant].filter(Boolean).join(' · ')
+    return { ...line, name }
+  })
   root.innerHTML = `<h2>Productos del catálogo</h2>
     <div class="soCheckout ccCart">
       <div>${lines.map(rowMarkup).join('')}

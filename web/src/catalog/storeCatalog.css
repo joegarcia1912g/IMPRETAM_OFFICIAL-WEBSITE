@@ -1,3 +1,4 @@
+html:has(.soWrap .scBar) { scrollbar-gutter: stable }
 .soWrap:has(.scBar) { padding-top: 24px }
 .soWrap:has(.scBar) > .back { display:none }
 .soWrap:has(.scBar) > .soTop { margin:0 0 20px }
@@ -90,8 +91,6 @@
 .scSupply [data-cart-error]:empty,.crOrder [data-cart-error]:empty {display:none}
 .scSupply .btn:disabled,.crAction .btn:disabled {cursor:not-allowed;opacity:.5}
 
-.soWrap .scCredit { font-size:14px; margin-top:26px }
-.scCredit a { text-decoration:underline }
 dialog:has(.scViewer) { width:min(900px,94vw); max-height:92dvh; overflow:auto }
 .scViewer { display:grid; grid-template-columns:1.4fr 1fr; align-items:center; gap:16px 28px; margin-top:18px }
 .scSupply {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}

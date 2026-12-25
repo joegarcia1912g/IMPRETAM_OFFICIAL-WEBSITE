@@ -6,6 +6,13 @@ import { businessRequest } from '../src/shop/business-request.js'
 assert.equal(products.length,7)
 assert.equal(new Set(products.map(p=>p.sku)).size,products.length)
 assert.deepEqual(packs.map(p=>p.budget),[1000,3000,6000])
+const unset = packSelection(packs[0].contents, null, true)
+assert.equal(unset.budget, null)
+assert.throws(() => packSelection(packs[0].contents, null))
+assert.throws(() => packSelection(packs[0].contents, -1, true))
+const inquiry = { kind: 'reseller', pack: packs[0].title, contents: unset.contents }
+assert.doesNotMatch(businessRequest(inquiry, true).message, /Presupuesto|MXN/)
+assert.throws(() => businessRequest(inquiry))
 const existing=[{name:'Archivo',sku:'LLAVERO-PIXEL-STL',digital:true,qty:1}]
 for (const [index,pack] of packs.entries()) {
   const selection=packSelection(pack.contents,pack.budget)

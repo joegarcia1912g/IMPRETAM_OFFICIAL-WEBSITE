@@ -1,15 +1,12 @@
 import { esc, i, modal } from '../shared/common.js'
-import { loadParts, partPhoto } from './products.js'
+import { storePhoto } from './store-photos.js'
+import { placeholder } from './store-stock.js'
+import { loadParts } from './products.js'
 import { appBy, toolPhoto } from '../tools/catalog.js'
 import { readPhoto, modelSearchLinks } from './visual-photo.js'
 import { signature, distance } from './visual-signature.js'
 import './visual-dialog.css'
 
-const local = import.meta.glob('../assets/store/*.webp', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
 const external = 'target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"'
 
 async function closestParts(sig) {
@@ -22,7 +19,6 @@ async function closestParts(sig) {
     const best = variants
       .map((ref) => ({ ref, score: distance(sig, index[ref.sku]) }))
       .sort((a, b) => a.score - b.score)[0]
-    const file = partPhoto(part, best.ref)
     return {
       score: best.score,
       title: part.name,
@@ -33,7 +29,7 @@ async function closestParts(sig) {
         .filter(Boolean)
         .join(' · '),
       url: '#tienda/repuestos/' + encodeURIComponent(best.ref.sku),
-      img: local['../assets/store/' + file] || file,
+      img: storePhoto(best.ref.sku) || placeholder,
     }
   })
 }

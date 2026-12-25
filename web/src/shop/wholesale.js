@@ -1,4 +1,5 @@
 import { esc, i } from '../shared/common.js'
+import { quoteOnly } from './pages.js'
 import { currentMembership } from '../catalog/catalog-pricing.js'
 import { money } from './shop-ui.js'
 import { contactBusiness } from './business-dialog.js'
@@ -64,14 +65,14 @@ export function mountWholesale(body, key) {
       <button class="btn" data-quote>${i('MessageCircle',18)} Cotizar por WhatsApp</button>
     </section>
     <section class="bizCard"><div class="bizIcon">${i('Store',25)}</div>
-      <h2>${approved ? 'Tu cuenta de mayoreo está activa' : member?.qualified ? 'Ya puedes solicitar tu revisión' : 'Compro seguido o revendo'}</h2>
+      <h2>${quoteOnly ? 'Consulta las condiciones de mayoreo' : approved ? 'Tu cuenta de mayoreo está activa' : member?.qualified ? 'Ya puedes solicitar tu revisión' : 'Compro seguido o revendo'}</h2>
       ${approved ? `<p>Acceso vigente hasta el ${new Date(member.expiresAt).toLocaleDateString('es-MX')}. Revisa el mínimo de cada producto en la tienda.</p>
         <a class="linebtn" href="#tienda">Ver productos ${i('ArrowRight',17)}</a>`
         : `<p>Cuéntanos qué productos compras y con qué frecuencia. Revisaremos qué precios aplican a tu negocio.</p>
-        <button class="linebtn" data-account>${member?.qualified ? 'Solicitar revisión':'Solicitar cuenta mayorista'} ${i('ArrowRight',17)}</button>`}
+        <button class="linebtn" data-account>${quoteOnly ? 'Consultar condiciones' : member?.qualified ? 'Solicitar revisión':'Solicitar cuenta mayorista'} ${i('ArrowRight',17)}</button>`}
     </section>
   </div>
-  ${eligibility(member,approved)}`
+  ${quoteOnly ? '' : eligibility(member,approved)}`
   host.querySelector('[data-quote]').onclick=()=>contactBusiness('quote')
   const account=host.querySelector('[data-account]')
   if (account) account.onclick=()=>contactBusiness('account',{account:member?.account})

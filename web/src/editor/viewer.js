@@ -79,6 +79,7 @@ export function fallback(canvas) {
 }
 export function viewer(holder, id) {
   const canvas = holder.querySelector('canvas')
+  const sample = id === 'keySample'
   const context = canvas.getContext('webgl2', {
     alpha: true,
     antialias: true,
@@ -114,12 +115,16 @@ export function viewer(holder, id) {
   canvas.addEventListener(
     'wheel',
     (event) => {
-      if (innerWidth <= 790 && !event.ctrlKey && !holder.closest('.big') && id !== 'flexi')
+      if (sample || (innerWidth <= 790 && !event.ctrlKey && !holder.closest('.big') && id !== 'flexi'))
         event.stopImmediatePropagation()
     },
     { capture: true, passive: true },
   )
   const orbit = new OrbitControls(camera, canvas)
+  if (sample) {
+    orbit.enableZoom = false
+    canvas.style.touchAction = 'pan-y'
+  }
   orbit.enablePan = false
   orbit.minZoom = 0.3
   orbit.maxZoom = 8
@@ -150,6 +155,7 @@ export function viewer(holder, id) {
       frame = 0
       if (!done) {
         if (bed) bed.visible = camera.position.z > 1
+        if (sample && current) fitSample()
         renderer.render(scene, camera)
         overlay?.()
       }
@@ -188,6 +194,8 @@ export function viewer(holder, id) {
               ? [0, -1, 0.00001]
               : mode === 'flat'
                 ? [-0.37, -0.6, 1]
+                : sample
+                  ? [-0.23, -0.55, 1]
                 : mode === 'buddy'
                   ? [0.42, -1, 0.48]
                   : flat
@@ -218,6 +226,28 @@ export function viewer(holder, id) {
       } else anchor = { center: center.clone(), size: size.clone() }
     }
     current.position.copy(anchor?.center ?? center).negate()
+  }
+  // Keep the entire keychain in frame as it turns in the wide homepage canvas.
+  // Project the actual outline, since the corners of the ring's box are empty.
+  function fitSample() {
+    const aspect = camera.right / camera.top
+    camera.updateMatrixWorld()
+    current.updateMatrixWorld()
+    const matrix = new T.Matrix4()
+    let half = Math.max(size.x / aspect, size.y * 1.12) * 0.55
+    current.traverse((mesh) => {
+      if (!mesh.isMesh) return
+      const m = matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld).elements
+      const p = mesh.geometry.attributes.position
+      for (let k = 0; k < p.count; k++) {
+        const x = p.getX(k), y = p.getY(k), z = p.getZ(k)
+        const u = m[0] * x + m[4] * y + m[8] * z + m[12]
+        const v = m[1] * x + m[5] * y + m[9] * z + m[13]
+        half = Math.max(half, Math.abs(u) * 1.1 / aspect, Math.abs(v) * 1.1)
+      }
+    })
+    camera.zoom = camera.top / half
+    camera.updateProjectionMatrix()
   }
   function resize() {
     const w = holder.clientWidth,
@@ -274,7 +304,7 @@ export function viewer(holder, id) {
     box.getCenter(center)
     group.add(model)
     scene.add(group)
-    if (!current) reset()
+    if (!current || sample) reset()
     current = group
     alignModel()
     resize()

@@ -1,5 +1,12 @@
 import { i, $, $$, esc, norm } from '../shared/common.js'
 import { apps } from '../tools/catalog.js'
+import { quoteOnly, sendQuote } from '../shop/pages.js'
+
+const localPhoto = 'Elegir una foto no la sube a internet. Al guardar una litofanía en «Mis diseños», queda una copia reducida en este navegador. El relieve del modelo también puede revelar la imagen.'
+const privacy = quoteOnly
+  ? 'Aquí el carrito guarda una referencia local, sin subir el modelo ni crear un pedido. ' + sendQuote
+  : 'Si subes la litofanía a «Mi cuenta», el proyecto .impretam incluye la foto reducida. Para una pieza nueva, «Solo guardar STL» y «Agregar al carrito» suben la geometría y los datos de la pieza al servidor para tu sesión de invitado o tu cuenta.'
+
 const entries = [
   [
     '¿Cómo compro un producto?',
@@ -10,14 +17,17 @@ const entries = [
   ],
   [
     '¿Cómo pido una impresión?',
-    'En Imprime tu modelo, abre un archivo de tu dispositivo y revisa las medidas. Si hay varias placas o piezas en un 3MF, elige la que quieres imprimir. Pulsa Cotizar impresión, indica la cantidad y agrega la pieza al carrito. En la página pública, adjunta el archivo en WhatsApp para confirmar precio y entrega. Si ves Modo de prueba, usa datos ficticios. Las pruebas no generan cobros ni pasan a producción.',
+    'En Imprime tu modelo, abre el archivo, elige la pieza y revisa sus medidas. Pulsa Cotizar impresión e indica la cantidad. ' +
+      (quoteOnly
+        ? 'Descarga el modelo y agrégalo al carrito. ' + sendQuote + ' Acuerda precio y entrega con el taller.'
+        : 'Agrega la pieza al carrito y revisa la entrega. El pedido se registra en el servidor al confirmar. En modo de prueba usa datos ficticios. El registro se guarda sin cobro ni fabricación.'),
     'imprime',
     'Imprime tu modelo',
-    'tienda carrito checkout vender compra comprar pago cobro pedido pedidos precios envio comprar',
+    'tienda carrito checkout vender compra comprar pago cobro pedido pedidos precios envio pido',
   ],
   [
     '¿Cómo añado una etiqueta NFC?',
-    'Primero personaliza tu llavero o placa. Al final de los ajustes puedes activar NFC. Mide la etiqueta, ajusta el hueco y arrastra el disco en el reverso. Puedes pegarla al terminar o insertarla durante una pausa antes de cerrar el hueco. La descarga incluye la cavidad. Si pides la impresión con NFC, la etiqueta física tiene un costo extra por pieza.',
+    'Primero personaliza tu llavero o placa. Al final de los ajustes puedes activar NFC. Mide la etiqueta, ajusta el hueco y arrastra el disco en el reverso. Puedes pegarla al terminar o insertarla durante una pausa antes de cerrar el hueco. La descarga incluye la cavidad. Si pides la impresión con NFC, pregunta por el precio de la etiqueta antes de confirmar.',
     'apps/llaveros',
     'Ver llaveros y placas',
     'nfc tag etiqueta encapsular pegar hueco',
@@ -38,7 +48,7 @@ const entries = [
   ],
   [
     '¿Cómo convierto una foto en 3D?',
-    'Abre Foto a litofanía y sube una imagen. Las zonas oscuras tendrán mayor grosor. Es un relieve plano para ver a contraluz.',
+    'Abre Foto a litofanía y elige una imagen. Las zonas oscuras tendrán mayor grosor. Es un relieve plano para ver a contraluz.',
     'crear/litofania',
     'Crear litofanía',
     'imagen fotos foto litofania relieve',
@@ -66,10 +76,10 @@ const entries = [
   ],
   [
     '¿Mis fotos se suben a internet?',
-    'Los modelos y las fotos se procesan en tu navegador. Si guardas una litofanía en Mis diseños, la foto reducida queda en tu dispositivo. Solo al guardar un STL en Mis archivos o agregarlo al carrito se sube la geometría a tu cuenta. El taller la recibe cuando confirmas el pedido.',
+    localPhoto + ' ' + privacy,
     'crear/litofania',
     'Probar con una foto',
-    'privacidad internet suben nube privado',
+    'privacidad internet suben sube nube privado fotos foto',
   ],
 ]
 export function faq() {
@@ -97,8 +107,20 @@ export function help() {
       .replace(/[^\p{L}\d ]/gu, '')
       .split(/\s+/)
       .filter((w) => w.length > 2)
-    const entry =
-      k !== undefined ? entries[k] : entries.find((e) => words.some((w) => e[4].split(' ').includes(w)))
+    // A question about uploading photos also matches the photo tutorial.
+    // Prefer the answer matching more distinct terms, preserving ties in FAQ order.
+    let entry = entries[k]
+    if (k === undefined) {
+      const terms = new Set(words)
+      let best = 0
+      for (const candidate of entries) {
+        const score = candidate[4].split(' ').filter((word) => terms.has(word)).length
+        if (score > best) {
+          entry = candidate
+          best = score
+        }
+      }
+    }
     const list = apps
       .filter((a) => words.some((w) => norm([a.title, a.id, a.search].join(' ')).split(' ').includes(w)))
       .slice(0, 3)

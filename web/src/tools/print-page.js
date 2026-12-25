@@ -1,5 +1,6 @@
 import { $, i, jump, toast } from '../shared/common.js'
 import { queueModel } from '../editor/model-import.js'
+import { quoteOnly, sendQuote } from '../shop/pages.js'
 import { mountVisualSearch } from '../catalog/visual-search.js'
 import { modelByteLimit } from './model-link.js'
 import { requestProject } from './model-project.js'
@@ -33,7 +34,7 @@ export function printPage(root) {
           <p>STL hasta 160 MB · 3MF 80 MB · ZIP 180 MB · OBJ 24 MB</p>
           <button class="btn" id="choosePrint">${i('FolderOpen',18)} Elegir archivos</button>
           <input hidden multiple type="file" id="printFile" accept=".stl,.3mf,.obj,.zip">
-          <p>Visor y revisión hasta 3 millones de triángulos. Cotización automática hasta 600 000.</p>
+          <p>Visor y revisión hasta 3 millones de triángulos. Solicitud de cotización hasta 600 000. El taller confirma el precio.</p>
           <p id="printError" role="alert"></p>
         </div>
         <div data-model-sources></div>
@@ -55,14 +56,16 @@ export function printPage(root) {
         <div id="visualModelSearch"></div>
       </div>
       <div class="printSteps">
-        <h2>Cómo pedir tu impresión</h2>
+        <h2>${quoteOnly ? 'Cómo cotizar tu impresión' : 'Cómo pedir tu impresión'}</h2>
         <div>${i('Scan',22)}<p><strong>Revisa tu modelo</strong>Comprueba el tamaño y la orientación en el visor 3D.</p></div>
         <div>${i('Layers',22)}<p><strong>Configura tu pieza</strong>Indica la cantidad. Si el modelo no tiene color, elige también el acabado.</p></div>
-        <div>${i('Package',22)}<p><strong>Elige la entrega</strong>Selecciona envío o recolección al finalizar tu pedido.</p></div>
+        ${quoteOnly
+          ? `<div>${i('MessageCircle',22)}<p><strong>Cotiza desde el carrito</strong>Descarga el modelo antes de agregarlo. ${sendQuote}</p></div>`
+          : `<div>${i('Package',22)}<p><strong>Revisa el pedido</strong>Al agregar la pieza se guarda su STL en el servidor. Elige envío o recolección antes de confirmar.</p></div>`}
       </div>
     </div>
     <p>¿Tienes dudas sobre la malla? <a href="#revisar-stl">Revisar STL antes de imprimir</a></p>
-    <p>¿Ya guardaste tu modelo? <a href="#archivos">Abrir mis archivos STL</a></p>
+    ${quoteOnly ? '<p><a href="#archivos">Abrir un proyecto de este dispositivo</a></p>' : '<p>¿Ya guardaste tu modelo? <a href="#archivos">Abrir mis archivos STL</a></p>'}
   </section>`
   const input = $('#printFile')
   const sources = mountSources(root.querySelector('[data-model-sources]'),startPrint)

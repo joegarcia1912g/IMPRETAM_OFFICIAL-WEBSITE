@@ -27,7 +27,7 @@ function amount(value, label) {
 export function businessRequest({
   kind, name = '', business = '', city = '', postal = '', note = '', volume = '',
   channel = '', account = '', pack = '', budget = '', contents = [],
-} = {}) {
+} = {}, optionalBudget = false) {
   if (typeof kind !== 'string' || !Object.hasOwn(introductions, kind))
     throw Error('Elige el tipo de solicitud.')
   const customer = field(name, 80, 'nombre')
@@ -57,10 +57,11 @@ export function businessRequest({
   if (kind === 'reseller') {
     const selection = field(pack, 100, 'paquete')
     const limit = amount(budget, 'presupuesto')
-    if (!selection || !limit) throw Error('Elige el paquete y el presupuesto para reventa.')
+    if (!selection || (!optionalBudget && !limit)) throw Error('Elige el paquete y el presupuesto para reventa.')
     if (!Array.isArray(contents) || !contents.length || contents.length > 20)
       throw Error('Incluye entre 1 y 20 productos en el paquete.')
-    lines.push('Paquete · ' + selection, 'Presupuesto · ' + limit)
+    lines.push('Paquete · ' + selection)
+    if (limit) lines.push('Presupuesto · ' + limit)
     for (const item of contents) {
       const line = field(item, 120, 'producto')
       if (!line) throw Error('Revisa los productos del paquete.')
