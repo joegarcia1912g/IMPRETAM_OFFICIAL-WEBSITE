@@ -13,7 +13,7 @@ function request(input) {
   const { message, href } = businessRequest(input)
   const url = new URL(href)
   assert.equal(url.origin, 'https://wa.me')
-  assert.equal(url.pathname, '/528334318725')
+  assert.equal(url.pathname, '/528333408506')
   assert.equal(url.hash, '')
   assert.deepEqual([...url.searchParams], [['text', message]])
   assert.match(message, /disponibilidad/)

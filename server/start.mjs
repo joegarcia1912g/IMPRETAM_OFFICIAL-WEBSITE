@@ -12,6 +12,7 @@ const types = {
   '.woff2': 'font/woff2',
   '.webp': 'image/webp',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
 }

@@ -12,6 +12,20 @@ export function hasFaceMaterials(mesh) {
   return Array.isArray(mesh.material) || !!paintedFaces(mesh.geometry)
 }
 
+// Use the same first-seen palette order as colorTable. A painted solid cannot
+// be described by one editable filament per part.
+export function partFilaments(parts) {
+  if (parts.length < 2) return null
+  const groups = new Map()
+  for (const { name, meshes } of parts) {
+    if (meshes.length !== 1 || hasFaceMaterials(meshes[0])) return null
+    const color = hex(meshes[0].material.color)
+    if (!groups.has(color)) groups.set(color, [])
+    groups.get(color).push(name)
+  }
+  return groups.size > 1 ? groups : null
+}
+
 // A native paint mark describes one unsplit facet. Material references in
 // 3MF are zero-based, while the extruders in all three slicers start at one.
 function paintMark(slicer, slot) {

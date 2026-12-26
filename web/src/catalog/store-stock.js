@@ -29,17 +29,23 @@ export function customProducts() {
   for (const row of state.items.values()) {
     const key=row.family ? JSON.stringify([row.category,row.family,row.digital]) : row.sku
     const list=groups.get(key)||[]
-    list.push(row)
+    list.push({
+      ...row,
+      spec: row.spec || (row.digital ? 'Archivo digital' : 'Producto físico'),
+      info: row.info || '',
+    })
     groups.set(key,list)
   }
   return [...groups.values()].map(rows=>{
     const first=rows[0]
     const options=first.family?rows.map(p=>({...p,label:p.variant||p.name})):[]
-    const name=first.name
-    const base = normalizeProduct([name,first.category,first.spec,first.info,first.family,options.length?'':first.sku].join(' '))
+    // Only category and family apply to every variant. Keep all other terms on their own SKU.
+    const base = normalizeProduct((options.length
+      ? [first.category, first.family]
+      : [first.category, first.name, first.spec, first.info, first.sku]).join(' '))
     const variants=options.map(o=>normalizeProduct([o.sku,o.label,o.name,o.spec,o.info].join(' ')))
-    return {...first, name, dynamic:true, options, variants, base, term:first.sku, models:[],
-      family:first.family||'', featured:rows.some(r=>r.featured), spec:first.spec||(first.digital?'Archivo digital':'Producto físico') }
+    return {...first, dynamic:true, options, variants, base, term:first.sku, models:[],
+      family:first.family||'', featured:rows.some(r=>r.featured) }
   })
 }
 
@@ -52,7 +58,7 @@ export function stateText(item) {
 
 export function mountNotify(root,item) {
   root.replaceChildren()
-  if (item.digital || stateText(item)!=='Agotado') return
+  if (import.meta.env?.MODE === 'production' || item.digital || stateText(item)!=='Agotado') return
   root.innerHTML=`<details><summary>Avísame cuando vuelva</summary>
     <form><label>Correo electrónico<input type="email" required maxlength="200" autocomplete="email"></label>
       <label><input type="checkbox" required> Acepto recibir un aviso cuando vuelva a haber existencias de ${esc(item.sku)}.</label>

@@ -1,5 +1,6 @@
 import { $, i, esc, toast, jump } from '../shared/common.js'
 import { appBy, picture } from '../tools/catalog.js'
+import { quoteOnly } from './pages.js'
 import { amount, cost, colors } from '../shared/tariff.js'
 
 export const money = (n) => (n / 100).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
@@ -33,7 +34,7 @@ export function thumbnail() {
   }
 }
 export const demo = () =>
-  `<p class="soDemo">${i('CircleHelp', 16)}<span><b>Modo de prueba.</b> Los precios son de ejemplo. No se cobrará ni se enviará el pedido a producción.</span></p>`
+  `<p class="soDemo">${i('CircleHelp', 16)}<span><b>Modo de prueba.</b> Usa datos y archivos ficticios. El servidor conserva los STL guardados y los pedidos de prueba. No hay cobros ni fabricación.</span></p>`
 const filament = {
   Negro: '#26272c', Blanco: '#fff', Rosa: '#ff96c6', Azul: '#2977dc',
   Rojo: '#db3943', Verde: '#218757', Naranja: '#ff8a24', Morado: '#8852cd',
@@ -44,7 +45,7 @@ const printColors = f => colors.filter(color => f.kind !== 'stl' || color !== 'C
 export const buying = (f, r) => `<div class="soForm">
  ${f.color === 'Como el diseño' ? `<div class="designFinish"><strong>Colores del diseño</strong><small>Material incluido · ${esc(f.mat)}</small></div>` : `<label>Material<select name="mat">${option(['PLA', 'PETG'], f.mat)}</select></label>
  <fieldset class="filaments"><legend>Color de impresión</legend><div>${printColors(f)}</div></fieldset>`}
- <div class="soTwo"><label>Cantidad<input name="qty" type="number" inputmode="numeric" value="${f.qty}" min="1" max="50" required></label><div class="soLinePrice"><small>Subtotal MXN</small><strong id="sub">${money(cost(f, r))}</strong></div></div>
+ <div class="soTwo"><label>Cantidad<input name="qty" type="number" inputmode="numeric" value="${f.qty}" min="1" max="50" required></label><div class="soLinePrice"><small>${quoteOnly ? 'Precio' : 'Subtotal MXN'}</small><strong id="sub">${quoteOnly ? 'Por cotizar' : money(cost(f, r))}</strong></div></div>
  <small id="formula"></small></div>`
 export const notice = (d, e) => {
   const target = $('.soError', d)

@@ -47,7 +47,7 @@ export async function orderPrint(model, meta) {
 export async function selectPrint(meta, blob, makeColorFile) {
   const original = meta.finish?.startsWith('Color del archivo original')
   const colorButton = makeColorFile
-    ? '<button class="linebtn" id="savePrintColors" type="button">Descargar 3MF a color</button>'
+    ? '<button class="linebtn" id="savePrintColors" type="button">Descargar 3MF por piezas</button>'
     : ''
   const baseName = meta.name.replace(/\.(3mf|stl|obj|svg|png|jpe?g)$/i, '').replace(/[^\p{L}\d_-]/gu, '_')
   function attachColors(container) {
@@ -81,19 +81,21 @@ export async function selectPrint(meta, blob, makeColorFile) {
   form.innerHTML = `<div class="soHead">${mini(f)}<div><b>${esc(f.name)}</b><small>${metric(f)}</small>${f.nfc ? '<small>Con tag NFC</small>' : ''}</div></div>
  ${buying(f, r)}
  <details class="soFine"><summary id="duration"></summary>Tiempo de extrusión para piezas macizas a 9 mm³/s. Puede variar con el relleno, los soportes y los cambios de color. El taller confirma la fecha de entrega.</details>
- ${quoteOnly ? `<p class="soFine">Precio de ejemplo. El taller confirma el total por WhatsApp. El carrito guarda la referencia en este dispositivo, sin subir el archivo.</p>
- <p>${original ? 'Adjunta el original en WhatsApp para conservar los colores. Para OBJ, incluye el MTL y las texturas en un ZIP.' : makeColorFile ? 'Descarga el 3MF y adjúntalo en WhatsApp para conservar los colores.' : 'Descarga el STL y adjúntalo en WhatsApp al solicitar tu cotización.'}</p>
+ ${quoteOnly ? `<p class="soFine">El precio queda pendiente de confirmación por el taller. El carrito guarda los datos de la pieza y, si está disponible, una miniatura en este navegador. El archivo no se sube ni se adjunta automáticamente.</p>
+ <p>${original ? 'Adjunta el original en WhatsApp e indica qué colores quieres. Para OBJ, incluye el MTL y las texturas en un ZIP.' : makeColorFile ? 'Descarga el 3MF, adjúntalo en WhatsApp e indica el color de cada pieza. Los colores son de referencia. Bambu Studio puede asignar todo al filamento 1. En Preparar → Objetos, añade los filamentos necesarios y usa Cambiar filamento en cada pieza. Revisa los cambios en la vista previa del laminado.' : 'Descarga el STL y adjúntalo en WhatsApp al solicitar tu cotización.'}</p>
  ${colorButton}<button type="button" class="linebtn" id="saveForPrint">Descargar STL</button>` :
  `<details class="colorReview" ${original || makeColorFile ? 'open' : ''}>
-   <summary>${original ? 'Comparte el archivo original' : makeColorFile ? 'Envía el 3MF para conservar los colores' : 'Cómo enviar un modelo multicolor'}</summary>
-   <p>${makeColorFile ? 'Descarga el 3MF y adjúntalo por WhatsApp.' : 'Adjunta el original por WhatsApp. Para OBJ, incluye el MTL y las texturas en un ZIP.'} El STL del pedido solo guarda la forma.</p>
+   <summary>${original ? 'Comparte el archivo original' : makeColorFile ? '3MF y colores de referencia' : 'Cómo enviar un modelo multicolor'}</summary>
+   <p>${makeColorFile ? 'Adjunta el 3MF por WhatsApp e indica los colores. Comprueba el filamento de cada pieza antes de imprimir.' : 'Adjunta el original por WhatsApp. Para OBJ, incluye el MTL y las texturas en un ZIP.'} El STL del pedido solo guarda la forma.</p>
    ${colorButton}
    ${session?.customer ? '' : `<a class="linebtn" href="${whatsapp()}?text=${encodeURIComponent('Hola, IMPRETAM. Quiero cotizar una impresión con los colores de mi diseño.')}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp</a>`}
  </details>
  ${session?.customer ? `<div class="soFine"><button type="button" class="linebtn" id="prepareQuote">${i('MessageCircle',17)} Preparar cotización</button>
    <div role="status" id="preparedQuote"></div>
-   Guardamos el resumen en Mi cuenta sin subir tu modelo, enviar mensajes ni crear un pedido.</div>` : ''}
- ${r.active ? '' : demo()}<p class="soFine">${blob ? 'El STL se guarda en tu cuenta. ' : ''}El taller lo recibe al confirmar tu pedido.</p>`}
+   Guarda en Mi cuenta el resumen con el nombre, las medidas y el acabado, sin subir el modelo, enviar mensajes ni crear un pedido.</div>` : ''}
+ ${r.active ? '' : demo()}<p class="soFine">${blob
+   ? `Al guardar o agregar al carrito, se suben el STL, el nombre y los datos de la pieza al servidor para tu ${session?.customer ? 'cuenta' : 'sesión de invitado'}.`
+   : 'El carrito usará el STL que ya guardaste en el servidor.'} El pedido se registra al confirmar.</p>`}
  <div class="soError" role="alert"></div><div class="end">${blob && !quoteOnly ? `<button type="button" id="soSave" class="linebtn">${i('CloudUpload', 17)} Solo guardar STL</button>` : ''}<button class="btn">${i('ShoppingCart', 17)} Agregar al carrito</button></div>`
   loading.replaceWith(form)
   if (quoteOnly) $('#saveForPrint', d).onclick = () => download(blob, baseName + '.stl')
@@ -105,14 +107,15 @@ export async function selectPrint(meta, blob, makeColorFile) {
     if (el('color')) f.color = el('color').value
     f.qty = Number(el('qty').value)
     const valid = form.checkValidity()
-    $('#sub', d).textContent = valid ? money(cost(f, r)) : '—'
+    $('#sub', d).textContent = valid ? (quoteOnly ? 'Por cotizar' : money(cost(f, r))) : '—'
     $('#duration', d).textContent = 'Extrusión estimada · ' + (valid ? extrusionTime(f.volume, f.qty) : '—')
-    $('#formula', d).textContent =
-      money((f.mat === 'PLA' ? r.pla : r.petg) * 100) +
-      '/cm³ · Mínimo ' +
-      money(r.minimum * 100) +
-      ' por pieza' +
-      (f.nfc ? ' · NFC +' + money(r.nfc * 100) : '')
+    $('#formula', d).textContent = quoteOnly
+      ? 'Sin tarifa publicada. Solicita el precio con las medidas y el material.'
+      : money((f.mat === 'PLA' ? r.pla : r.petg) * 100) +
+        '/cm³ · Mínimo ' +
+        money(r.minimum * 100) +
+        ' por pieza' +
+        (f.nfc ? ' · NFC +' + money(r.nfc * 100) : '')
   }
   form.oninput = update
   update()

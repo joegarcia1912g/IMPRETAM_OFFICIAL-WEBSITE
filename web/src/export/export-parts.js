@@ -96,7 +96,7 @@ function separateUploaded(mesh) {
     )
   })
 }
-export function modelParts(model) {
+export function modelParts(model, { splitUploads = true } = {}) {
   model.updateMatrixWorld(true)
   let meshes = []
   model.traverse((m) => {
@@ -113,6 +113,7 @@ export function modelParts(model) {
     if (model.userData?.palette) layers[1].name = 'Tono 1'
     meshes = layers
   } else if (
+    splitUploads &&
     meshes.length === 1 &&
     !meshes[0].name &&
     !meshes[0].geometry.index &&

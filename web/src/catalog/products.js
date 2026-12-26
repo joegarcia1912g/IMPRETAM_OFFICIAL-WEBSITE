@@ -68,17 +68,29 @@ export function preparePart(part) {
   }
 }
 
+// Built-in parts share their description. The panel supplies a full record per SKU.
+export function productDetails(product, option) {
+  return product.dynamic && option ? option : product
+}
+
+const hasTerm = (text, term) => term === 'pla' ? /\bpla\b/.test(text) : text.includes(term)
+
 // Match a query against one variant at a time. For example, an inox 0.2 mm
 // option and a hardened 0.4 mm option do not constitute an inox 0.4 mm part.
 export function findPart(part, terms) {
+  if (part.dynamic && part.options.length) {
+    const query = terms.join(' ')
+    if (!query) return part.featured ? part.options.findIndex((o) => o.featured) : 0
+    const exact = part.options.findIndex((o) => normalizeProduct(o.sku) === query)
+    if (exact >= 0) return exact
+  }
   if (terms.length === 1 && references.has(terms[0])) {
     if (part.sku?.toLowerCase() === terms[0]) return 0
     return part.options.findIndex((o) => o.sku.toLowerCase() === terms[0])
   }
-  if (terms.includes('pla') && !/\bpla\b/.test(part.base)) return -1
-  const remaining = terms.filter((t) => !part.base.includes(t))
+  const remaining = terms.filter((t) => !hasTerm(part.base, t))
   if (!remaining.length) return 0
-  return part.variants.findIndex((v) => remaining.every((t) => v.includes(t)))
+  return part.variants.findIndex((v) => remaining.every((t) => hasTerm(v, t)))
 }
 
 // A variant can override the product's price or delivery estimate.
@@ -103,12 +115,13 @@ export function showcase(rows) {
 
 export function quoteLink(p, option) {
   const sku = option?.sku || p.sku
-  const details = [p.spec, option?.label, sku && 'Ref. ' + sku].filter(Boolean).join(' · ')
+  const item = productDetails(p, option)
+  const details = [item.spec, option?.label, sku && 'Ref. ' + sku].filter(Boolean).join(' · ')
   return (
     whatsapp() + '?text=' +
     encodeURIComponent(
       'Hola IMPRETAM, ¿me confirman el precio, la disponibilidad y el plazo de entrega de ' +
-        p.name + ' (' + details + ')?',
+        item.name + ' (' + details + ')?',
     )
   )
 }

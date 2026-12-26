@@ -2,6 +2,7 @@ import { Box3, Group, Vector3 } from 'three'
 import { models } from '../editor/editor.js'
 import { viewer } from '../editor/viewer.js'
 import { createEngine, releaseModel } from '../engines/studio.js'
+import { quoteOnly } from '../shop/pages.js'
 import { printEstimate } from '../shop/estimate.js'
 
 async function flexiSample(signal) {
@@ -83,7 +84,7 @@ export async function showPreview(panel, id, signal) {
   // Draw the part before running the more expensive volume calculation.
   requestAnimationFrame(() => {
     if (panel.isConnected && !signal.aborted)
-      panel.querySelector('.toolSize').insertAdjacentHTML('afterend', printEstimate(model))
+      panel.querySelector('.toolSize').insertAdjacentHTML('afterend', printEstimate(model, quoteOnly))
   })
   stage.onpointerdown = () => play(false)
   spin.onclick = () => play(!frame)

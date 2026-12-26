@@ -1,4 +1,6 @@
-import { whatsapp } from '../shared/contact.js'
+import { quoteOnly } from '../shop/pages.js'
+const contactPath = import.meta.env.BASE_URL === '/' ? '/contacto' : './contacto.html'
+import { whatsapp, phoneLabel } from '../shared/contact.js'
 import { $, i, modal, norm, matchesSearch, jump, esc } from '../shared/common.js'
 import { apps, picture } from '../tools/catalog.js'
 import { searchProducts } from './store-catalog.js'
@@ -36,10 +38,11 @@ export function findAnything() {
       .map(([id,name,icon])=>`<a href="#${id}">${i(icon,19)}${esc(name)}</a>`)
     let products = []
     if (q) {
+      hits.textContent = 'Buscando…'
       try { products = await searchProducts(q) } catch {
         products = []
       }
-      if (current !== revision || !d.open) return
+      if (current !== revision || !d.open || !input.isConnected) return
     }
     const goods = products.slice(0,6).map(p=>
       `<a href="#tienda/${p.category}/${encodeURIComponent(p.term)}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.img)}" alt=""><span>${esc(p.name)}<small>${esc(p.spec)}</small></span></a>`)
@@ -52,24 +55,30 @@ export function findAnything() {
       || '<p>Sin coincidencias. Prueba con «PLA», «alien» o «costos».</p>'
       : group('Explorar',shortcuts.slice(0,4)) + group('Accesos rápidos',shortcuts.slice(4,9))
   }
-  input.oninput = show
+  let pending = show()
+  input.oninput = () => {
+    pending = show()
+  }
   input.onkeydown = e => {
     if(e.key === 'ArrowDown' && $('a',hits)) {e.preventDefault(); $('a',hits).focus()}
   }
-  $('form',d).onsubmit = e => {
+  $('form',d).onsubmit = async e => {
     e.preventDefault()
+    const current = revision
+    await pending
+    if (current !== revision || !d.open || !input.isConnected) return
     if (productResults) {
       d.close()
       jump(productResults)
     } else $('a',hits)?.click()
   }
-  show()
   input.focus()
 }
 
 export function siteFooter(logo) {
   return `<div class="wrap itFoot"><div>${logo}<p>Taller de impresión 3D · México</p>
-    <a href="${whatsapp()}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp del taller</a></div>
+    <a href="${whatsapp()}" target="_blank" rel="noopener noreferrer">${i('MessageCircle',17)} WhatsApp${quoteOnly ? ' · ' + phoneLabel : ' del taller'}</a>
+    ${quoteOnly ? '<a href="' + contactPath + '">Contacto</a>' : ''}</div>
     <div><strong>Tienda</strong>${storeSections().map(([id,label])=>`<a href="#tienda/${id}">${esc(label)}</a>`).join('')}<a href="#mayoreo">Programa de mayoreo</a><a href="#mayoreo/reventa">Paquetes para revender</a></div>
     <div><strong>Mi espacio</strong><a href="#proyectos">Mis diseños</a><a href="#archivos">Mis archivos STL</a><a href="#pedidos">Mis pedidos</a><a href="#favoritos">Favoritos</a></div>
     <div><strong>Recursos</strong><a href="#apps">Herramientas</a><a href="#revisar-stl">Revisar STL</a><a href="#aprende">Academia 3D</a><a href="#preguntas">Preguntas frecuentes</a><button id="notices">Créditos</button></div>

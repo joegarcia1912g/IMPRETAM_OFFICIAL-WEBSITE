@@ -1,3 +1,4 @@
+import { whatsapp } from '../shared/contact.js'
 import {
   createElement,
   ArrowLeft,
@@ -151,7 +152,7 @@ const result = (label, figure, suffix, tone = '') => `<div class="mx-total ${ton
 function costSummary(v) {
   const c = calculateCost(v)
   const quote = [
-    'Cotización de impresión 3D',
+    'Simulación personal con valores editables. No es una tarifa de IMPRETAM.',
     'Cantidad de piezas · ' + num(v.qty),
     'Precio por pieza · ' + mxn(c.price) + ' MXN',
     'Total estimado · ' + mxn(c.total) + ' MXN',
@@ -171,9 +172,9 @@ function costSummary(v) {
       ${row('Material para el pedido', precise(c.grams * v.qty) + ' g')}
       ${row('Consumo eléctrico del pedido', precise(c.energy * v.qty) + ' kWh')}
       <div class="mx-actions">
-        <button class="mx-btn mx-main" type="button" data-copy>${icon(Copy, 16)} Copiar cotización</button>
+        <button class="mx-btn mx-main" type="button" data-copy>${icon(Copy, 16)} Copiar simulación</button>
         <button class="mx-btn" type="button" data-download>${icon(Download, 16)} Descargar</button>
-        <a class="mx-btn" href="https://wa.me/?text=${encodeURIComponent(quote)}" target="_blank" rel="noopener noreferrer">${icon(MessageCircle, 16)} WhatsApp</a>
+        <a class="mx-btn" href="${whatsapp()}?text=${encodeURIComponent(quote)}" target="_blank" rel="noopener noreferrer">${icon(MessageCircle, 16)} WhatsApp</a>
       </div>
       <div role="status" class="mx-status"></div>`,
   }
@@ -243,17 +244,17 @@ async function copyQuote(quote, area) {
   const status = area.querySelector('.mx-status')
   try {
     await navigator.clipboard.writeText(quote)
-    status.textContent = 'Cotización copiada'
+    status.textContent = 'Simulación copiada'
   } catch {
     const fallback = document.createElement('textarea')
     fallback.value = quote
     fallback.readOnly = true
-    fallback.setAttribute('aria-label', 'Cotización para copiar')
+    fallback.setAttribute('aria-label', 'Simulación para copiar')
     status.textContent = 'Copia el texto seleccionado'
     status.append(fallback)
     fallback.select()
     try {
-      if (document.execCommand('copy')) status.textContent = 'Cotización copiada'
+      if (document.execCommand('copy')) status.textContent = 'Simulación copiada'
     } catch {
       /* manual copy */
     }
@@ -262,7 +263,7 @@ async function copyQuote(quote, area) {
 function saveQuote(quote) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob(['\uFEFF', quote], { type: 'text/plain;charset=utf-8' }))
-  link.download = 'cotizacion-impresion-3d.txt'
+  link.download = 'simulacion-impresion-3d.txt'
   document.body.append(link)
   link.click()
   link.remove()
@@ -292,8 +293,9 @@ export function mountCosts(root, initial = 'costos') {
         <h2>${t.title}</h2>
         <button class="mx-link" type="button" data-reset title="Restablecer valores iniciales">${icon(RotateCcw, 15)} Restablecer</button>
       </div>
+      <p class="mx-intro"><strong>Simulación personal.</strong> Los valores iniciales son ejemplos. No representan precios de IMPRETAM.</p>
       <p class="mx-intro">${t.intro}</p>
-      ${tab === 'ganancia' ? `<button class="mx-link mx-import" type="button" data-import>${icon(ArrowRight, 15)} Usar mi cotización de Costos</button>` : ''}
+      ${tab === 'ganancia' ? `<button class="mx-link mx-import" type="button" data-import>${icon(ArrowRight, 15)} Usar mi simulación de Costos</button>` : ''}
       <div class="mx-fields">
         ${t.fields
           .map(

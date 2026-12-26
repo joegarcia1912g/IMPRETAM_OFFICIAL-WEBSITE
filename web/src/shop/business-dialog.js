@@ -1,4 +1,5 @@
 import { esc, i, modal } from '../shared/common.js'
+import { quoteOnly } from './pages.js'
 import { businessRequest } from './business-request.js'
 
 const titles = {
@@ -14,12 +15,12 @@ export function contactBusiness(kind, options = {}) {
   const title=titles[kind]
   const d=modal(title,`<form class="bizForm">
     ${pack ? `<div class="bizSelection"><b>${esc(options.pack)} · ${options.quantity} unidades</b>
-      <p>Presupuesto de ${esc(options.budget)}. El taller confirma el precio final.</p></div>` : ''}
+      <p>${options.budget ? 'Presupuesto de ' + esc(options.budget) : 'Por cotizar'}. El taller confirma el precio final.</p></div>` : ''}
     ${account ? `<div class="bizPair">
       <label>Tu nombre<input name="name" maxlength="80" required autocomplete="name"></label>
       <label>Negocio (opcional)<input name="business" maxlength="100" autocomplete="organization"></label>
     </div>
-    <label>¿Cuánto compras al mes?<input name="volume" maxlength="80" placeholder="Ej. 15 bobinas o $4,500 MXN" required></label>` : ''}
+    <label>¿Cuánto compras al mes?<input name="volume" maxlength="80" placeholder="Ej. 15 bobinas" required></label>` : ''}
     ${!pack ? `<label>${quote ? '¿Qué necesitas y cuántas piezas?' : '¿Qué productos compras o quieres vender?'}
       <textarea name="note" rows="3" maxlength="400" required placeholder="Ej. 10 bobinas de PLA negro y 5 de PLA rojo"></textarea></label>` : ''}
     ${!quote ? `<label>¿Dónde vendes? (opcional)
@@ -49,7 +50,7 @@ export function contactBusiness(kind, options = {}) {
     const error=form.querySelector('[data-error]')
     error.textContent=''
     try {
-      const {message,href}=businessRequest({...options,...fields,kind,account:fields.useAccount ? options.account : ''})
+      const {message,href}=businessRequest({...options,...fields,kind,account:fields.useAccount ? options.account : ''}, quoteOnly)
       preview.textContent=message
       send.href=href
       form.hidden=true

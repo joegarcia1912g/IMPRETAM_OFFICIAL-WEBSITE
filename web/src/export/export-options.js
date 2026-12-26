@@ -1,9 +1,12 @@
-import { $, $$, i, modal, download, toast } from '../shared/common.js'
+import { $, $$, esc, i, modal, download, toast } from '../shared/common.js'
 import { stl, mf, stlZip } from './export.js'
+import { partFilaments } from './export-colors.js'
+import { modelParts } from './export-parts.js'
 import { mountSlicer } from './slicer.js'
 
+const modelDescription = 'Piezas con nombre y colores de referencia.'
 const formats = [
-  ['3mf', '3MF', 'Modelo con colores de referencia y piezas con nombre.', 'Layers'],
+  ['3mf', '3MF', modelDescription, 'Layers'],
   [
     'zip',
     'ZIP de archivos STL',
@@ -12,6 +15,20 @@ const formats = [
   ],
   ['stl', 'STL', 'Toda la geometría en un solo archivo, sin color.', 'Box'],
 ]
+
+function filamentGuide(model) {
+  // A single uniform upload can only yield one color, even if it has many shells.
+  const groups = partFilaments(modelParts(model, { splitUploads: false }))
+  if (!groups) return ''
+  const rows = Array.from(groups, ([hex, names], i) =>
+    `<li><span style="background:${hex}" aria-hidden="true"></span><code>${hex}</code>
+      <strong>F${i + 1}</strong> ${esc(names.join(', '))}</li>`,
+  )
+  return `<h3>Filamentos por pieza</h3><ul>${rows.join('')}</ul>
+    <p>Si todo aparece con el filamento 1, añade hasta tener ${groups.size} filamentos en el proyecto.
+    En <b>Preparar → Objetos</b>, despliega el modelo y haz clic derecho en cada pieza → <b>Cambiar filamento</b>.</p>`
+}
+
 export function exportOptions({ model, prefix, info, title, onProject, onQuote, original }) {
   const actions = onQuote
     ? `<div class="exportActions">
@@ -34,6 +51,7 @@ export function exportOptions({ model, prefix, info, title, onProject, onQuote, 
     ${actions}
     <div id="exportFiles" ${onQuote ? 'hidden' : ''}>
     <div data-laminador></div>
+    <div data-filaments hidden></div>
     <h3>Descargar gratis</h3>
     ${formats.map(([format, label, desc, icon]) => `<button type="button" class="format" data-format="${format}">${i(icon, 23)}<span><b>${label}</b>${desc}</span>${i('Download', 18)}</button>`).join('')}
     <p class="exportErr" role="alert" hidden></p>
@@ -55,13 +73,20 @@ export function exportOptions({ model, prefix, info, title, onProject, onQuote, 
       toggle.setAttribute('aria-expanded', String(!files.hidden))
     }
   }
+  const guide = $('[data-filaments]', d)
+  let guideHtml
   const slicer = mountSlicer($('[data-laminador]', d), {
     getFile: (key) => mf(model, key),
     original,
     onSelect: (key, full) => {
       $('[data-format="3mf"] span', d).innerHTML = full
         ? '<b>3MF original</b>Proyecto completo sin cambios.'
-        : '<b>3MF</b>Diseño actual con colores y piezas con nombre.'
+        : `<b>3MF</b>${modelDescription}`
+      if (key === 'bambu' && !full && guideHtml === undefined) {
+        guideHtml = filamentGuide(model)
+        guide.innerHTML = guideHtml
+      }
+      guide.hidden = full || key !== 'bambu' || !guideHtml
     },
   })
   const err = $('.exportErr', d)

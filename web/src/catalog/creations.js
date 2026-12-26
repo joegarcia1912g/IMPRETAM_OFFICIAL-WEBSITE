@@ -17,6 +17,7 @@ export const designs = [
 
 export const designKeywords = d => [
   'llaveros impresos creaciones impretam diseños stl impresion 3d espacial', d.name, d.type, d.terms,
+  catalogSku(d, 'pieza'), catalogSku(d, 'stl'),
 ].join(' ')
 
 // El precio de la pieza impresa y la licencia del archivo STL son independientes.

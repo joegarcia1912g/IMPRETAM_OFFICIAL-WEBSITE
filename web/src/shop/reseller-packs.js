@@ -31,8 +31,8 @@ export const products = [
   ...rolls.map(roll => ({ sku: catalogSku(roll), name: roll.name, detail: 'Bobina · 1.75 mm' })),
 ]
 
-export function packSelection(contents, budget) {
-  if (!Number.isSafeInteger(budget) || budget < 1 || budget > 9999999)
+export function packSelection(contents, budget, optionalBudget = false) {
+  if (!(optionalBudget && budget === null) && (!Number.isSafeInteger(budget) || budget < 1 || budget > 9999999))
     throw Error('Indica un presupuesto en pesos enteros de 1 a 9,999,999.')
   const rows = products.flatMap(({sku,name,detail}) => {
     const qty = contents[sku] ?? 0

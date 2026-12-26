@@ -198,6 +198,12 @@ export async function readProject(file) {
 
 let queued
 let serial = 0
+// Pass the design to the next editor in memory, without putting names in the URL.
+export function startDesign(id, params) {
+  const p = generatorParams(id, params)
+  queued = { id, p, uid: 'nuevo-' + ++serial }
+  jump('#crear/' + id + '/' + queued.uid)
+}
 export function takeProject(id, uid) {
   if (!queued || id !== queued.id || uid !== queued.uid) return null
   const current = queued

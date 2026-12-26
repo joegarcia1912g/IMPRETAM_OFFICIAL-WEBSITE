@@ -3,6 +3,7 @@ import { appMenu, mountAppMenu } from './app-menu.js'
 import { findAnything, siteFooter } from '../catalog/storefront.js'
 import './navigation.css'
 import { updateCart } from '../shop/session.js'
+import { fileStorage } from '../shop/pages.js'
 import { newsletter, bindNewsletter } from '../shop/newsletter.js'
 
 import logoImpretam from '../assets/impretam.png'
@@ -31,7 +32,7 @@ function nav() {
   $('#notices').onclick = () => {
     const dialog = modal(
       'Acerca de IMPRETAM',
-      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Los diseños, favoritos y preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. Mis archivos y Mis pedidos se guardan en tu cuenta al usar la tienda.</p><p>Las imágenes de las herramientas son ejemplos generados con IA. El visor muestra el modelo que vas a descargar. Las llaves, argollas, interruptores y otros accesorios se consiguen por separado.</p><details><summary>Licencias de código y tipografías</summary><div class="credits" aria-busy="true">Cargando créditos…</div></details>`,
+      `<p>IMPRETAM es un taller independiente para diseñar y cotizar impresiones. Mis diseños, los favoritos y las preferencias se guardan en tu navegador. Al borrar los datos del sitio se perderán los ajustes locales. ${fileStorage}</p><p>Las imágenes de las herramientas son ejemplos generados con IA. El visor muestra el modelo que vas a descargar. Las llaves, argollas, interruptores y otros accesorios se consiguen por separado.</p><details><summary>Licencias de código y tipografías</summary><div class="credits" aria-busy="true">Cargando créditos…</div></details>`,
     )
     const details = $('details', dialog)
     const credits = $('.credits', details)
@@ -90,11 +91,4 @@ function closeNav(mobile = true) {
     $('#hamb').setAttribute('aria-expanded', 'false')
   }
 }
-const favicon = document.createElement('link')
-favicon.rel = 'icon'
-favicon.href =
-  'data:image/svg+xml,' +
-  encodeURIComponent(mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
-document.head.append(favicon)
-
 export { nav, closeNav, logo }

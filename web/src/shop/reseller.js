@@ -9,10 +9,12 @@ import { packs as defaultPacks, products, packSelection, appendPack } from './re
 import { publishedPacks } from '../site.js'
 import { contactBusiness } from './business-dialog.js'
 
-const spools = import.meta.glob('../assets/store/pla-*.jpg',{eager:true,query:'?url',import:'default'})
+import { quoteOnly } from './pages.js'
+import { storePhoto } from '../catalog/store-photos.js'
+
 const photos = new Map([
   ...designs.map(d=>[catalogSku(d,'pieza'),d.img]),
-  ...rolls.map(r=>[catalogSku(r),spools['../assets/store/'+r.file]]),
+  ...rolls.map(r=>[catalogSku(r),storePhoto(catalogSku(r))]),
 ])
 const previews = {
   inicio:['LLAVERO-NAVE-PIEZA','LLAVERO-PIXEL-PIEZA','LLAVERO-LUMA-PIEZA'],
@@ -32,7 +34,7 @@ function picker(pack) {
       <strong>${esc(pack.title)}</strong>
       <span class="bizUnits">${esc(pack.description)}</span>
       <span class="bizHint">${esc(pack.hint)}</span>
-      <span class="bizAmount">Presupuesto sugerido <b>${money(pack.budget)} MXN</b></span>
+      <span class="bizAmount">${quoteOnly ? 'Por cotizar' : 'Presupuesto sugerido ' + money(pack.budget) + ' MXN'}</span>
     </span>
   </button>`
 }
@@ -66,8 +68,8 @@ export function mountReseller(host) {
       </section>
       <aside class="bizCard bizSummary">
         <div class="bizLine"><h2 data-title></h2><span data-qty></span></div>
-        <label for="bizBudget">Tu presupuesto</label>
-        <div class="bizBudget"><span>$</span><input type="number" id="bizBudget" inputmode="numeric" required min="1" max="9999999" step="1"><span>MXN</span></div>
+        <label for="bizBudget">Tu presupuesto${quoteOnly ? ' (opcional)' : ''}</label>
+        <div class="bizBudget"><span>$</span><input type="number" id="bizBudget" inputmode="numeric" ${quoteOnly ? '' : 'required'} min="1" max="9999999" step="1"><span>MXN</span></div>
         <div aria-live="polite" data-estimate></div>
         <p class="bizQuiet">El presupuesto es una referencia. Confirmamos precio, existencias y envío por WhatsApp.</p>
         <p data-error role="alert"></p>
@@ -102,7 +104,8 @@ export function mountReseller(host) {
     error.textContent=''
     selection=undefined
     try {
-      selection=packSelection(contents,budget.valueAsNumber)
+      const optional = quoteOnly && !budget.value && !budget.validity.badInput
+      selection=packSelection(contents, optional ? null : budget.valueAsNumber, quoteOnly)
     } catch (err) {error.textContent=err.message}
     cart.disabled=contact.disabled=!selection
     q('[data-qty]').textContent=selection ? selection.quantity+' '+(selection.quantity===1?'unidad':'unidades') : ''
@@ -114,7 +117,7 @@ export function mountReseller(host) {
       estimate.textContent='Precio por cotizar'
     } else {
       estimate.textContent='Referencia del catálogo · '+money(summary.subtotal/100)+' MXN'
-      if (summary.subtotal>selection.budget*100) estimate.textContent+=' · Supera tu presupuesto'
+      if (selection.budget!==null && summary.subtotal>selection.budget*100) estimate.textContent+=' · Supera tu presupuesto'
     }
   }
 
@@ -123,7 +126,7 @@ export function mountReseller(host) {
     for (const button of host.querySelectorAll('[data-pack]')) {
       button.setAttribute('aria-pressed',String(button.dataset.pack===pack.id))
     }
-    budget.value=pack.budget
+    budget.value=quoteOnly ? '' : pack.budget
     q('[data-title]').textContent=pack.title
     q('[data-rows]').innerHTML=products.filter(p=>pack.contents[p.sku]).map(p=>row(p,pack.contents[p.sku])).join('')
     const extras=products.filter(p=>!pack.contents[p.sku])
@@ -158,7 +161,7 @@ export function mountReseller(host) {
       } catch (err) {error.textContent=err.message}
     }
     if (button===contact && selection) contactBusiness('reseller',{
-      pack:active.title, quantity:selection.quantity, budget:money(selection.budget)+' MXN',contents:selection.contents,
+      pack:active.title, quantity:selection.quantity, budget:selection.budget===null?'':money(selection.budget)+' MXN',contents:selection.contents,
     })
   }
   choose(packs[0])

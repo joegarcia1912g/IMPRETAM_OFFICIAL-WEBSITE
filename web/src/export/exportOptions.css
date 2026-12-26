@@ -34,6 +34,26 @@ dialog:has(.exportPanel) {
 }
 .exportPanel [hidden], .exportPanel [data-laminador] p:empty { display: none }
 .exportPanel [data-laminador] { margin-bottom: 12px }
+.exportPanel [data-filaments] ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.exportPanel [data-filaments] li {
+  display: grid;
+  grid-template-columns: 15px 8ch 3ch minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  padding: 3px 0;
+}
+.exportPanel [data-filaments] li span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  align-self: center;
+}
 .exportPanel [data-laminador] .launchSlicer {
   color: var(--accent);
   background: var(--soft);
