@@ -12,24 +12,29 @@ import { i, modal, matchesSearch, esc } from '../shared/common.js'
 import { catalogSku, catalogState, originalSku, stockError } from './catalog-pricing.js'
 import { customProducts, originalParts, stateText, mountNotify, storeSections, placeholder } from './store-stock.js'
 import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
-import { storePhoto } from './store-photos.js'
+import { storePhoto, storeThumbnail } from './store-photos.js'
 import './storeCatalog.css'
 import { mountVisualSearch } from './visual-search.js'
-import { creationCards, bindCollection, designs, designKeywords, visibleDesign } from './creations.js'
+import { creationCards, bindCollection, designs, designPreview, designKeywords, visibleDesign } from './creations.js'
 
 const categoryList = () => [
   ['todo', 'Todo', 'LayoutGrid'],
   ...storeSections().map(([id, label, , icon]) => [id, label, icon]),
 ]
 const pageSize = 24
-function photo(p, option) {
+function photo(p, option, resolve = storeThumbnail) {
   if (p.dynamic) return (option||p).photos?.[0]||placeholder
-  return storePhoto(catalogSku(p, option)) || placeholder
+  return resolve(catalogSku(p, option)) || placeholder
 }
 
 function onImageError(event) {
   const image = event.target
   if (image.tagName !== 'IMG') return
+  if (image.dataset.full) {
+    image.src = image.dataset.full
+    delete image.dataset.full
+    return
+  }
   const area = image.closest('.scPhoto, .scZoom')
   if (!area) return
   area.classList.add('scNoPhoto')
@@ -73,7 +78,7 @@ function preview(rows, index, position) {
       </select></label>`
       : ''
     pane.innerHTML = `<button class="scZoom" aria-label="Ampliar foto" aria-pressed="false">
-      <img referrerpolicy="no-referrer" src="${esc(photo(p, choice))}" alt="${esc(initialItem.name)}"><span>${i('ZoomIn', 20)}</span></button>
+      <img referrerpolicy="no-referrer" src="${esc(photo(p, choice, storePhoto))}" alt="${esc(initialItem.name)}"><span>${i('ZoomIn', 20)}</span></button>
       <div class="scDetails" aria-live="polite">
       ${p.family ? `<small>${esc(p.family)}</small>` : ''}
       <strong data-name>${esc(initialItem.name)}</strong>
@@ -136,7 +141,7 @@ function preview(rows, index, position) {
         setZoom(false)
         zoom.disabled = false
         zoom.classList.remove('scNoPhoto')
-        zoom.querySelector('img').src = photo(p, choice)
+        zoom.querySelector('img').src = photo(p, choice, storePhoto)
         pane.querySelector('code').textContent = choice.sku
         updatePrice()
       }
@@ -185,7 +190,7 @@ const productIndex = [
     name: d.name,
     category: 'creaciones',
     term: d.name,
-    img: d.img,
+    img: designPreview(d),
     spec: 'Llavero · ' + d.type,
     words: designKeywords(d),
   })),
@@ -217,7 +222,7 @@ export function shopShortcut(categories) {
   const defaults = [
     ['filamentos', 'Filamentos', 'Bobinas de PLA', photo(rolls[0])],
     ['repuestos', 'Refacciones y accesorios', 'Piezas para impresoras', storePhoto('FAH001')],
-    ['creaciones', 'Diseños', 'Llaveros y archivos STL', designs[0].img],
+    ['creaciones', 'Diseños', 'Llaveros y archivos STL', designPreview(designs[0])],
   ]
   const available=storeSections()
   const links=(categories||defaults.map(d=>d[0])).flatMap(id=>{
@@ -241,6 +246,8 @@ function supplyCard(p, idx, option) {
   const choice = p.options?.[option]
   const ref = choice?.sku || p.sku
   const item = productDetails(p, choice)
+  const preview = photo(p, choice)
+  const full = photo(p, choice, storePhoto)
   const label = esc(item.name)
   const spec = esc(item.spec)
   const cta = !choice && (p.free || stateText(p)==='Agotado')
@@ -250,7 +257,7 @@ function supplyCard(p, idx, option) {
     : `<button class="scChoose" data-add-supply="${idx}" aria-label="Agregar ${label} al carrito">${i('ShoppingCart', 16)} Agregar</button>`
   return `<article class="scCard">
       <button data-product="${idx}" aria-label="Ver ${label}, ${spec}">
-        <span class="scPhoto"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(photo(p, choice))}" alt="${label}"><span>${i('ZoomIn', 16)}</span></span>
+        <span class="scPhoto"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${esc(preview)}"${preview !== full ? ` data-full="${esc(full)}"` : ''} alt="${label}"><span>${i('ZoomIn', 16)}</span></span>
         ${ref ? `<small class="scRef">${esc(ref)}${choice ? ' · ' + esc(choice.label) : ''}</small>` : ''}
         <strong>${p.hex ? `<span class="scColor" style="background:${p.hex}"></span>` : ''}${label}</strong>
         <span class="scSpec">${spec}</span>

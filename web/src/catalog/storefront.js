@@ -3,6 +3,7 @@ const contactPath = import.meta.env.BASE_URL === '/' ? '/contacto' : './contacto
 import { whatsapp, phoneLabel } from '../shared/contact.js'
 import { $, i, modal, norm, matchesSearch, jump, esc } from '../shared/common.js'
 import { apps, picture } from '../tools/catalog.js'
+import { loadCatalogPrices } from './catalog-pricing.js'
 import { searchProducts } from './store-catalog.js'
 import './storefront.css'
 
@@ -25,6 +26,7 @@ export function findAnything() {
     <label>${i('Search',20)}<input type="search" aria-label="Productos y herramientas" placeholder="Producto, modelo o herramienta" autocomplete="off"></label>
     <div class="itHits" aria-live="polite"></div></form>`)
   const input = $('input',d), hits = $('.itHits',d)
+  const ready = quoteOnly && loadCatalogPrices({ reuse: true })
   let productResults
   let revision = 0
   async function show() {
@@ -34,6 +36,8 @@ export function findAnything() {
     const terms = q.split(/\s+/)
     const match = value=>matchesSearch(value,terms)
     const group = (title,rows)=>rows.length ? '<h3>'+title+'</h3>'+rows.join('') : ''
+    if (ready) await ready
+    if (current !== revision || !d.open || !input.isConnected) return
     const shortcuts = routes().filter(([id,name,,words])=>match([id,name,words].join(' ')))
       .map(([id,name,icon])=>`<a href="#${id}">${i(icon,19)}${esc(name)}</a>`)
     let products = []

@@ -6,7 +6,7 @@ import { updateCart } from '../shop/session.js'
 import { fileStorage } from '../shop/pages.js'
 import { newsletter, bindNewsletter } from '../shop/newsletter.js'
 
-import logoImpretam from '../assets/impretam.png'
+import logoImpretam from '../assets/impretam-nav.webp'
 const mark = `<svg class="logotipo" viewBox="397 434 866 733" width="62" height="53" aria-hidden="true"><image width="1600" height="1600" href="${logoImpretam}"/></svg>`
 const logo = `<a href="#inicio" class="brand" aria-label="IMPRETAM Inicio">${mark}<span>IMPRETAM</span></a>`
 const shortcut = (href, ic, t) => `<a href="#${href}">${i(ic, 17)}${t}</a>`

@@ -499,7 +499,7 @@ export function flex(root, uid, logo) {
     timer = setTimeout(() => {
       try {
         worker = new Motor()
-        worker.onerror = (e) => {
+        worker.onerror = () => {
           if (ticket === rev && !dead)
             fail('No se pudo iniciar el motor 3D. Recarga la página en Chrome, Safari o Edge.')
         }

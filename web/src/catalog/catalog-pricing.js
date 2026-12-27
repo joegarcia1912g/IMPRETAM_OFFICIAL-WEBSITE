@@ -49,30 +49,44 @@ async function publicFile(path) {
   return response.json()
 }
 
-export async function loadCatalogPrices() {
+// Only the public JSON pair is shared. Entering the store or cart still revalidates.
+let pending
+let freshUntil = 0
+export function loadCatalogPrices({ reuse = false } = {}) {
+  if (import.meta.env?.MODE !== 'production') return loadServerCatalog()
+  if (pending) return pending
+  if (reuse && Date.now() < freshUntil) return Promise.resolve()
+  freshUntil = 0
+  pending = loadPublicCatalog().finally(() => { pending = null })
+  return pending
+}
+
+async function loadPublicCatalog() {
+  rates = new Map()
+  try {
+    const [data, prices] = await Promise.all([
+      publicFile('./catalogo.json').then(parseStaticCatalog),
+      publicFile('./precios.json').catch(() => null),
+    ])
+    if (data?.items.some(p => p.builtin && !p.photos.length)) {
+      const { restoreOriginalPhotos } = await import('./static-photos.js')
+      await restoreOriginalPhotos(data.items)
+    }
+    catalog = data && indexCatalog(data)
+    if (prices && typeof prices === 'object' && !Array.isArray(prices)) {
+      rates = parseStaticPrices(prices, data)
+      freshUntil = Date.now() + 30_000
+    }
+  } catch {
+    // Never restore hidden products when the visibility file is missing or damaged.
+    catalog = { ...indexCatalog({ categories: [], originalSkus: [] }), unavailable: true }
+  }
+}
+
+async function loadServerCatalog() {
   const stamp = ++version
   rates = new Map()
   membership = null
-  if (import.meta.env?.MODE === 'production') {
-    try {
-      const [data, prices] = await Promise.all([
-        publicFile('./catalogo.json').then(parseStaticCatalog),
-        publicFile('./precios.json').catch(() => ({})),
-      ])
-      if (data?.items.some(p => p.builtin && !p.photos.length)) {
-        const { restoreOriginalPhotos } = await import('./static-photos.js')
-        await restoreOriginalPhotos(data.items)
-      }
-      if (stamp !== version) return
-      catalog = data && indexCatalog(data)
-      if (prices && typeof prices === 'object' && !Array.isArray(prices))
-        rates = parseStaticPrices(prices, data)
-    } catch {
-      // Never restore hidden products when the visibility file is missing or damaged.
-      if (stamp === version) catalog = { ...indexCatalog({ categories: [], originalSkus: [] }), unavailable: true }
-    }
-    return
-  }
   try {
     const response = await fetch('/api/catalog', {
       cache: 'no-store',

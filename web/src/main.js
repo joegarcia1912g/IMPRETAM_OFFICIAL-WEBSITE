@@ -130,8 +130,8 @@ async function render() {
         // Keep the previous grid until the next category is ready. mountCatalog handles retries.
         const needsParts = switchingCategory && (!k || k === 'todo' || k === 'repuestos')
         ;[tools] = await Promise.all([
-          loadWorkshop(),
-          loadCatalogPrices(),
+          page === 'tienda' ? import('./shop/shop-shell.js') : loadWorkshop(),
+          loadCatalogPrices({ reuse: switchingCategory }),
           needsParts && loadParts().catch(() => null),
         ])
       } else tools = reviewing ? await import('./tools/stl-check.js') : await loadWorkshop()
@@ -156,8 +156,9 @@ async function render() {
     cleanup = edit(root, k, uid)
   else if (['costos', 'ganancia', 'velocidad', 'filamento'].includes(page)) mountCosts(root, page)
   else if (page === 'aprende') mountLearn(root, k)
+  else if (page === 'tienda') tools.mountStore(root, k, uid)
   else if (pages[page] && Object.hasOwn(pages, page))
-    cleanup = shop(root, page, k, { pickProject, modelPicker, term: uid })
+    cleanup = shop(root, page, k, { pickProject, modelPicker })
   else if (page === 'apps') catalog(k)
   else if (page === 'buscar') {
     let q = ''

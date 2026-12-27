@@ -2,6 +2,7 @@ import { whatsapp } from '../shared/contact.js'
 import { i, modal, matchesSearch, esc } from '../shared/common.js'
 import { productOffer } from './products.js'
 import { catalogSku, originalSku } from './catalog-pricing.js'
+import { storeThumbnail } from './store-photos.js'
 import { keychainNames } from './catalog-keys.js'
 import { addCatalogItem, catalogPrice, quantityAfterAdd } from './cart-controls.js'
 import luma from '../assets/creations/Luma.webp'
@@ -15,6 +16,7 @@ export const designs = [
   {name:keychainNames[2], type:'Robot', size:'40.9 × 38.4', img:pixel, terms:'bot naranja'},
 ]
 
+export const designPreview = d => storeThumbnail(d.name, d.img)
 export const designKeywords = d => [
   'llaveros impresos creaciones impretam diseños stl impresion 3d espacial', d.name, d.type, d.terms,
   catalogSku(d, 'pieza'), catalogSku(d, 'stl'),
@@ -32,7 +34,7 @@ export function creationCards(terms) {
   const matches = designs.filter(d=>visibleDesign(d)&&matchesSearch(designKeywords(d), terms))
   return matches.map(d=>`<article class="crItem" data-design="${d.name}">
       <button class="crPhoto" aria-label="Ver llavero ${d.name}" data-kind="pieza">
-        <img src="${d.img}" width="820" height="820" alt="Llavero ${d.type} ${d.name}"><span>${i('ZoomIn',19)}</span>
+        <img loading="lazy" decoding="async" src="${designPreview(d)}" data-full="${d.img}" width="420" height="420" alt="Llavero ${d.type} ${d.name}"><span>${i('ZoomIn',19)}</span>
       </button>
       <div class="crBody">
         <span class="crReady">${i('CircleCheck',15)} Listo para imprimir</span>

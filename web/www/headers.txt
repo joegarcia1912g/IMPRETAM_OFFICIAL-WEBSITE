@@ -4,3 +4,15 @@
   Referrer-Policy: no-referrer
   X-DNS-Prefetch-Control: off
   Cache-Control: no-store
+
+/generated/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/fotos/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, must-revalidate

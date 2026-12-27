@@ -59,7 +59,7 @@ const ico = readFileSync(join(web, 'src/assets/favicon.ico'))
 const icons = '<link rel="icon" href="/favicon.ico?v=' + digest(ico).slice(0, 12) +
   '" sizes="16x16 24x24 32x32 48x48 64x64 128x128">' +
   '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">'
-const index = bundle.get('index.html').toString()
+const index = bundle.get('index.html').toString().replaceAll('\r\n', '\n')
   .replace(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g, '')
   .replace('<title>Herramientas 3D gratis', '<title>Diseño e impresión 3D en México')
   .replace('</head>', '<link rel="canonical" href="' + home + '">' + icons + '</head>')

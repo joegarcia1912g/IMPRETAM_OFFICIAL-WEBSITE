@@ -2,18 +2,17 @@ import { whatsapp } from '../shared/contact.js'
 import { $, $$, i, esc, toast, modal, download } from '../shared/common.js'
 import { starter, states } from '../shared/tariff.js'
 import { queueModel } from '../editor/model-import.js'
-import { mountCatalog } from '../catalog/store-catalog.js'
+import { shopShell } from './shop-shell.js'
 import { session, fileOf, api, getSession, items } from './session.js'
-import { money, metric, mini, go, path, blank, folio } from './shop-ui.js'
+import { money, metric, mini, go, blank, folio } from './shop-ui.js'
 import { selectPrint } from './print-order.js'
 import { checkout } from './checkout.js'
 import { detail, salesHistory } from './orders.js'
 import { mountAccount } from './account.js'
 import { adminForm } from './admin.js'
 import { mountWholesale } from './wholesale.js'
-import './shop.css'
 
-import { fileStorage, pages, quoteOnly } from './pages.js'
+import { fileStorage, quoteOnly } from './pages.js'
 export function shop(root, page, key, tools) {
   if (page === 'mayoreo') {
     root.innerHTML = '<div class="wrap page soWrap"><div id="soBody"></div></div>'
@@ -21,40 +20,17 @@ export function shop(root, page, key, tools) {
     return
   }
   let dead = false
-  const loading = page === 'tienda' ? '' : '<p>Abriendo el taller…</p>'
-  root.innerHTML = `<div class="wrap page soWrap"><a class="back" href="#inicio">${i('ArrowLeft', 16)} Inicio</a><div class="soTop"><h1>${pages[page]}</h1><nav id="shopNav"></nav></div><div id="soBody">${loading}</div></div>`
-  const body = $('#soBody')
+  const { body, nav, fail } = shopShell(root, page)
   function view() {
     if (dead) return
-    const routes = [
-      ['tienda', 'Catálogo', 'Store'],
-      ...(page === 'tienda' ? [['mayoreo/reventa', 'Emprende', 'Store']] : []),
-      ['mayoreo', 'Mayoreo', 'Boxes'],
-      ['archivos', 'Mis archivos', 'FileUp'],
-      ['carrito', 'Carrito', 'ShoppingCart'],
-      ['pedidos', 'Mis pedidos', 'ClipboardList'],
-      ['cuenta', 'Mi cuenta', 'KeyRound'],
-    ]
-    if (session?.admin) routes.push(['taller', 'Taller', 'Settings2'])
-    $('#shopNav').innerHTML = routes
-      .filter(([p]) => p !== page && (p !== 'mayoreo' || page === 'tienda') &&
-        !(page === 'tienda' && ['archivos', 'carrito'].includes(p)))
-      .map((a) => path(...a))
-      .join('')
-    renderShop().catch(fail)
-  }
-  function fail(e) {
-    if (!dead)
-      body.innerHTML = `<div class="soCard"><p>${esc(e.message)}</p><button type="button" class="btn" id="retryShop">Reintentar</button> <a class="linebtn" href="#tienda">Abrir catálogo</a></div>`
-    if (!dead) $('#retryShop', body).onclick = () => location.reload()
+    nav()
+    renderShop().catch(error => {
+      if (!dead) fail(error)
+    })
   }
   async function renderShop() {
     const rates = session?.rates || starter
     if (page === 'cuenta') return mountAccount(body, key, quoteOnly)
-    if (page === 'tienda') {
-      mountCatalog(body, key, tools.term)
-      return
-    }
     if (page === 'archivos') {
       body.innerHTML = `<div class="soCard soUploader">
     <label class="soDrop">${i('FolderOpen', 34)}<b>Elige o arrastra tu modelo</b><small>STL · 3MF · OBJ · ZIP</small><input id="myFile" aria-label="Abrir archivo 3D" type="file" accept=".stl,.3mf,.obj,.zip,.impretam"></label>
@@ -178,7 +154,7 @@ export function shop(root, page, key, tools) {
   function accountLink() {
     return '<a class="linebtn" href="#cuenta">Opciones de cuenta</a>'
   }
-  if (page === 'tienda' || quoteOnly) {
+  if (quoteOnly) {
     view()
   } else getSession(true).catch(() => {}).finally(view)
   return () => {
